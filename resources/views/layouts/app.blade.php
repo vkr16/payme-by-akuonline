@@ -59,7 +59,7 @@
                 <!-- Brand Logo & Name -->
                 <div class="flex items-center gap-3">
                     <a href="{{ url('/') }}" class="flex items-center gap-2.5 group">
-                        <div class="w-8 h-8 rounded-lg bg-emerald-800 text-white flex items-center justify-center shadow-2xs transition-transform group-hover:scale-105">
+                        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-emerald-900 text-white flex items-center justify-center shadow-sm ring-1 ring-inset ring-white/15 transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M17 12v4a1 1 0 0 1-1 1h-4"/>
                                 <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
@@ -130,7 +130,7 @@
     <main class="flex-grow w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <!-- Flash Alert Messages -->
         @if(session('success'))
-            <div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-start gap-3 shadow-2xs">
+            <div class="mb-6 p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200/80 text-emerald-900 flex items-start gap-3 shadow-xs">
                 <i class="fa-light fa-circle-check text-emerald-600 text-base mt-0.5 flex-shrink-0"></i>
                 <div class="text-sm font-medium">
                     {{ session('success') }}
@@ -139,7 +139,7 @@
         @endif
 
         @if(session('error'))
-            <div class="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 flex items-start gap-3 shadow-2xs">
+            <div class="mb-6 p-4 rounded-2xl bg-rose-50/80 border border-rose-200/80 text-rose-900 flex items-start gap-3 shadow-xs">
                 <i class="fa-light fa-circle-exclamation text-rose-600 text-base mt-0.5 flex-shrink-0"></i>
                 <div class="text-sm font-medium">
                     {{ session('error') }}
@@ -151,7 +151,7 @@
     </main>
 
     <!-- Minimalist, Grounded Footer -->
-    <footer class="mt-auto border-t border-zinc-200/90 bg-white py-8 text-xs text-zinc-500">
+    <footer class="mt-auto border-t border-zinc-200/70 bg-white/80 backdrop-blur py-8 text-xs text-zinc-500">
         <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div class="flex items-center gap-2">
                 <span class="font-bold text-zinc-800">PayMe</span>
