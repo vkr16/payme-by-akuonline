@@ -35,7 +35,11 @@
                 <i class="fa-light fa-bolt text-amber-600 text-xs shrink-0"></i>
                 <span class="whitespace-nowrap">QR Instant</span>
             </a>
-            <a href="{{ route('pools.create') }}" class="touch-target flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-700/40 font-semibold text-xs sm:text-sm shadow-2xs transition-all">
+            <a href="{{ route('pools.create') }}" class="relative touch-target flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-700/40 font-semibold text-xs sm:text-sm shadow-2xs transition-all">
+                <span class="absolute -top-2 -right-1 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-800 shadow-xs">
+                    <i class="fa-light fa-sparkles text-[8px] hidden sm:inline"></i>
+                    <span>New</span>
+                </span>
                 <i class="fa-light fa-piggy-bank text-xs shrink-0"></i>
                 <span class="whitespace-nowrap">Kumpul Dana</span>
             </a>
@@ -43,6 +47,31 @@
                 <i class="fa-solid fa-plus text-xs shrink-0"></i>
                 <span class="whitespace-nowrap">Buat Patungan</span>
             </a>
+        </div>
+    </div>
+
+    <!-- Announcement: fitur baru Kumpul Dana (dismissible) -->
+    <div id="poolAnnouncement" class="hidden relative overflow-hidden rounded-2xl border border-emerald-700/30 bg-gradient-to-r from-emerald-50 via-white to-emerald-50 p-4 sm:p-5 shadow-sm">
+        <div class="flex items-start gap-3 sm:gap-4">
+            <div class="w-11 h-11 shrink-0 rounded-xl bg-emerald-700 text-white flex items-center justify-center text-lg shadow-xs">
+                <i class="fa-light fa-piggy-bank"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 mb-0.5">
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-700 text-white uppercase tracking-wider">
+                        <i class="fa-light fa-sparkles text-[9px]"></i> Baru
+                    </span>
+                    <h2 class="text-sm sm:text-base font-extrabold text-zinc-900">Kumpul Dana sudah hadir!</h2>
+                </div>
+                <p class="text-xs sm:text-sm text-zinc-600 leading-relaxed">Buat link untuk kado, sewa villa, iuran, atau arisan. Nominal bebas atau tetap, ada target dan batas waktu, teman bayar lewat QRIS.</p>
+                <a href="{{ route('pools.create') }}" class="mt-3 touch-target inline-flex items-center gap-2 px-4 py-2 rounded-lg btn-primary text-xs font-semibold shadow-xs">
+                    <span>Coba Sekarang</span>
+                    <i class="fa-light fa-arrow-right text-[10px]"></i>
+                </a>
+            </div>
+            <button type="button" id="btnDismissPoolAnnouncement" class="shrink-0 w-8 h-8 rounded-lg text-zinc-400 hover:text-zinc-700 hover:bg-white/70 inline-flex items-center justify-center cursor-pointer" aria-label="Tutup pengumuman">
+                <i class="fa-light fa-xmark"></i>
+            </button>
         </div>
     </div>
 
@@ -268,6 +297,19 @@
 
 @push('scripts')
 <script>
+    (function () {
+        const KEY = 'payme_pool_announcement_dismissed';
+        const box = document.getElementById('poolAnnouncement');
+        if (!box) return;
+        let dismissed = false;
+        try { dismissed = localStorage.getItem(KEY) === '1'; } catch (e) {}
+        if (!dismissed) box.classList.remove('hidden');
+        document.getElementById('btnDismissPoolAnnouncement').addEventListener('click', function () {
+            box.classList.add('hidden');
+            try { localStorage.setItem(KEY, '1'); } catch (e) {}
+        });
+    })();
+
     window.deletePool = async function (id, title) {
         if (!confirm(`Hapus kumpul dana "${title}"? Seluruh riwayat pembayaran di dalamnya ikut terhapus permanen.`)) return;
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');

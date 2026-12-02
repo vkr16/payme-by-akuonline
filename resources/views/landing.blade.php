@@ -12,8 +12,10 @@
     <section class="text-center max-w-3xl mx-auto pt-4 sm:pt-8">
         <!-- Top Pill Badge -->
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-xs font-semibold mb-6 shadow-2xs">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
-            <span>Split Bill, Kumpul Dana &amp; QRIS Dinamis</span>
+            <span class="inline-flex items-center gap-1 -ml-1 px-1.5 py-0.5 rounded-full bg-emerald-700 text-white text-[10px] font-bold uppercase tracking-wider">
+                <i class="fa-light fa-sparkles text-[9px]"></i> Baru
+            </span>
+            <span>Kumpul Dana kini hadir di PayMe</span>
         </div>
 
         <!-- Main Headline (AB-AB Rhyme requested by user) -->
@@ -306,12 +308,17 @@
                 </a>
             </div>
 
-            <div class="card-solid rounded-xl p-6 sm:p-7 flex flex-col justify-between hover:border-zinc-300 transition-colors">
+            <div class="card-solid rounded-xl p-6 sm:p-7 flex flex-col justify-between border-2 border-emerald-700/50 ring-4 ring-emerald-100/70 transition-colors">
                 <div>
                     <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center text-base mb-4 border border-emerald-200/60 shadow-2xs">
                         <i class="fa-light fa-piggy-bank"></i>
                     </div>
-                    <h3 class="text-base font-bold text-zinc-900 mb-1.5">Kumpul Dana</h3>
+                    <h3 class="text-base font-bold text-zinc-900 mb-1.5 flex items-center gap-2">
+                        <span>Kumpul Dana</span>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-700 text-white uppercase tracking-wider">
+                            <i class="fa-light fa-sparkles text-[9px]"></i> Baru
+                        </span>
+                    </h3>
                     <p class="text-xs sm:text-sm text-zinc-600 leading-relaxed mb-4">Untuk kado, sewa villa, iuran, atau arisan. Tentukan nominalnya, bagikan link, pantau progres sampai target tercapai.</p>
                     <ul class="space-y-1.5 text-xs text-zinc-600 mb-5">
                         <li class="flex items-center gap-2"><i class="fa-light fa-check text-emerald-700"></i>Nominal bebas (dengan minimum) atau tetap</li>
