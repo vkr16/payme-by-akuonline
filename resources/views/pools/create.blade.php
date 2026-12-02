@@ -75,7 +75,7 @@
                 <label for="min_amount" class="block text-xs font-bold text-zinc-700 mb-1.5">Nominal Minimum <span class="text-zinc-400 font-medium">(opsional, min. Rp 1.000)</span></label>
                 <div class="relative">
                     <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-zinc-400 font-semibold pointer-events-none">Rp</span>
-                    <input type="number" inputmode="numeric" min="1000" step="1" id="min_amount" name="min_amount" value="{{ old('min_amount') }}" placeholder="20000" class="{{ $field }} pl-9">
+                    <input type="text" inputmode="numeric" autocomplete="off" data-rupiah id="min_amount" name="min_amount" value="{{ old('min_amount') }}" placeholder="20.000" class="{{ $field }} pl-9">
                 </div>
             </div>
 
@@ -83,7 +83,7 @@
                 <label for="fixed_amount" class="block text-xs font-bold text-zinc-700 mb-1.5">Nominal per Orang <span class="text-rose-500">*</span></label>
                 <div class="relative">
                     <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-zinc-400 font-semibold pointer-events-none">Rp</span>
-                    <input type="number" inputmode="numeric" min="1000" step="1" id="fixed_amount" name="fixed_amount" value="{{ old('fixed_amount') }}" placeholder="300000" class="{{ $field }} pl-9">
+                    <input type="text" inputmode="numeric" autocomplete="off" data-rupiah id="fixed_amount" name="fixed_amount" value="{{ old('fixed_amount') }}" placeholder="300.000" class="{{ $field }} pl-9">
                 </div>
             </div>
         </div>
@@ -102,7 +102,7 @@
                     <label for="target_amount" class="block text-xs font-bold text-zinc-700 mb-1.5">Target Total</label>
                     <div class="relative">
                         <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-zinc-400 font-semibold pointer-events-none">Rp</span>
-                        <input type="number" inputmode="numeric" min="1000" step="1" id="target_amount" name="target_amount" value="{{ old('target_amount') }}" placeholder="3000000" class="{{ $field }} pl-9">
+                        <input type="text" inputmode="numeric" autocomplete="off" data-rupiah id="target_amount" name="target_amount" value="{{ old('target_amount') }}" placeholder="3.000.000" class="{{ $field }} pl-9">
                     </div>
                 </div>
                 <div>
@@ -136,6 +136,7 @@
 
 @push('scripts')
 @include('pools.partials.payout-scripts')
+@include('pools.partials.rupiah-input')
 <script>
     document.querySelectorAll('input[name="mode"]').forEach(function (radio) {
         radio.addEventListener('change', function () {

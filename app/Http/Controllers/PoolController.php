@@ -32,6 +32,7 @@ class PoolController extends Controller
     public function store(Request $request, PayoutSnapshotService $payout): RedirectResponse
     {
         $user = Auth::user();
+        $this->normalizeAmounts($request, ['min_amount', 'fixed_amount', 'target_amount']);
 
         $validated = $request->validate(array_merge(PayoutSnapshotService::rules(), [
             'title' => ['required', 'string', 'max:255'],
@@ -98,6 +99,8 @@ class PoolController extends Controller
      */
     public function contribute(Request $request, string $slug, QrisService $qrisService): JsonResponse
     {
+        $this->normalizeAmounts($request, ['amount']);
+
         $validated = $request->validate([
             'payer_name' => ['required', 'string', 'max:100'],
             'amount' => ['nullable', 'numeric'],
@@ -150,6 +153,7 @@ class PoolController extends Controller
     public function calculate(Request $request, string $slug, QrisService $qrisService): JsonResponse
     {
         $pool = Pool::where('slug', $slug)->firstOrFail();
+        $this->normalizeAmounts($request, ['amount']);
 
         $amount = $pool->resolveAmount($request->input('amount'));
         if (is_string($amount)) {
@@ -218,6 +222,20 @@ class PoolController extends Controller
         $pool->delete();
 
         return response()->json(['success' => true, 'message' => 'Kumpul dana berhasil dihapus.']);
+    }
+
+    /**
+     * Strip thousand separators (e.g. "1.500.000") from amount fields before validation.
+     *
+     * @param  array<int, string>  $fields
+     */
+    private function normalizeAmounts(Request $request, array $fields): void
+    {
+        foreach ($fields as $field) {
+            if ($request->filled($field) && is_string($request->input($field))) {
+                $request->merge([$field => preg_replace('/\D/', '', $request->input($field))]);
+            }
+        }
     }
 
     private function ownedPool(string $slug): Pool
