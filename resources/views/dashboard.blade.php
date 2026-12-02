@@ -35,6 +35,10 @@
                 <i class="fa-light fa-bolt text-amber-600 text-xs shrink-0"></i>
                 <span class="whitespace-nowrap">QR Instant</span>
             </a>
+            <a href="{{ route('pools.create') }}" class="touch-target flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-emerald-50 text-emerald-900 border border-emerald-700/40 font-semibold text-xs sm:text-sm shadow-2xs transition-all">
+                <i class="fa-light fa-piggy-bank text-xs shrink-0"></i>
+                <span class="whitespace-nowrap">Kumpul Dana</span>
+            </a>
             <a href="{{ route('bills.create') }}" class="touch-target flex-1 md:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl btn-primary font-semibold text-xs sm:text-sm shadow-xs transition-all">
                 <i class="fa-solid fa-plus text-xs shrink-0"></i>
                 <span class="whitespace-nowrap">Buat Patungan</span>
@@ -100,6 +104,57 @@
             </span>
         </a>
     </div>
+
+    <!-- Kumpul Dana -->
+    @if($pools->count() > 0)
+        <div class="card-solid rounded-2xl p-6 bg-white border border-zinc-200/90 shadow-sm space-y-4">
+            <h2 class="text-base font-bold text-zinc-900 flex items-center gap-2">
+                <i class="fa-light fa-piggy-bank text-emerald-700"></i>
+                <span>Kumpul Dana Kamu</span>
+            </h2>
+            <div class="divide-y divide-zinc-100">
+                @foreach($pools as $pool)
+                    @php $pendingCount = $pool->contributions->where('status', 'pending')->count(); @endphp
+                    <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 first:pt-0 last:pb-0">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <a href="{{ route('pools.show', $pool->slug) }}" class="font-bold text-zinc-900 hover:text-emerald-800 text-sm transition-colors">{{ $pool->title }}</a>
+                                @if($pendingCount > 0)
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200/70">Menunggu Konfirmasi ({{ $pendingCount }})</span>
+                                @endif
+                                @if($pool->isOpen())
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-700 text-white"><span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>Dibuka</span>
+                                @else
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-zinc-700 text-white"><i class="fa-solid fa-lock text-[9px]"></i>Ditutup</span>
+                                @endif
+                            </div>
+                            <div class="text-xs text-zinc-500">
+                                <span>{{ $pool->created_at->translatedFormat('d M Y') }}</span>
+                                <span>&bull;</span>
+                                <span>{{ $pool->contributions->where('status', 'confirmed')->count() }} peserta</span>
+                                @if($pool->progress_percentage !== null)
+                                    <span>&bull;</span>
+                                    <span>{{ $pool->progress_percentage }}% dari target</span>
+                                @endif
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between sm:justify-end gap-3">
+                            <div class="text-sm font-black text-emerald-900 tabular-nums">Rp {{ number_format($pool->confirmed_total, 0, ',', '.') }}</div>
+                            <div class="flex items-center gap-1.5">
+                                <a href="{{ route('pools.show', $pool->slug) }}" class="touch-target px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-emerald-50 text-zinc-700 hover:text-emerald-800 font-semibold text-xs border border-zinc-200 transition-colors inline-flex items-center gap-1.5">
+                                    <span>Detail</span>
+                                    <i class="fa-light fa-arrow-right text-[10px]"></i>
+                                </a>
+                                <button type="button" onclick="deletePool({{ $pool->id }}, @js($pool->title))" class="touch-target w-8 h-8 rounded-lg bg-zinc-100 hover:bg-rose-50 text-zinc-400 hover:text-rose-600 border border-zinc-200 hover:border-rose-200 transition-colors inline-flex items-center justify-center cursor-pointer" title="Hapus Kumpul Dana">
+                                    <i class="fa-light fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+    @endif
 
     <!-- Riwayat Tagihan -->
     @if($bills->count() > 0)
@@ -213,6 +268,14 @@
 
 @push('scripts')
 <script>
+    window.deletePool = async function (id, title) {
+        if (!confirm(`Hapus kumpul dana "${title}"? Seluruh riwayat pembayaran di dalamnya ikut terhapus permanen.`)) return;
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+        const res = await fetch(`/pools/${id}`, { method: 'DELETE', headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken } });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.success) { window.location.reload(); } else { alert(data.message || 'Gagal menghapus kumpul dana.'); }
+    };
+
     window.deleteBill = function (id, title) {
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
         if (!csrfToken) return;

@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'PayMe - Split Bill Lebih Adil, Bayar Pakai QRIS Lebih Praktis')
-@section('meta_description', 'Bagi tagihan patungan dari foto struk secara proporsional dan bayar instan pakai QRIS dinamis dengan nominal pas terkunci.')
+@section('title', 'PayMe - Split Bill & Kumpul Dana, Bayar Pakai QRIS Lebih Praktis')
+@section('meta_description', 'Tagih dan kumpulkan uang bareng teman: split bill dari foto struk atau kumpul dana dengan nominal bebas/tetap. Bayar instan pakai QRIS dinamis.')
 
 @section('content')
 <div class="space-y-16 sm:space-y-24 py-4 sm:py-6">
@@ -13,18 +13,18 @@
         <!-- Top Pill Badge -->
         <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-800 text-xs font-semibold mb-6 shadow-2xs">
             <span class="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
-            <span>Split Bill &amp; QRIS Dinamis Indonesia</span>
+            <span>Split Bill, Kumpul Dana &amp; QRIS Dinamis</span>
         </div>
 
         <!-- Main Headline (AB-AB Rhyme requested by user) -->
         <h1 class="text-3xl sm:text-5xl font-extrabold text-zinc-900 tracking-tight leading-[1.15] mb-5">
-            Split Bill Lebih Adil,<br class="hidden sm:inline" />
-            <span class="text-emerald-800">Bayar Pakai QRIS Lebih Praktis.</span>
+            Tagih &amp; Kumpulkan Uang Bareng Teman,<br class="hidden sm:inline" />
+            <span class="text-emerald-800">Tanpa Ribet Pakai QRIS.</span>
         </h1>
 
         <!-- Subheadline (Revised: without "tanpa bukti palsu", focused on precision & hassle-free calculation) -->
         <p class="text-sm sm:text-base text-zinc-600 leading-relaxed max-w-2xl mx-auto mb-8">
-            Foto struk untuk bagi pesanan per orang secara proporsional. Teman pilih item tagihan sendiri, dapatkan QRIS dengan nominal pas terkunci — tanpa repot hitung manual, tanpa risiko salah transfer.
+            Bagi tagihan dari foto struk secara proporsional, atau buka kumpul dana dengan nominal bebas maupun tetap. Cukup bagikan satu link — teman bayar sendiri lewat QRIS dengan nominal pas, kamu tinggal konfirmasi.
         </p>        <!-- Action CTAs -->
         <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 mb-8">
             <a href="{{ route('register') }}" class="touch-target w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg text-sm font-semibold btn-primary shadow-xs">
@@ -32,9 +32,9 @@
                 <i class="fa-light fa-arrow-right text-xs"></i>
             </a>
 
-            <a href="#cara-kerja" class="touch-target w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg text-sm font-semibold bg-white border border-zinc-200/90 text-zinc-700 hover:text-zinc-900 hover:border-zinc-300 transition-colors shadow-2xs">
+            <a href="#dua-fitur" class="touch-target w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg text-sm font-semibold bg-white border border-zinc-200/90 text-zinc-700 hover:text-zinc-900 hover:border-zinc-300 transition-colors shadow-2xs">
                 <i class="fa-light fa-circle-play text-zinc-400 text-xs"></i>
-                <span>Lihat Cara Kerja</span>
+                <span>Pilih Fitur</span>
             </a>
         </div>
 
@@ -277,6 +277,57 @@
     </section>
 
     <!-- ========================================== -->
+    <!-- 1b. DUA FITUR: SPLIT BILL & KUMPUL DANA    -->
+    <!-- ========================================== -->
+    <section id="dua-fitur" class="py-4">
+        <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-2 block">DUA CARA PAKAI PAYME</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-zinc-900 tracking-tight mb-3">Pilih yang Sesuai Kebutuhanmu</h2>
+            <p class="text-xs sm:text-sm text-zinc-600 leading-relaxed">Satu akun, satu QRIS, dua cara menagih teman. Uang langsung masuk ke rekening atau QRIS milikmu.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="card-solid rounded-xl p-6 sm:p-7 flex flex-col justify-between hover:border-zinc-300 transition-colors">
+                <div>
+                    <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center text-base mb-4 border border-emerald-200/60 shadow-2xs">
+                        <i class="fa-light fa-receipt"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-zinc-900 mb-1.5">Split Bill</h3>
+                    <p class="text-xs sm:text-sm text-zinc-600 leading-relaxed mb-4">Untuk makan bareng atau belanja berstruk. Foto nota, teman pilih menu masing-masing, ongkir dan diskon terbagi proporsional.</p>
+                    <ul class="space-y-1.5 text-xs text-zinc-600 mb-5">
+                        <li class="flex items-center gap-2"><i class="fa-light fa-check text-emerald-700"></i>Scan struk dengan AI</li>
+                        <li class="flex items-center gap-2"><i class="fa-light fa-check text-emerald-700"></i>Pembagian per item yang adil</li>
+                        <li class="flex items-center gap-2"><i class="fa-light fa-check text-emerald-700"></i>QRIS dengan nominal pas terkunci</li>
+                    </ul>
+                </div>
+                <a href="{{ auth()->check() ? route('bills.create') : route('register') }}" class="touch-target inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold btn-primary shadow-xs">
+                    <span>Buat Split Bill</span>
+                    <i class="fa-light fa-arrow-right text-xs"></i>
+                </a>
+            </div>
+
+            <div class="card-solid rounded-xl p-6 sm:p-7 flex flex-col justify-between hover:border-zinc-300 transition-colors">
+                <div>
+                    <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center text-base mb-4 border border-emerald-200/60 shadow-2xs">
+                        <i class="fa-light fa-piggy-bank"></i>
+                    </div>
+                    <h3 class="text-base font-bold text-zinc-900 mb-1.5">Kumpul Dana</h3>
+                    <p class="text-xs sm:text-sm text-zinc-600 leading-relaxed mb-4">Untuk kado, sewa villa, iuran, atau arisan. Tentukan nominalnya, bagikan link, pantau progres sampai target tercapai.</p>
+                    <ul class="space-y-1.5 text-xs text-zinc-600 mb-5">
+                        <li class="flex items-center gap-2"><i class="fa-light fa-check text-emerald-700"></i>Nominal bebas (dengan minimum) atau tetap</li>
+                        <li class="flex items-center gap-2"><i class="fa-light fa-check text-emerald-700"></i>Target total dan progress bar</li>
+                        <li class="flex items-center gap-2"><i class="fa-light fa-check text-emerald-700"></i>Batas waktu dan tutup otomatis</li>
+                    </ul>
+                </div>
+                <a href="{{ auth()->check() ? route('pools.create') : route('register') }}" class="touch-target inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold bg-white border border-emerald-700/40 text-emerald-900 hover:bg-emerald-50 transition-colors shadow-2xs">
+                    <span>Buat Kumpul Dana</span>
+                    <i class="fa-light fa-arrow-right text-xs"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================== -->
     <!-- 2. VALUE PILLARS (3 Masalah yang Diatasi)  -->
     <!-- ========================================== -->
     <section class="py-4">
@@ -285,7 +336,7 @@
                 MENGAPA PAYME
             </span>
             <h2 class="text-2xl sm:text-3xl font-extrabold text-zinc-900 tracking-tight mb-3">
-                Bukan Sekadar Bagi Rata, Tapi Bagi Sesuai Porsi Hak Masing-Masing
+                Split Bill: Bukan Sekadar Bagi Rata, Tapi Sesuai Porsi Masing-Masing
             </h2>
             <p class="text-xs sm:text-sm text-zinc-600 leading-relaxed">
                 Jajan bareng teman jadi bebas drama salah hitung, bebas canggung menagih, dan adil untuk semua orang.

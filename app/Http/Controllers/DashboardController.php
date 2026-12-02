@@ -18,6 +18,7 @@ class DashboardController extends Controller
         $bills = $user->bills()->with(['items.claimItems.claim', 'banks', 'claims.claimItems'])->latest()->get();
         $totalBills = $bills->count();
         $settledBillsCount = $bills->filter(fn ($b) => $b->isFullySettled())->count();
+        $pools = $user->pools()->with('contributions')->latest()->get();
         $qrisCount = $user->qris()->count();
         $bankCount = $user->banks()->count();
 
@@ -35,6 +36,7 @@ class DashboardController extends Controller
         return view('dashboard', [
             'user' => $user,
             'bills' => $bills,
+            'pools' => $pools,
             'totalBills' => $totalBills,
             'settledBillsCount' => $settledBillsCount,
             'totalTransactionAmount' => $totalTransactionAmount,
