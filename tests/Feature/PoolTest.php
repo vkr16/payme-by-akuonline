@@ -95,6 +95,18 @@ class PoolTest extends TestCase
         $this->get("/p/{$expired->slug}")->assertSee('Batas waktu berakhir');
     }
 
+    public function test_new_feature_is_highlighted_on_dashboard_and_landing(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->get('/dashboard')
+            ->assertOk()
+            ->assertSee('id="poolAnnouncement"', false)
+            ->assertSee('Kumpul Dana sudah hadir!');
+
+        $this->get('/')->assertOk()->assertSee('Kumpul Dana kini hadir di PayMe');
+    }
+
     public function test_free_mode_enforces_minimum(): void
     {
         $pool = Pool::factory()->create(['min_amount' => 20000]);
