@@ -6,6 +6,7 @@ use App\Http\Controllers\BillController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InstantQrController;
 use App\Http\Controllers\PaymentMethodController;
+use App\Http\Controllers\PoolController;
 use Illuminate\Support\Facades\Route;
 
 // Public Guest & Landing Routes
@@ -21,6 +22,11 @@ Route::get('/design-guide', function () {
 Route::get('/b/{slug}', [BillController::class, 'show'])->name('bills.show');
 Route::post('/b/{slug}/calculate', [BillController::class, 'calculateSelection'])->name('bills.calculate');
 Route::post('/b/{slug}/claim', [BillController::class, 'claimPayment'])->name('bills.claim');
+
+// Public Pool (Kumpul Dana) Routes
+Route::get('/p/{slug}', [PoolController::class, 'show'])->name('pools.show');
+Route::post('/p/{slug}/calculate', [PoolController::class, 'calculate'])->name('pools.calculate')->middleware('throttle:60,1');
+Route::post('/p/{slug}/contribute', [PoolController::class, 'contribute'])->name('pools.contribute')->middleware('throttle:20,1');
 
 // Guest Only Authentication Routes
 Route::middleware('guest')->group(function () {
@@ -46,6 +52,15 @@ Route::middleware('auth')->group(function () {
     Route::post('/b/{slug}/claims/batch-confirm', [BillController::class, 'batchConfirmClaims'])->name('bills.claims.batch_confirm');
     Route::post('/b/{slug}/claims/{claimId}/confirm', [BillController::class, 'confirmClaim'])->name('bills.claims.confirm');
     Route::delete('/b/{slug}/claims/{claimId}/reject', [BillController::class, 'rejectClaim'])->name('bills.claims.reject');
+
+    // Kumpul Dana (Pool) - host
+    Route::get('/pools/create', [PoolController::class, 'create'])->name('pools.create');
+    Route::post('/pools', [PoolController::class, 'store'])->name('pools.store');
+    Route::delete('/pools/{id}', [PoolController::class, 'destroy'])->name('pools.destroy');
+    Route::post('/p/{slug}/close', [PoolController::class, 'close'])->name('pools.close');
+    Route::post('/p/{slug}/contributions/batch-confirm', [PoolController::class, 'batchConfirm'])->name('pools.contributions.batch_confirm');
+    Route::post('/p/{slug}/contributions/{id}/confirm', [PoolController::class, 'confirm'])->name('pools.contributions.confirm');
+    Route::delete('/p/{slug}/contributions/{id}/reject', [PoolController::class, 'reject'])->name('pools.contributions.reject');
 
     // Manajemen Metode Pembayaran (QRIS & Rekening Bank)
     Route::get('/payment-methods', [PaymentMethodController::class, 'index'])->name('payment_methods.index');

@@ -93,4 +93,12 @@ class User extends Authenticatable
     {
         return $this->hasMany(Bill::class);
     }
+
+    /**
+     * Get all fundraising pools (Kumpul Dana) created by the user.
+     */
+    public function pools(): HasMany
+    {
+        return $this->hasMany(Pool::class);
+    }
 }

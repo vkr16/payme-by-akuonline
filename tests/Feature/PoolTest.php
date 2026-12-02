@@ -1,0 +1,244 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Pool;
+use App\Models\PoolContribution;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class PoolTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function contribute(Pool $pool, array $data = [])
+    {
+        return $this->postJson("/p/{$pool->slug}/contribute", array_merge(['payer_name' => 'Budi'], $data));
+    }
+
+    public function test_guest_cannot_open_create_page(): void
+    {
+        $this->get('/pools/create')->assertRedirect(route('login'));
+    }
+
+    public function test_host_can_open_create_page(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/pools/create')
+            ->assertOk()->assertSee('Nominal Bebas')->assertSee('Nominal Tetap');
+    }
+
+    public function test_host_creates_free_pool_with_minimum_and_target(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->post('/pools', [
+            'title' => 'Kado Rina',
+            'mode' => 'free',
+            'min_amount' => 20000,
+            'target_amount' => 500000,
+            'qris_choice' => 'none',
+        ]);
+
+        $pool = Pool::firstOrFail();
+        $response->assertRedirect(route('pools.show', $pool->slug));
+        $this->assertSame('free', $pool->mode);
+        $this->assertSame(20000.0, (float) $pool->min_amount);
+        $this->assertNull($pool->fixed_amount);
+        $this->assertTrue($pool->auto_close);
+    }
+
+    public function test_fixed_mode_requires_fixed_amount(): void
+    {
+        $this->actingAs(User::factory()->create())->post('/pools', [
+            'title' => 'Villa', 'mode' => 'fixed', 'qris_choice' => 'none',
+        ])->assertSessionHasErrors('fixed_amount');
+
+        $this->assertSame(0, Pool::count());
+    }
+
+    public function test_public_can_view_pool_without_login(): void
+    {
+        $pool = Pool::factory()->create(['title' => 'Iuran Kos']);
+
+        $this->get("/p/{$pool->slug}")->assertOk()->assertSee('Iuran Kos');
+    }
+
+    public function test_pool_page_has_share_buttons(): void
+    {
+        $pool = Pool::factory()->create();
+
+        $this->get("/p/{$pool->slug}")->assertOk()
+            ->assertSee('Salin Tautan')
+            ->assertSee('Bagikan WhatsApp')
+            ->assertSee('api.whatsapp.com/send', false);
+    }
+
+    public function test_pool_page_shows_qris_merchant_name_for_payment(): void
+    {
+        $pool = Pool::factory()->create(['qris_merchant_name' => 'Warung Bu Rina', 'qris_merchant_city' => 'Bandung']);
+
+        $this->get("/p/{$pool->slug}")->assertOk()
+            ->assertSee('Penerima QRIS')
+            ->assertSee('Warung Bu Rina')
+            ->assertSee('Bandung');
+    }
+
+    public function test_pool_page_shows_distinct_open_and_closed_banners(): void
+    {
+        $open = Pool::factory()->create();
+        $closed = Pool::factory()->create(['status' => 'closed']);
+        $expired = Pool::factory()->create(['deadline_at' => now()->subDay()]);
+
+        $this->get("/p/{$open->slug}")->assertSee('Sedang Dibuka')->assertDontSee('Sudah Ditutup');
+        $this->get("/p/{$closed->slug}")->assertSee('Sudah Ditutup')->assertSee('Ditutup oleh host')->assertDontSee('Sedang Dibuka');
+        $this->get("/p/{$expired->slug}")->assertSee('Batas waktu berakhir');
+    }
+
+    public function test_free_mode_enforces_minimum(): void
+    {
+        $pool = Pool::factory()->create(['min_amount' => 20000]);
+
+        $this->contribute($pool, ['amount' => 5000])->assertStatus(422)->assertJsonPath('success', false);
+        $this->contribute($pool, ['amount' => 25000])->assertOk();
+
+        $this->assertSame(1, $pool->contributions()->count());
+    }
+
+    public function test_free_mode_has_global_minimum_and_maximum(): void
+    {
+        $pool = Pool::factory()->create();
+
+        $this->contribute($pool, ['amount' => 500])->assertStatus(422);
+        $this->contribute($pool, ['amount' => 999999999999])->assertStatus(422);
+        $this->contribute($pool, [])->assertStatus(422);
+    }
+
+    public function test_fixed_mode_ignores_client_amount(): void
+    {
+        $pool = Pool::factory()->fixed(300000)->create();
+
+        $this->contribute($pool, ['amount' => 1000])->assertOk()->assertJsonPath('amount', 300000);
+
+        $this->assertSame(300000.0, (float) $pool->contributions()->first()->amount);
+    }
+
+    public function test_same_name_can_contribute_more_than_once(): void
+    {
+        $pool = Pool::factory()->create();
+
+        $this->contribute($pool, ['amount' => 10000])->assertOk();
+        $this->contribute($pool, ['amount' => 10000])->assertOk();
+
+        $this->assertSame(2, $pool->contributions()->count());
+    }
+
+    public function test_closed_or_expired_pool_rejects_contributions(): void
+    {
+        $closed = Pool::factory()->create(['status' => 'closed']);
+        $expired = Pool::factory()->create(['deadline_at' => now()->subHour()]);
+
+        $this->contribute($closed, ['amount' => 10000])->assertStatus(422);
+        $this->contribute($expired, ['amount' => 10000])->assertStatus(422);
+    }
+
+    public function test_pool_rejects_contributions_after_target_reached(): void
+    {
+        $pool = Pool::factory()->create(['target_amount' => 50000]);
+        PoolContribution::create(['pool_id' => $pool->id, 'payer_name' => 'A', 'amount' => 50000, 'status' => 'confirmed']);
+
+        $this->contribute($pool, ['amount' => 10000])->assertStatus(422);
+    }
+
+    public function test_calculate_returns_amount_for_fixed_mode(): void
+    {
+        $pool = Pool::factory()->fixed(75000)->create();
+
+        $this->postJson("/p/{$pool->slug}/calculate", [])->assertOk()->assertJsonPath('total_payable', 75000);
+    }
+
+    public function test_only_host_can_confirm_and_amount_counts_toward_progress(): void
+    {
+        $pool = Pool::factory()->create(['target_amount' => 100000, 'auto_close' => false]);
+        $c = PoolContribution::create(['pool_id' => $pool->id, 'payer_name' => 'Budi', 'amount' => 40000, 'status' => 'pending']);
+
+        $this->postJson("/p/{$pool->slug}/contributions/{$c->id}/confirm")->assertUnauthorized();
+        $this->actingAs(User::factory()->create())->postJson("/p/{$pool->slug}/contributions/{$c->id}/confirm")->assertNotFound();
+
+        $this->actingAs($pool->user)->postJson("/p/{$pool->slug}/contributions/{$c->id}/confirm")
+            ->assertOk()->assertJsonPath('summary.progress', 40);
+
+        $this->assertSame('confirmed', $c->fresh()->status);
+    }
+
+    public function test_pool_auto_closes_when_target_reached_on_confirm(): void
+    {
+        $pool = Pool::factory()->create(['target_amount' => 50000]);
+        $c = PoolContribution::create(['pool_id' => $pool->id, 'payer_name' => 'Budi', 'amount' => 50000, 'status' => 'pending']);
+
+        $this->actingAs($pool->user)->postJson("/p/{$pool->slug}/contributions/{$c->id}/confirm")
+            ->assertOk()->assertJsonPath('summary.status', 'closed');
+    }
+
+    public function test_pool_stays_open_when_auto_close_disabled(): void
+    {
+        $pool = Pool::factory()->create(['target_amount' => 50000, 'auto_close' => false]);
+        $c = PoolContribution::create(['pool_id' => $pool->id, 'payer_name' => 'Budi', 'amount' => 50000, 'status' => 'pending']);
+
+        $this->actingAs($pool->user)->postJson("/p/{$pool->slug}/contributions/{$c->id}/confirm")
+            ->assertJsonPath('summary.status', 'active');
+    }
+
+    public function test_batch_confirm_and_reject(): void
+    {
+        $pool = Pool::factory()->create();
+        $a = PoolContribution::create(['pool_id' => $pool->id, 'payer_name' => 'A', 'amount' => 10000, 'status' => 'pending']);
+        $b = PoolContribution::create(['pool_id' => $pool->id, 'payer_name' => 'B', 'amount' => 10000, 'status' => 'pending']);
+
+        $this->actingAs($pool->user)->postJson("/p/{$pool->slug}/contributions/batch-confirm", ['contribution_ids' => [$a->id]])->assertOk();
+        $this->assertSame('confirmed', $a->fresh()->status);
+
+        $this->actingAs($pool->user)->deleteJson("/p/{$pool->slug}/contributions/{$b->id}/reject")->assertOk();
+        $this->assertNull($b->fresh());
+    }
+
+    public function test_anonymous_contributor_name_is_hidden_from_public_but_shown_to_host(): void
+    {
+        $pool = Pool::factory()->create();
+        PoolContribution::create(['pool_id' => $pool->id, 'payer_name' => 'RahasiaBanget', 'amount' => 10000, 'status' => 'confirmed', 'is_anonymous' => true, 'confirmed_at' => now()]);
+        PoolContribution::create(['pool_id' => $pool->id, 'payer_name' => 'NamaTerbuka', 'amount' => 10000, 'status' => 'pending', 'is_anonymous' => true]);
+
+        $this->get("/p/{$pool->slug}")->assertOk()->assertSee('Anonim')->assertDontSee('RahasiaBanget');
+        $this->actingAs($pool->user)->get("/p/{$pool->slug}")->assertSee('NamaTerbuka');
+    }
+
+    public function test_pending_contributor_names_are_not_visible_to_public(): void
+    {
+        $pool = Pool::factory()->create();
+        PoolContribution::create(['pool_id' => $pool->id, 'payer_name' => 'MasihPending', 'amount' => 10000, 'status' => 'pending']);
+
+        $this->get("/p/{$pool->slug}")->assertDontSee('MasihPending');
+    }
+
+    public function test_host_can_toggle_close_and_delete_but_others_cannot(): void
+    {
+        $pool = Pool::factory()->create();
+        $other = User::factory()->create();
+
+        $this->actingAs($other)->post("/p/{$pool->slug}/close")->assertNotFound();
+        $this->actingAs($other)->deleteJson("/pools/{$pool->id}")->assertNotFound();
+
+        $this->actingAs($pool->user)->post("/p/{$pool->slug}/close");
+        $this->assertSame('closed', $pool->fresh()->status);
+
+        $this->actingAs($pool->user)->deleteJson("/pools/{$pool->id}")->assertOk();
+        $this->assertNull($pool->fresh());
+    }
+
+    public function test_dashboard_lists_pools(): void
+    {
+        $pool = Pool::factory()->create(['title' => 'Arisan Kantor']);
+
+        $this->actingAs($pool->user)->get('/dashboard')->assertOk()->assertSee('Arisan Kantor');
+    }
+}

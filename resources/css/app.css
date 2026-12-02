@@ -8,21 +8,107 @@
 @theme {
     --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-    /* Crisp Precision Emerald */
-    --color-emerald-50: #f0fdf4;
-    --color-emerald-100: #dcfce7;
-    --color-emerald-200: #bbf7d0;
-    --color-emerald-300: #86efac;
-    --color-emerald-400: #4ade80;
-    --color-emerald-500: #22c55e;
-    --color-emerald-600: #16a34a;
-    --color-emerald-700: #15803d;
-    --color-emerald-800: #166534;
-    --color-emerald-900: #14532d;
-    --color-emerald-950: #052e16;
+    /* Brand: Emerald (aligned with theme-color #064E3B and Notiflix) */
+    --color-emerald-50: #ecfdf5;
+    --color-emerald-100: #d1fae5;
+    --color-emerald-200: #a7f3d0;
+    --color-emerald-300: #6ee7b7;
+    --color-emerald-400: #34d399;
+    --color-emerald-500: #10b981;
+    --color-emerald-600: #059669;
+    --color-emerald-700: #047857;
+    --color-emerald-800: #065f46;
+    --color-emerald-900: #064e3b;
+    --color-emerald-950: #022c22;
 
-    /* Subtle Botanical Neutral Canvas Tint (Delicate Sage/Mint Off-White) */
-    --color-canvas: #f4f7f5;
+    /* Neutrals: faintly green-tinted greys so surfaces harmonise with the brand */
+    --color-zinc-50: #f8faf9;
+    --color-zinc-100: #f0f4f2;
+    --color-zinc-200: #e3e9e6;
+    --color-zinc-300: #cdd6d2;
+    --color-zinc-400: #94a19b;
+    --color-zinc-500: #67746f;
+    --color-zinc-600: #4d5955;
+    --color-zinc-700: #3a4440;
+    --color-zinc-800: #232b28;
+    --color-zinc-900: #131917;
+    --color-zinc-950: #090d0c;
+
+    --color-canvas: #f3f6f4;
+
+    /* Softer, larger radii */
+    --radius-lg: 0.625rem;
+    --radius-xl: 0.875rem;
+    --radius-2xl: 1.25rem;
+    --radius-3xl: 1.75rem;
+
+    /* Layered, low-contrast elevation */
+    --shadow-2xs: 0 1px 1px 0 rgb(16 24 20 / 0.04);
+    --shadow-xs: 0 1px 2px 0 rgb(16 24 20 / 0.05);
+    --shadow-sm: 0 1px 2px 0 rgb(16 24 20 / 0.04), 0 2px 6px -1px rgb(16 24 20 / 0.06);
+    --shadow-md: 0 2px 4px -1px rgb(16 24 20 / 0.05), 0 8px 16px -4px rgb(16 24 20 / 0.08);
+    --shadow-lg: 0 4px 6px -2px rgb(16 24 20 / 0.04), 0 16px 32px -8px rgb(16 24 20 / 0.12);
+    --shadow-xl: 0 8px 12px -4px rgb(16 24 20 / 0.05), 0 28px 48px -12px rgb(16 24 20 / 0.16);
+
+    --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        font-feature-settings: 'cv11', 'ss01';
+        text-rendering: optimizeLegibility;
+        background-image:
+            radial-gradient(60rem 28rem at 12% -8%, rgb(16 185 129 / 0.09), transparent 60%),
+            radial-gradient(48rem 24rem at 100% 0%, rgb(6 95 70 / 0.06), transparent 55%);
+        background-repeat: no-repeat;
+    }
+
+    h1, h2, h3 {
+        text-wrap: balance;
+    }
+
+    p {
+        text-wrap: pretty;
+    }
+
+    /* Consistent, visible keyboard focus */
+    :where(a, button, [role='button'], summary, select, input, textarea):focus-visible {
+        outline: 2px solid var(--color-emerald-600);
+        outline-offset: 2px;
+    }
+
+    :where(input, textarea, select):focus-visible {
+        outline-offset: 0;
+    }
+
+    button:not(:disabled),
+    [role='button']:not([aria-disabled='true']) {
+        cursor: pointer;
+    }
+
+    button:disabled {
+        cursor: not-allowed;
+    }
+
+    ::selection {
+        background-color: var(--color-emerald-800);
+        color: #fff;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
 }
 
 /* Base utility layers */
@@ -31,81 +117,92 @@
         font-variant-numeric: tabular-nums;
     }
 
-    /* Ambient subtle greenish neutral canvas */
     .bg-canvas {
-        background-color: #f4f7f5;
+        background-color: var(--color-canvas);
     }
 
-    /* Crisp Card: Solid white, razor-sharp 1px border, subtle micro shadow */
+    /* Surface: clean white, hairline border, soft elevation */
     .card-solid {
         background-color: #ffffff;
-        border: 1px solid rgba(226, 232, 229, 0.95);
-        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+        border: 1px solid rgb(205 214 210 / 0.55);
+        box-shadow: 0 1px 2px 0 rgb(16 24 20 / 0.04), 0 4px 12px -4px rgb(16 24 20 / 0.06);
     }
 
-    /* Selective Glass Header (Soft botanical neutral with blur) */
+    /* Sticky header: frosted glass */
     .glass-header {
-        background: rgba(244, 247, 245, 0.88);
-        backdrop-filter: blur(12px) saturate(160%);
-        -webkit-backdrop-filter: blur(12px) saturate(160%);
-        border-bottom: 1px solid rgba(226, 232, 229, 0.9);
+        background: rgb(243 246 244 / 0.78);
+        backdrop-filter: blur(16px) saturate(180%);
+        -webkit-backdrop-filter: blur(16px) saturate(180%);
+        border-bottom: 1px solid rgb(205 214 210 / 0.6);
     }
 
-    /* Selective Floating Glass Card (e.g. sticky summary/checkout bar) */
+    /* Floating glass surface (sticky summary / checkout bars) */
     .glass-surface {
-        background: rgba(255, 255, 255, 0.92);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-        border: 1px solid rgba(228, 228, 231, 0.9);
-        box-shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.05);
+        background: rgb(255 255 255 / 0.88);
+        backdrop-filter: blur(14px) saturate(160%);
+        -webkit-backdrop-filter: blur(14px) saturate(160%);
+        border: 1px solid rgb(205 214 210 / 0.6);
+        box-shadow: 0 8px 24px -6px rgb(16 24 20 / 0.12), 0 2px 6px -2px rgb(16 24 20 / 0.06);
     }
 
-    /* Flat Precision Button (Emerald-800 with hover emerald-700) */
+    /* Primary button: subtle depth gradient with inner highlight */
     .btn-primary {
-        background-color: #065f46; /* emerald-800 */
-        border: 1px solid #047857; /* emerald-700 */
+        background-color: #065f46;
+        background-image: linear-gradient(180deg, #087a58 0%, #065f46 100%);
+        border: 1px solid #054d39;
         color: #ffffff;
-        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-        transition: all 0.15s ease-in-out;
+        box-shadow:
+            inset 0 1px 0 0 rgb(255 255 255 / 0.16),
+            0 1px 2px 0 rgb(6 78 59 / 0.25),
+            0 4px 10px -4px rgb(6 78 59 / 0.35);
+        transition: background-color 0.18s ease, box-shadow 0.18s ease, transform 0.12s ease, filter 0.18s ease;
     }
 
-    .btn-primary:hover {
-        background-color: #047857; /* emerald-700 */
-        border-color: #065f46;
+    .btn-primary:hover:not(:disabled) {
+        background-image: linear-gradient(180deg, #09895f 0%, #047857 100%);
+        box-shadow:
+            inset 0 1px 0 0 rgb(255 255 255 / 0.2),
+            0 2px 4px 0 rgb(6 78 59 / 0.25),
+            0 8px 16px -6px rgb(6 78 59 / 0.4);
     }
 
-    .btn-primary:active {
-        background-color: #064e3b; /* emerald-900 */
-        border-color: #022c22;
-        transform: translateY(0.5px);
+    .btn-primary:active:not(:disabled) {
+        background-image: none;
+        background-color: #064e3b;
+        transform: translateY(1px) scale(0.99);
+        box-shadow: inset 0 1px 3px 0 rgb(0 0 0 / 0.25);
     }
 
-    /* Interactive hover card */
+    .btn-primary:disabled {
+        opacity: 0.55;
+        box-shadow: none;
+    }
+
+    /* Interactive card: gentle lift */
     .card-interactive {
         background-color: #ffffff;
-        border: 1px solid rgba(228, 228, 231, 0.9);
-        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
-        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        border: 1px solid rgb(205 214 210 / 0.55);
+        box-shadow: 0 1px 2px 0 rgb(16 24 20 / 0.04);
+        transition: border-color 0.2s ease, box-shadow 0.25s var(--ease-out-soft), transform 0.25s var(--ease-out-soft);
     }
 
     .card-interactive:hover {
-        border-color: rgba(161, 161, 170, 0.85);
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(0, 0, 0, 0.04);
+        border-color: rgb(16 185 129 / 0.35);
+        box-shadow: 0 2px 4px -1px rgb(16 24 20 / 0.05), 0 12px 24px -8px rgb(16 24 20 / 0.12);
+        transform: translateY(-1px);
     }
 
-    /* Nested inset container for data density */
+    /* Nested inset container */
     .card-nested {
-        background-color: #f8fafc;
-        border: 1px solid #e2e8f0;
+        background-color: #f6f9f8;
+        border: 1px solid rgb(205 214 210 / 0.55);
     }
 
-    /* Touch target for mobile fingers */
     .touch-target {
         min-height: 44px;
         min-width: 44px;
     }
 
-    /* Hide scrollbars while maintaining scroll functionality */
     .no-scrollbar::-webkit-scrollbar {
         display: none;
     }
@@ -113,6 +210,56 @@
         -ms-overflow-style: none;
         scrollbar-width: none;
     }
+}
+
+/* Form controls: refined focus transitions and native widget styling */
+input, textarea, select {
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+input:hover:not(:focus):not(:disabled):not([type='checkbox']):not([type='radio']),
+textarea:hover:not(:focus):not(:disabled),
+select:hover:not(:focus):not(:disabled) {
+    border-color: var(--color-zinc-400);
+}
+
+input:disabled, textarea:disabled, select:disabled {
+    background-color: var(--color-zinc-100);
+    color: var(--color-zinc-500);
+}
+
+input[type='checkbox'], input[type='radio'] {
+    accent-color: var(--color-emerald-800);
+}
+
+/* Slim, unobtrusive scrollbars */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-zinc-300) transparent;
+}
+
+/* Page entrance */
+@keyframes pageRise {
+    from { opacity: 0; transform: translateY(6px); }
+    to   { opacity: 1; transform: none; }
+}
+
+main {
+    animation: pageRise 0.4s var(--ease-out-soft) backwards;
+}
+
+/* Notiflix polish (shadows / radius only; behaviour untouched) */
+.notiflix-notify-success,
+.notiflix-notify-failure,
+.notiflix-notify-warning,
+.notiflix-notify-info,
+[class*='notiflix-notify'] {
+    box-shadow: 0 8px 24px -6px rgb(16 24 20 / 0.28) !important;
+}
+
+[id^='NotiflixConfirmWrap'] > div > div,
+[id^='NotiflixReportWrap'] > div[class*='-content'] {
+    box-shadow: var(--shadow-xl);
 }
 
 /* Authentic Rubber Stamp Effect (Tactile & Clean) */
