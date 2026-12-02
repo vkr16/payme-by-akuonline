@@ -133,7 +133,7 @@
                         </label>
                         <div class="relative">
                             <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-zinc-400 font-semibold pointer-events-none">Rp</span>
-                            <input type="number" inputmode="numeric" id="payAmount" min="{{ (int) $pool->effectiveMinimum() }}" step="1" placeholder="{{ (int) $pool->effectiveMinimum() }}" class="{{ $field }} pl-9">
+                            <input type="text" inputmode="numeric" autocomplete="off" data-rupiah id="payAmount" placeholder="{{ number_format($pool->effectiveMinimum(), 0, ',', '.') }}" class="{{ $field }} pl-9">
                         </div>
                     </div>
                 @endif
@@ -266,6 +266,7 @@
 @endsection
 
 @push('scripts')
+@include('pools.partials.rupiah-input')
 <script src="{{ asset('vendor/qrcodejs/qrcode.min.js') }}"></script>
 <script>
 (function () {
@@ -292,7 +293,7 @@
     }
 
     function currentAmount() {
-        return isFixed ? null : $('payAmount').value;
+        return isFixed ? null : window.rupiahDigits($('payAmount').value);
     }
 
     // Participant flow

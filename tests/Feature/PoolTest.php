@@ -107,6 +107,32 @@ class PoolTest extends TestCase
         $this->get('/')->assertOk()->assertSee('Kumpul Dana kini hadir di PayMe');
     }
 
+    public function test_amount_fields_accept_thousand_separators(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post('/pools', [
+            'title' => 'Villa', 'mode' => 'fixed', 'qris_choice' => 'none',
+            'fixed_amount' => '300.000', 'target_amount' => '3.000.000',
+        ])->assertSessionHasNoErrors();
+
+        $pool = Pool::firstOrFail();
+        $this->assertSame(300000.0, (float) $pool->fixed_amount);
+        $this->assertSame(3000000.0, (float) $pool->target_amount);
+
+        $free = Pool::factory()->create(['min_amount' => 20000]);
+        $this->contribute($free, ['amount' => '25.000'])->assertOk()->assertJsonPath('amount', 25000);
+    }
+
+    public function test_amount_inputs_are_formatted_text_fields(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/pools/create')
+            ->assertOk()->assertSee('data-rupiah', false)->assertDontSee('type="number"', false);
+
+        $pool = Pool::factory()->create(['min_amount' => 20000]);
+        $this->get("/p/{$pool->slug}")->assertSee('data-rupiah', false)->assertSee('placeholder="20.000"', false);
+    }
+
     public function test_free_mode_enforces_minimum(): void
     {
         $pool = Pool::factory()->create(['min_amount' => 20000]);
