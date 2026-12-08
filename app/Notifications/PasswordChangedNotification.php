@@ -2,23 +2,16 @@
 
 namespace App\Notifications;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class PasswordChangedNotification extends Notification implements ShouldQueue
+class PasswordChangedNotification extends Notification
 {
-    use Queueable;
-
-    public int $tries = 3;
-
     public function __construct(
         public ?string $ip = null,
         public ?string $changedAt = null,
     ) {
         $this->changedAt ??= now()->timezone(config('app.timezone'))->format('d M Y H:i');
-        $this->afterCommit();
     }
 
     /**

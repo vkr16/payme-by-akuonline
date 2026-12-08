@@ -3,20 +3,13 @@
 namespace App\Notifications;
 
 use Illuminate\Auth\Notifications\ResetPassword;
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 
-class ResetPasswordNotification extends ResetPassword implements ShouldQueue
+class ResetPasswordNotification extends ResetPassword
 {
-    use Queueable;
-
-    public int $tries = 3;
-
     public function __construct(#[\SensitiveParameter] $token)
     {
         parent::__construct($token);
-        $this->afterCommit();
     }
 
     /**
