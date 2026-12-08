@@ -108,10 +108,12 @@ class AuthController extends Controller
             'roles' => User::ROLE_USER,
         ]);
 
+        $user->sendEmailVerificationNotification();
+
         Auth::login($user, remember: true);
         $request->session()->regenerate();
 
-        return redirect()->to(route('dashboard', absolute: true))->with('success', 'Akun Anda berhasil dibuat. Selamat datang di PayMe!');
+        return redirect()->to(route('verification.notice', absolute: true))->with('success', 'Akun Anda berhasil dibuat. Cek email Anda untuk verifikasi.');
     }
 
     /**

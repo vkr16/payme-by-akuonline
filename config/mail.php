@@ -115,4 +115,21 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Markdown Mail Settings
+    |--------------------------------------------------------------------------
+    |
+    | PayMe's own theme (resources/views/vendor/mail/html/themes/payme.css),
+    | aligned with the website's emerald brand.
+    |
+    */
+
+    'markdown' => [
+        'theme' => 'payme',
+        'paths' => [
+            resource_path('views/vendor/mail'),
+        ],
+    ],
+
 ];

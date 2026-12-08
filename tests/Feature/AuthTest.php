@@ -26,7 +26,7 @@ class AuthTest extends TestCase
         $response->assertSee('Buat Akun PayMe');
     }
 
-    public function test_new_host_can_register_and_is_redirected_to_dashboard(): void
+    public function test_new_host_can_register_and_is_sent_to_email_verification(): void
     {
         $response = $this->post('/register', [
             'name' => 'Fikri M',
@@ -41,7 +41,7 @@ class AuthTest extends TestCase
             'name' => 'Fikri M',
             'is_active' => true,
         ]);
-        $response->assertRedirect(route('dashboard'));
+        $response->assertRedirect(route('verification.notice'));
     }
 
     public function test_users_can_authenticate_using_the_login_screen(): void

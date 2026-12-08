@@ -1,6 +1,7 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 
 @section('title', 'QR Instant - PayMe')
+@section('page_title', 'QR Instant')
 @section('meta_description', 'Generate QRIS Dinamis Instan dengan nominal terkunci tanpa buat tagihan.')
 
 @section('content')
@@ -8,7 +9,7 @@
 
 
     <!-- Top Navigation Breadcrumb -->
-    <div class="mb-4">
+    <div class="mb-4 hidden lg:block">
         <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-emerald-800 transition-colors">
             <i class="fa-light fa-arrow-left text-xs"></i>
             <span>Kembali ke Dashboard</span>
@@ -16,17 +17,16 @@
     </div>
 
     <!-- Page Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-zinc-200/90">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-zinc-200">
         <div>
             <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 border border-amber-200/70 flex items-center justify-center shadow-2xs">
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center justify-center shadow-2xs">
                     <i class="fa-light fa-bolt text-lg"></i>
                 </div>
                 <div>
-                    <h1 class="text-xl sm:text-2xl font-black text-zinc-900 tracking-tight flex items-center gap-2">
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-zinc-900 tracking-tight flex items-center gap-2">
                         <span>QR Instant</span>
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-800">
-                            <i class="fa-light fa-sparkles text-[10px]"></i>
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-800">
                             <span>New</span>
                         </span>
                     </h1>
@@ -47,7 +47,7 @@
 
     @if($qrisList->isEmpty())
         <!-- ONBOARDING STATE: Host belum punya QRIS -->
-        <div class="card-solid rounded-2xl p-6 sm:p-8 bg-white border border-zinc-200/90 shadow-sm text-center max-w-xl mx-auto space-y-5">
+        <div class="card-solid rounded-2xl p-6 sm:p-8 text-center max-w-xl mx-auto space-y-5">
             <div class="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-800 border border-emerald-200/60 mx-auto flex items-center justify-center text-2xl shadow-2xs">
                 <i class="fa-light fa-qrcode"></i>
             </div>
@@ -106,7 +106,7 @@
             <div class="lg:col-span-7 space-y-5">
 
                 <!-- 1. Pilihan QRIS Aktif -->
-                <div class="card-solid rounded-2xl p-5 bg-white border border-zinc-200/90 shadow-sm space-y-3">
+                <div class="card-solid rounded-2xl p-5 space-y-3">
                     <div class="flex items-center justify-between">
                         <label class="text-xs font-bold text-zinc-700 flex items-center gap-1.5 uppercase tracking-wider">
                             <i class="fa-light fa-store text-emerald-700"></i>
@@ -130,7 +130,7 @@
                                     <i class="fa-light {{ $qris->id === ($defaultQris?->id ?? null) ? 'fa-circle-check text-emerald-700' : 'fa-circle text-zinc-300' }} text-xs"></i>
                                     <div>
                                         <div class="font-bold leading-tight">{{ $qris->merchant_name ?: $user->name }}</div>
-                                        <div class="text-[10px] text-zinc-400 leading-tight">{{ $qris->merchant_city ?: 'Indonesia' }}</div>
+                                        <div class="text-[11px] text-zinc-400 leading-tight">{{ $qris->merchant_city ?: 'Indonesia' }}</div>
                                     </div>
                                 </button>
                             @endforeach
@@ -147,15 +147,15 @@
                                     <div class="text-xs text-zinc-500" id="currentMerchantCityDisplay">{{ ($defaultQris?->merchant_city ?: 'Indonesia') . ' • Host: ' . $user->name }}</div>
                                 </div>
                             </div>
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200/60">
-                                <i class="fa-light fa-check text-[10px]"></i> Default
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200/60">
+                                <i class="fa-light fa-check text-[11px]"></i> Default
                             </span>
                         </div>
                     @endif
                 </div>
 
                 <!-- 2. Input Nominal Pembayaran (Tactile & Auto-focus) -->
-                <div class="card-solid rounded-2xl p-5 sm:p-6 bg-white border border-zinc-200/90 shadow-sm space-y-4">
+                <div class="card-solid rounded-2xl p-5 sm:p-6 space-y-4">
                     <div>
                         <div class="flex items-center justify-between mb-2">
                             <label for="amountInput" class="text-xs font-bold text-zinc-700 uppercase tracking-wider flex items-center gap-1.5">
@@ -167,7 +167,7 @@
 
                         <!-- Big Input with Rp prefix -->
                         <div class="relative rounded-2xl border-2 border-emerald-800/40 focus-within:border-emerald-800 focus-within:ring-2 focus-within:ring-emerald-800/20 bg-zinc-50/30 transition-all">
-                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-lg sm:text-xl font-black text-zinc-400 select-none">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-lg sm:text-xl font-extrabold text-zinc-400 select-none">
                                 Rp
                             </span>
                             <input type="text"
@@ -175,7 +175,7 @@
                                 inputmode="numeric"
                                 autofocus
                                 placeholder="0"
-                                class="w-full pl-13 pr-4 py-3.5 sm:py-4 text-2xl sm:text-3xl font-black text-zinc-900 tabular-nums bg-transparent focus:outline-none placeholder:text-zinc-300">
+                                class="w-full pl-13 pr-4 py-3.5 sm:py-4 text-2xl sm:text-3xl font-extrabold text-zinc-900 tabular-nums bg-transparent focus:outline-none placeholder:text-zinc-300">
                         </div>
                     </div>
 
@@ -186,7 +186,7 @@
                                 <i class="fa-light fa-comment-dots text-zinc-400"></i>
                                 <span>Keterangan / Catatan (Opsional)</span>
                             </span>
-                            <span class="text-[10px] text-zinc-400 font-normal">Maks. 50 karakter</span>
+                            <span class="text-[11px] text-zinc-400 font-normal">Maks. 50 karakter</span>
                         </label>
                         <input type="text"
                             id="noteInput"
@@ -212,18 +212,18 @@
             <div class="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
 
                 <!-- The Live Payment Card -->
-                <div class="card-solid rounded-2xl bg-white border border-zinc-200/90 shadow-sm overflow-hidden" id="instantQrCard">
+                <div class="card-solid rounded-2xl overflow-hidden" id="instantQrCard">
 
                     <!-- Top Emerald Header -->
                     <div class="bg-emerald-900 text-white px-5 py-3.5 flex items-center justify-between">
                         <div class="flex items-center gap-2">
-                            <div class="w-6 h-6 rounded-md bg-emerald-800/80 flex items-center justify-center text-xs text-emerald-200 font-bold">
+                            <div class="w-6 h-6 rounded-lg bg-emerald-800/80 flex items-center justify-center text-xs text-emerald-200 font-bold">
                                 <i class="fa-light fa-bolt"></i>
                             </div>
                             <span class="text-xs font-bold tracking-tight">PayMe • QRIS DINAMIS</span>
                         </div>
-                        <span class="inline-flex items-center gap-1 text-[10px] text-emerald-200 font-medium">
-                            <i class="fa-light fa-lock text-[9px]"></i> Nominal Terkunci
+                        <span class="inline-flex items-center gap-1 text-[11px] text-emerald-200 font-medium">
+                            <i class="fa-light fa-lock text-[11px]"></i> Nominal Terkunci
                         </span>
                     </div>
 
@@ -232,13 +232,13 @@
 
                         <!-- Merchant Info & Note -->
                         <div class="space-y-1">
-                            <span class="text-[10px] font-bold text-zinc-400 tracking-wider uppercase block">Tujuan Pembayaran</span>
-                            <h2 class="text-base font-black text-zinc-900" id="cardMerchantName">{{ $defaultQris?->merchant_name ?: $user->name }}</h2>
+                            <span class="text-[11px] font-bold text-zinc-400 tracking-wider uppercase block">Tujuan Pembayaran</span>
+                            <h2 class="text-base font-extrabold text-zinc-900" id="cardMerchantName">{{ $defaultQris?->merchant_name ?: $user->name }}</h2>
                             <p class="text-xs text-zinc-500" id="cardMerchantCity">{{ ($defaultQris?->merchant_city ?: 'Indonesia') . ' • Host: ' . $user->name }}</p>
 
                             <div id="cardNoteContainer" class="hidden pt-1">
                                 <span id="cardNoteBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/60">
-                                    <i class="fa-light fa-tag text-[10px]"></i>
+                                    <i class="fa-light fa-tag text-[11px]"></i>
                                     <span id="cardNoteText"></span>
                                 </span>
                             </div>
@@ -260,11 +260,11 @@
 
                         <!-- Grand Total Display -->
                         <div class="space-y-1 pt-1">
-                            <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">Total yang Harus Dibayar</span>
-                            <div class="text-3xl font-black text-emerald-800 tabular-nums" id="cardNominalDisplay">
+                            <span class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">Total yang Harus Dibayar</span>
+                            <div class="text-3xl font-extrabold text-emerald-800 tabular-nums" id="cardNominalDisplay">
                                 Rp 0
                             </div>
-                            <span class="text-[10px] text-zinc-400 block">
+                            <span class="text-[11px] text-zinc-400 block">
                                 Scan via BCA, Mandiri, BRI, GoPay, OVO, ShopeePay, DANA dll.
                             </span>
                         </div>
@@ -328,7 +328,7 @@
     </button>
 
     <!-- Modal Content Card -->
-    <div class="w-full max-w-sm bg-white rounded-3xl p-6 sm:p-8 text-center space-y-5 shadow-2xl relative animate-in fade-in zoom-in-95 duration-200">
+    <div class="w-full max-w-sm bg-white rounded-2xl p-6 sm:p-8 text-center space-y-5 shadow-xl relative animate-in fade-in zoom-in-95 duration-200">
 
         <!-- Top Emerald Badge -->
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
@@ -338,7 +338,7 @@
 
         <!-- Destination -->
         <div class="space-y-0.5">
-            <div class="text-lg font-black text-zinc-900" id="fsMerchantName">{{ $defaultQris?->merchant_name ?: $user->name }}</div>
+            <div class="text-lg font-extrabold text-zinc-900" id="fsMerchantName">{{ $defaultQris?->merchant_name ?: $user->name }}</div>
             <div class="text-xs text-zinc-500" id="fsMerchantCity">{{ ($defaultQris?->merchant_city ?: 'Indonesia') . ' • Host: ' . $user->name }}</div>
             <div id="fsNoteContainer" class="hidden pt-1">
                 <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800" id="fsNoteText"></span>
@@ -353,7 +353,7 @@
         <!-- Giant Nominal Display -->
         <div class="space-y-1">
             <span class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">Nominal Terkunci</span>
-            <div class="text-4xl font-black text-emerald-800 tabular-nums" id="fsNominalDisplay">Rp 0</div>
+            <div class="text-4xl font-extrabold text-emerald-800 tabular-nums" id="fsNominalDisplay">Rp 0</div>
             <p class="text-xs text-zinc-400 pt-1">
                 Scan dengan QRIS scanner di aplikasi mobile banking atau e&dash;wallet anda.
             </p>

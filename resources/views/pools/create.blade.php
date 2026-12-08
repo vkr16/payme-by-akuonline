@@ -1,6 +1,9 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 
 @section('title', 'Buat Kumpul Dana - PayMe')
+@section('page_title', 'Kumpul Dana')
+@section('back', route('dashboard'))
+@section('hide_tabbar', true)
 @section('meta_description', 'Buat link kumpul dana: teman bayar sendiri-sendiri dengan nominal bebas atau tetap, lengkap dengan target dan batas waktu.')
 
 @section('content')
@@ -10,7 +13,7 @@
 @endphp
 <div class="max-w-3xl mx-auto pb-28">
 
-    <div class="mb-4">
+    <div class="mb-4 hidden lg:block">
         <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-emerald-800 transition-colors">
             <i class="fa-light fa-arrow-left text-xs"></i>
             <span>Kembali ke Dashboard</span>
@@ -29,7 +32,7 @@
         @csrf
 
         <!-- 1. Informasi -->
-        <div class="card-solid rounded-2xl p-5 sm:p-6 bg-white border border-zinc-200/90 shadow-sm space-y-3">
+        <div class="card-solid rounded-2xl p-5 sm:p-6 space-y-3">
             <div class="flex items-center gap-2">
                 <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/60 flex items-center justify-center text-xs font-bold shadow-2xs">1</span>
                 <h2 class="text-sm sm:text-base font-bold text-zinc-900">Informasi Kumpul Dana</h2>
@@ -45,7 +48,7 @@
         </div>
 
         <!-- 2. Nominal -->
-        <div class="card-solid rounded-2xl p-5 sm:p-6 bg-white border border-zinc-200/90 shadow-sm space-y-4">
+        <div class="card-solid rounded-2xl p-5 sm:p-6 space-y-4">
             <div class="flex items-center gap-2">
                 <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/60 flex items-center justify-center text-xs font-bold shadow-2xs">2</span>
                 <div>
@@ -89,7 +92,7 @@
         </div>
 
         <!-- 3. Target & batas waktu -->
-        <div class="card-solid rounded-2xl p-5 sm:p-6 bg-white border border-zinc-200/90 shadow-sm space-y-4">
+        <div class="card-solid rounded-2xl p-5 sm:p-6 space-y-4">
             <div class="flex items-center gap-2">
                 <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/60 flex items-center justify-center text-xs font-bold shadow-2xs">3</span>
                 <div>
@@ -112,7 +115,7 @@
             </div>
             <label class="flex items-start gap-2 cursor-pointer select-none">
                 <input type="hidden" name="auto_close" value="0">
-                <input type="checkbox" name="auto_close" value="1" {{ old('auto_close', '1') ? 'checked' : '' }} class="mt-0.5 w-4 h-4 rounded border-zinc-300 cursor-pointer accent-emerald-800">
+                <input type="checkbox" name="auto_close" value="1" {{ old('auto_close', '1') ? 'checked' : '' }} class="mt-0.5 w-4 h-4 rounded-lg border-zinc-300 cursor-pointer accent-emerald-800">
                 <span class="text-xs text-zinc-600">Tutup otomatis saat target tercapai <span class="text-zinc-400">(dihitung dari pembayaran yang sudah kamu konfirmasi)</span></span>
             </label>
         </div>
@@ -120,9 +123,9 @@
         @include('pools.partials.payout-fields', ['qrisStep' => 4, 'bankStep' => 5])
 
         <!-- Sticky bottom bar -->
-        <div class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-zinc-200/90 py-3 px-4 sm:px-6 shadow-lg">
+        <div class="fixed bottom-0 inset-x-0 lg:left-[var(--sidebar-w)] z-40 bg-white/95 backdrop-blur-md border-t border-zinc-200 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] px-4 sm:px-6 shadow-xl">
             <div class="max-w-3xl mx-auto flex items-center justify-end">
-                <button type="submit" class="touch-target px-5 sm:px-6 py-2.5 rounded-xl btn-primary font-bold text-xs sm:text-sm shadow-md inline-flex items-center gap-2 transition-all cursor-pointer">
+                <button type="submit" class="touch-target px-5 sm:px-6 py-2.5 rounded-xl btn-primary font-bold text-xs sm:text-sm shadow-xs inline-flex items-center gap-2 transition-all cursor-pointer">
                     <span>Buat Link Kumpul Dana</span>
                     <i class="fa-light fa-arrow-right text-xs"></i>
                 </button>

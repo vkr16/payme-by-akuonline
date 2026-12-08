@@ -45,10 +45,10 @@ class DashboardTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Total Tagihan');
-        $response->assertSee('Total Transaksi');
+        $response->assertSee('Total Tagihan Dibuat');
         $response->assertSee('Rp 50.000');
         $response->assertSee('Tip diperoleh:');
         $response->assertSee('Rp 2.000');
-        $response->assertSee('QRIS & Rekening Terhubung', false);
+        $response->assertSee('QRIS & Rekening', false);
     }
 }

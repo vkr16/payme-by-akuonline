@@ -96,7 +96,7 @@ return [
         'users' => [
             'provider' => 'users',
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
-            'expire' => 60,
+            'expire' => (int) env('AUTH_PASSWORD_RESET_EXPIRE', 30),
             'throttle' => 60,
         ],
     ],
@@ -111,6 +111,22 @@ return [
     | confirmation screen. By default, the timeout lasts for three hours.
     |
     */
+
+    /*
+    |--------------------------------------------------------------------------
+    | Email Verification
+    |--------------------------------------------------------------------------
+    |
+    | `expire`: minutes a verification link stays valid.
+    | `enforce_from`: accounts created on/after this moment must verify their
+    | email before using the app. Older accounts only see a reminder.
+    |
+    */
+
+    'verification' => [
+        'expire' => (int) env('AUTH_VERIFICATION_EXPIRE', 60),
+        'enforce_from' => env('EMAIL_VERIFICATION_ENFORCE_FROM', '2026-12-09 00:00:00'),
+    ],
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'payme-cache-v1';
+const CACHE_NAME = 'payme-cache-v2';
 const STATIC_ASSETS = [
     '/vendor/fontawesome/css/all.css',
     '/vendor/qrcodejs/qrcode.min.js',
@@ -7,7 +7,8 @@ const STATIC_ASSETS = [
     '/images/qris-saya.svg',
     '/icons/icon-192x192.png',
     '/icons/icon-512x512.png',
-    '/manifest.webmanifest'
+    '/manifest.webmanifest',
+    '/offline.html'
 ];
 
 // Install Event: Pre-cache core shell assets
@@ -75,8 +76,11 @@ self.addEventListener('fetch', (event) => {
 
     // Dynamic pages & API (HTML navigation, dynamic data): Network First, fallback to cache
     event.respondWith(
-        fetch(event.request).catch(() => {
-            return caches.match(event.request);
+        fetch(event.request).catch(async () => {
+            const cached = await caches.match(event.request);
+            if (cached) return cached;
+            if (event.request.mode === 'navigate') return caches.match('/offline.html');
+            return Response.error();
         })
     );
 });
