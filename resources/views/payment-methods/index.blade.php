@@ -272,20 +272,23 @@
      MODAL 1: TAMBAH QRIS STATIS (Scan File / String Manual)
      ========================================================================= -->
 <div id="modalAddQris" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs hidden modal-backdrop">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-zinc-200 space-y-4 max-h-[90vh] overflow-y-auto">
-        <div class="flex items-center justify-between pb-2 border-b border-zinc-100">
+    <div class="modal-panel" role="dialog" aria-modal="true">
+        <div class="modal-handle" aria-hidden="true"><span></span></div>
+
+        <div class="modal-head">
             <div class="flex items-center gap-2">
-                <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center text-xs font-bold">
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/60 flex items-center justify-center text-sm">
                     <i class="fa-light fa-qrcode"></i>
                 </div>
-                <h3 class="text-sm sm:text-base font-bold text-zinc-900">Tambah QRIS Statis</h3>
+                <h3 class="modal-title">Tambah QRIS Statis</h3>
             </div>
-            <button type="button" onclick="closeModal('modalAddQris')" class="text-zinc-400 hover:text-zinc-700 p-1 cursor-pointer">
-                <i class="fa-light fa-xmark text-lg"></i>
+            <button type="button" onclick="closeModal('modalAddQris')" class="modal-close" aria-label="Tutup">
+                <i class="fa-light fa-xmark text-sm"></i>
             </button>
         </div>
 
-        <form id="formAddQris" onsubmit="submitAddQris(event)" class="space-y-4">
+        <form id="formAddQris" onsubmit="submitAddQris(event)" class="modal-form">
+          <div class="modal-body">
             <!-- Upload Box with jsQR -->
             <div class="space-y-1.5">
                 <label class="block text-xs font-bold text-zinc-700">Unggah Gambar QRIS Statis</label>
@@ -325,11 +328,13 @@
                 <span class="text-xs text-zinc-700 font-medium">Jadikan sebagai QRIS Utama akun</span>
             </label>
 
-            <div class="pt-3 border-t border-zinc-100 flex items-center justify-end gap-2">
-                <button type="button" onclick="closeModal('modalAddQris')" class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-600 hover:bg-zinc-100 transition-colors cursor-pointer">
+            </div>
+
+          <div class="modal-foot">
+                <button type="button" onclick="closeModal('modalAddQris')" class="modal-btn-secondary">
                     Batal
                 </button>
-                <button type="submit" id="btnAddQrisSubmit" class="tactile-btn px-5 py-2 rounded-xl text-xs font-bold btn-primary shadow-xs transition-all cursor-pointer">
+                <button type="submit" id="btnAddQrisSubmit" class="tactile-btn px-5 rounded-xl text-sm font-bold btn-primary shadow-xs transition-all cursor-pointer">
                     Simpan QRIS
                 </button>
             </div>
@@ -341,15 +346,18 @@
      MODAL 2: EDIT QRIS
      ========================================================================= -->
 <div id="modalEditQris" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs hidden modal-backdrop">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-zinc-200 space-y-4">
-        <div class="flex items-center justify-between pb-2 border-b border-zinc-100">
-            <h3 class="text-sm sm:text-base font-bold text-zinc-900">Edit Data QRIS</h3>
-            <button type="button" onclick="closeModal('modalEditQris')" class="text-zinc-400 hover:text-zinc-700 p-1 cursor-pointer">
-                <i class="fa-light fa-xmark text-lg"></i>
+    <div class="modal-panel" role="dialog" aria-modal="true">
+        <div class="modal-handle" aria-hidden="true"><span></span></div>
+
+        <div class="modal-head">
+            <h3 class="modal-title">Edit Data QRIS</h3>
+            <button type="button" onclick="closeModal('modalEditQris')" class="modal-close" aria-label="Tutup">
+                <i class="fa-light fa-xmark text-sm"></i>
             </button>
         </div>
 
-        <form id="formEditQris" onsubmit="submitEditQris(event)" class="space-y-4">
+        <form id="formEditQris" onsubmit="submitEditQris(event)" class="modal-form">
+          <div class="modal-body">
             <input type="hidden" id="editQrisId">
 
             <div class="space-y-1">
@@ -366,11 +374,13 @@
                 <input type="text" id="editQrisMerchantCity" class="w-full text-xs bg-white border border-zinc-300 rounded-xl px-3 py-2 text-zinc-900 focus:outline-none focus:border-emerald-700">
             </div>
 
-            <div class="pt-3 border-t border-zinc-100 flex items-center justify-end gap-2">
-                <button type="button" onclick="closeModal('modalEditQris')" class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-600 hover:bg-zinc-100 transition-colors cursor-pointer">
+            </div>
+
+          <div class="modal-foot">
+                <button type="button" onclick="closeModal('modalEditQris')" class="modal-btn-secondary">
                     Batal
                 </button>
-                <button type="submit" id="btnEditQrisSubmit" class="tactile-btn px-5 py-2 rounded-xl text-xs font-bold btn-primary shadow-xs transition-all cursor-pointer">
+                <button type="submit" id="btnEditQrisSubmit" class="tactile-btn px-5 rounded-xl text-sm font-bold btn-primary shadow-xs transition-all cursor-pointer">
                     Simpan Perubahan
                 </button>
             </div>
@@ -382,29 +392,33 @@
      MODAL 3: PREVIEW QRIS (QRCode.js rendering)
      ========================================================================= -->
 <div id="modalPreviewQris" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs hidden modal-backdrop">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-zinc-200 text-center space-y-4">
-        <div class="flex items-center justify-between pb-2 border-b border-zinc-100">
-            <h3 class="text-sm font-bold text-zinc-900 text-left">Preview QRIS</h3>
-            <button type="button" onclick="closeModal('modalPreviewQris')" class="text-zinc-400 hover:text-zinc-700 p-1 cursor-pointer">
-                <i class="fa-light fa-xmark text-lg"></i>
+    <div class="modal-panel" role="dialog" aria-modal="true">
+        <div class="modal-handle" aria-hidden="true"><span></span></div>
+
+        <div class="modal-head">
+            <h3 class="modal-title">Preview QRIS</h3>
+            <button type="button" onclick="closeModal('modalPreviewQris')" class="modal-close" aria-label="Tutup">
+                <i class="fa-light fa-xmark text-sm"></i>
             </button>
         </div>
 
+        <div class="modal-body text-center items-center">
         <div class="space-y-1">
             <h4 class="font-bold text-base text-zinc-900" id="previewMerchantName">Merchant</h4>
             <p class="text-xs text-zinc-500" id="previewMerchantCity">Kota</p>
         </div>
 
         <!-- QR Code Canvas Container -->
-        <div class="flex justify-center p-3 bg-white rounded-xl border border-zinc-200 shadow-2xs inline-block mx-auto">
+        <div class="flex justify-center p-3 bg-white rounded-xl border border-zinc-200 shadow-2xs mx-auto">
             <div id="previewQrContainer" class="flex items-center justify-center"></div>
         </div>
 
-        <div class="space-y-2">
-            <button type="button" onclick="copyQrisPayload()" class="tactile-btn w-full py-2 px-3 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+        <div class="space-y-2 w-full">
+            <button type="button" onclick="copyQrisPayload()" class="tactile-btn w-full min-h-11 py-2 px-3 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
                 <i class="fa-light fa-copy text-xs"></i>
                 <span>Salin Payload String EMVCo</span>
             </button>
+        </div>
         </div>
     </div>
 </div>
@@ -413,20 +427,23 @@
      MODAL 4: TAMBAH REKENING BANK / E-WALLET (With Fast Presets)
      ========================================================================= -->
 <div id="modalAddBank" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs hidden modal-backdrop">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-zinc-200 space-y-4 max-h-[90vh] overflow-y-auto">
-        <div class="flex items-center justify-between pb-2 border-b border-zinc-100">
+    <div class="modal-panel" role="dialog" aria-modal="true">
+        <div class="modal-handle" aria-hidden="true"><span></span></div>
+
+        <div class="modal-head">
             <div class="flex items-center gap-2">
-                <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center text-xs font-bold">
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/60 flex items-center justify-center text-sm">
                     <i class="fa-light fa-building-columns"></i>
                 </div>
-                <h3 class="text-sm sm:text-base font-bold text-zinc-900">Tambah Rekening / E-Wallet</h3>
+                <h3 class="modal-title">Tambah Rekening / E-Wallet</h3>
             </div>
-            <button type="button" onclick="closeModal('modalAddBank')" class="text-zinc-400 hover:text-zinc-700 p-1 cursor-pointer">
-                <i class="fa-light fa-xmark text-lg"></i>
+            <button type="button" onclick="closeModal('modalAddBank')" class="modal-close" aria-label="Tutup">
+                <i class="fa-light fa-xmark text-sm"></i>
             </button>
         </div>
 
-        <form id="formAddBank" onsubmit="submitAddBank(event)" class="space-y-4">
+        <form id="formAddBank" onsubmit="submitAddBank(event)" class="modal-form">
+          <div class="modal-body">
             <!-- Preset Bank / E-Wallet Quick Selection -->
             <div class="space-y-1.5">
                 <label class="block text-[11px] font-bold text-zinc-600 uppercase tracking-wider">Pilih Cepat Bank / E-Wallet</label>
@@ -465,11 +482,13 @@
                 <span class="text-xs text-zinc-700 font-medium">Jadikan sebagai Rekening Utama</span>
             </label>
 
-            <div class="pt-3 border-t border-zinc-100 flex items-center justify-end gap-2">
-                <button type="button" onclick="closeModal('modalAddBank')" class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-600 hover:bg-zinc-100 transition-colors cursor-pointer">
+            </div>
+
+          <div class="modal-foot">
+                <button type="button" onclick="closeModal('modalAddBank')" class="modal-btn-secondary">
                     Batal
                 </button>
-                <button type="submit" id="btnAddBankSubmit" class="tactile-btn px-5 py-2 rounded-xl text-xs font-bold btn-primary shadow-xs transition-all cursor-pointer">
+                <button type="submit" id="btnAddBankSubmit" class="tactile-btn px-5 rounded-xl text-sm font-bold btn-primary shadow-xs transition-all cursor-pointer">
                     Simpan Rekening
                 </button>
             </div>
@@ -481,15 +500,18 @@
      MODAL 5: EDIT REKENING BANK
      ========================================================================= -->
 <div id="modalEditBank" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs hidden modal-backdrop">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-zinc-200 space-y-4">
-        <div class="flex items-center justify-between pb-2 border-b border-zinc-100">
-            <h3 class="text-sm sm:text-base font-bold text-zinc-900">Edit Rekening Bank</h3>
-            <button type="button" onclick="closeModal('modalEditBank')" class="text-zinc-400 hover:text-zinc-700 p-1 cursor-pointer">
-                <i class="fa-light fa-xmark text-lg"></i>
+    <div class="modal-panel" role="dialog" aria-modal="true">
+        <div class="modal-handle" aria-hidden="true"><span></span></div>
+
+        <div class="modal-head">
+            <h3 class="modal-title">Edit Rekening Bank</h3>
+            <button type="button" onclick="closeModal('modalEditBank')" class="modal-close" aria-label="Tutup">
+                <i class="fa-light fa-xmark text-sm"></i>
             </button>
         </div>
 
-        <form id="formEditBank" onsubmit="submitEditBank(event)" class="space-y-4">
+        <form id="formEditBank" onsubmit="submitEditBank(event)" class="modal-form">
+          <div class="modal-body">
             <input type="hidden" id="editBankId">
 
             <div class="space-y-1">
@@ -513,11 +535,13 @@
                 <input type="text" id="editAccountHolder" required class="w-full text-xs bg-white border border-zinc-300 rounded-xl px-3 py-2 text-zinc-900 focus:outline-none focus:border-emerald-700">
             </div>
 
-            <div class="pt-3 border-t border-zinc-100 flex items-center justify-end gap-2">
-                <button type="button" onclick="closeModal('modalEditBank')" class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-600 hover:bg-zinc-100 transition-colors cursor-pointer">
+            </div>
+
+          <div class="modal-foot">
+                <button type="button" onclick="closeModal('modalEditBank')" class="modal-btn-secondary">
                     Batal
                 </button>
-                <button type="submit" id="btnEditBankSubmit" class="tactile-btn px-5 py-2 rounded-xl text-xs font-bold btn-primary shadow-xs transition-all cursor-pointer">
+                <button type="submit" id="btnEditBankSubmit" class="tactile-btn px-5 rounded-xl text-sm font-bold btn-primary shadow-xs transition-all cursor-pointer">
                     Simpan Perubahan
                 </button>
             </div>

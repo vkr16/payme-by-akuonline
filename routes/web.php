@@ -2,8 +2,11 @@
 
 use App\Http\Controllers\Account\AccountController;
 use App\Http\Controllers\Account\PasswordController;
+use App\Http\Controllers\Account\ProfileController;
 use App\Http\Controllers\Admin\AdminDashboardController;
+use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\BillController;
 use App\Http\Controllers\DashboardController;
@@ -47,14 +50,21 @@ Route::middleware('guest')->group(function () {
 });
 
 // Authenticated Host Routes
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'verified.new'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    // Verifikasi Email
+    Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])->middleware(['signed', 'throttle:6,1'])->name('verification.verify');
+    Route::post('/email/verification-notification', [EmailVerificationController::class, 'resend'])->middleware('throttle:3,1')->name('verification.send');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     // Akun
     Route::get('/account', [AccountController::class, 'show'])->name('account.show');
 
     // Ubah Kata Sandi
+    Route::put('/account/name', [ProfileController::class, 'updateName'])->name('account.name.update')->middleware('throttle:20,1');
+    Route::put('/account/email', [ProfileController::class, 'updateEmail'])->name('account.email.update')->middleware('throttle:10,1');
     Route::get('/account/password', [PasswordController::class, 'edit'])->name('account.password.edit');
     Route::put('/account/password', [PasswordController::class, 'update'])->name('account.password.update')->middleware('throttle:10,1');
 
@@ -98,6 +108,16 @@ Route::middleware('auth')->group(function () {
 // Administrator Dashboard Routes
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+    // User management
+    Route::get('/users', [UserManagementController::class, 'index'])->name('users.index');
+    Route::get('/users/{user}', [UserManagementController::class, 'edit'])->name('users.edit');
+    Route::put('/users/{user}', [UserManagementController::class, 'update'])->name('users.update');
+    Route::post('/users/{user}/toggle-active', [UserManagementController::class, 'toggleActive'])->name('users.toggle_active');
+    Route::post('/users/{user}/reset-link', [UserManagementController::class, 'sendResetLink'])->name('users.reset_link');
+    Route::put('/users/{user}/password', [UserManagementController::class, 'setPassword'])->name('users.password');
+    Route::post('/users/{user}/verify-email', [UserManagementController::class, 'verifyEmail'])->name('users.verify_email');
+    Route::post('/users/{user}/resend-verification', [UserManagementController::class, 'resendVerification'])->name('users.resend_verification');
 });
 
 Route::redirect('/instant-qr', '/qr-instant');

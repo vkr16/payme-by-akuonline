@@ -1,5 +1,7 @@
-@extends('layouts.app')
+@extends(auth()->check() ? 'layouts.shell' : 'layouts.app')
 
+@section('page_title', 'Kumpul Dana')
+@section('back', route('dashboard'))
 @section('title', $pool->title.' - Kumpul Dana PayMe')
 @section('meta_description', 'Ikut kumpul dana "'.$pool->title.'" dari '.$pool->user->name.'. Bayar lewat QRIS atau transfer bank.')
 
@@ -26,12 +28,37 @@
     ][$state] ?? null;
     $field = 'touch-target w-full px-3.5 py-2.5 text-sm bg-white border border-zinc-300 focus:border-emerald-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700/10 text-zinc-900 placeholder:text-zinc-400 transition-colors font-medium';
 @endphp
-<div class="max-w-2xl mx-auto space-y-5 pb-16">
+<div class="max-w-6xl mx-auto space-y-5 pb-16 xl:space-y-0 xl:grid xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-6 xl:pb-12">
+
+    @if($isHost)
+        <div data-region="host-banner" class="p-3.5 sm:p-4 rounded-2xl bg-emerald-50 border border-emerald-200/70 flex flex-wrap items-center gap-x-3 gap-y-3 min-w-0 xl:col-start-1">
+            <div class="order-1 w-10 h-10 rounded-xl bg-emerald-800 text-white flex items-center justify-center flex-shrink-0">
+                <i class="fa-light fa-crown text-base"></i>
+            </div>
+            <div class="order-2 flex-1 min-w-0">
+                <p class="text-sm font-bold text-emerald-950 leading-tight">Mode Host</p>
+                <p class="text-xs text-emerald-900/70 leading-snug mt-0.5">Kamu pembuat kumpul dana ini. Konfirmasi pembayaran teman di sini.</p>
+            </div>
+            <button type="button" id="btnPoolDelete" class="order-3 sm:order-4 w-10 h-10 rounded-xl text-emerald-900/60 hover:text-rose-700 hover:bg-rose-50 flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer" title="Hapus Kumpul Dana" aria-label="Hapus kumpul dana ini">
+                <i class="fa-light fa-trash-can text-base"></i>
+            </button>
+            <button type="button" id="btnPoolBannerBatch" class="{{ $pending->count() > 0 ? 'flex' : 'hidden' }} order-4 sm:order-3 w-full sm:w-auto min-h-11 px-4 rounded-xl btn-primary font-bold text-sm transition-all items-center justify-center gap-2 shadow-xs cursor-pointer">
+                <i class="fa-light fa-check-double text-sm"></i>
+                <span>Konfirmasi {{ $pending->count() }} pembayaran menunggu</span>
+            </button>
+        </div>
+    @endif
+
+    @if($isHost && ($state === 'target' || ($state === 'closed' && $confirmed->count() > 0)))
+        <div class="min-w-0 xl:col-start-1">
+            <x-coffee-nudge key="pool-{{ $pool->id }}" message="Kalau PayMe membantu, yuk traktir kopi Mas Dev ☕" />
+        </div>
+    @endif
 
     <!-- Header -->
-    <div class="card-solid rounded-2xl overflow-hidden bg-white border-2 {{ $isOpen ? 'border-emerald-600/70' : 'border-zinc-300' }} shadow-xs">
+    <div class="card-solid rounded-2xl overflow-hidden min-w-0 xl:col-start-1">
         @if($isOpen)
-            <div class="px-5 sm:px-6 py-2.5 bg-emerald-700 text-white flex items-center justify-between gap-2 text-xs font-bold" role="status">
+            <div data-region="status-strip" class="px-5 sm:px-6 py-2.5 bg-emerald-800 text-white flex items-center justify-between gap-2 text-xs font-bold" role="status">
                 <span class="inline-flex items-center gap-2">
                     <span class="relative flex w-2 h-2"><span class="absolute inline-flex w-full h-full rounded-full bg-white opacity-75 animate-ping"></span><span class="relative inline-flex w-2 h-2 rounded-full bg-white"></span></span>
                     <span class="uppercase tracking-wider">Sedang Dibuka</span>
@@ -43,7 +70,7 @@
                 @endif
             </div>
         @else
-            <div class="px-5 sm:px-6 py-2.5 bg-zinc-700 text-white flex items-center justify-between gap-2 text-xs font-bold" role="status">
+            <div data-region="status-strip" class="px-5 sm:px-6 py-2.5 bg-zinc-700 text-white flex items-center justify-between gap-2 text-xs font-bold" role="status">
                 <span class="inline-flex items-center gap-2">
                     <i class="fa-solid fa-lock text-[11px]"></i>
                     <span class="uppercase tracking-wider">Sudah Ditutup</span>
@@ -66,7 +93,7 @@
             <p class="text-sm text-zinc-600 leading-relaxed whitespace-pre-line">{{ $pool->description }}</p>
         @endif
 
-        <div class="space-y-2">
+        <div data-region="progress" class="space-y-2">
             <div class="flex items-baseline justify-between gap-2">
                 <div class="text-2xl font-extrabold {{ $isOpen ? 'text-emerald-900' : 'text-zinc-700' }} tabular-nums" id="confirmedTotal">{{ $fmt($pool->confirmed_total) }}</div>
                 @if($pool->target_amount)
@@ -107,7 +134,8 @@
         </div>
     </div>
 
-    <!-- Contribute -->
+    <!-- Contribute (side panel on wide screens) -->
+    <div id="poolSidePanel" data-state="{{ $state }}" class="min-w-0 xl:col-start-2 xl:row-start-1 xl:row-span-3 xl:self-start xl:sticky xl:top-24">
     @if($isOpen)
         <div class="card-solid rounded-2xl p-5 sm:p-6 space-y-4" id="contributeCard">
             <h2 class="text-sm sm:text-base font-bold text-zinc-900 flex items-center gap-2">
@@ -201,6 +229,7 @@
                 <i class="fa-light fa-circle-check text-4xl text-emerald-700"></i>
                 <p class="text-sm font-bold text-zinc-900">Terima kasih!</p>
                 <p class="text-xs text-zinc-500">Pembayaranmu menunggu konfirmasi dari host.</p>
+                <button type="button" id="btnAgain" class="touch-target mt-2 px-4 py-2 rounded-xl bg-white border border-zinc-300 text-zinc-700 font-bold text-xs cursor-pointer">Ikut bayar lagi</button>
             </div>
         </div>
     @elseif($pool->hasReachedTarget())
@@ -208,10 +237,11 @@
     @else
         <div class="p-4 rounded-2xl bg-zinc-100 border border-zinc-200 text-zinc-700 text-sm font-medium">Kumpul dana ini sudah ditutup.</div>
     @endif
+    </div>
 
     <!-- Host panel -->
     @if($isHost)
-        <div class="card-solid rounded-2xl p-5 sm:p-6 space-y-4">
+        <div data-region="host-panel" class="card-solid rounded-2xl p-5 sm:p-6 space-y-4 min-w-0 xl:col-start-1">
             <div class="flex items-center justify-between gap-2 flex-wrap">
                 <h2 class="text-sm sm:text-base font-bold text-zinc-900 flex items-center gap-2">
                     <i class="fa-light fa-shield-check text-emerald-700"></i>
@@ -219,9 +249,9 @@
                 </h2>
                 <div class="flex items-center gap-2">
                     @if($pending->count() > 1)
-                        <button type="button" id="btnBatchConfirm" class="touch-target px-3 py-1.5 rounded-lg btn-primary text-xs font-bold cursor-pointer">Konfirmasi Semua</button>
+                        <button type="button" id="btnBatchConfirm" class="touch-target px-3 py-1.5 rounded-lg btn-primary text-xs font-bold cursor-pointer">Konfirmasi Sekaligus</button>
                     @endif
-                    <form action="{{ route('pools.close', $pool->slug) }}" method="POST">
+                    <form action="{{ route('pools.close', $pool->slug) }}" method="POST" id="poolCloseForm" data-closed="{{ $pool->status === 'closed' ? '1' : '0' }}">
                         @csrf
                         <button type="submit" class="touch-target px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-xs font-bold text-zinc-700 cursor-pointer">
                             {{ $pool->status === 'closed' ? 'Buka Kembali' : 'Tutup Kumpul Dana' }}
@@ -231,9 +261,9 @@
             </div>
 
             @forelse($pending as $c)
-                <div class="flex items-center justify-between gap-3 py-2.5 border-t border-zinc-100 first:border-t-0">
+                <div data-row data-name="{{ $c->payer_name }}" data-amount-label="{{ $fmt($c->amount) }}" class="flex items-center justify-between gap-3 py-2.5 border-t border-zinc-100 first:border-t-0">
                     <div class="text-xs">
-                        <div class="font-bold text-zinc-900">{{ $c->payer_name }} @if($c->is_anonymous)<span class="text-[11px] font-semibold text-zinc-400">(anonim)</span>@endif</div>
+                        <div class="font-bold text-zinc-900">{{ $c->payer_name }} @if($c->is_anonymous)<span class="inline-flex items-center gap-1 px-1.5 rounded-md text-[11px] font-semibold bg-zinc-100 text-zinc-500 border border-zinc-200 align-middle" title="Namamu disembunyikan dari peserta lain"><i class="fa-light fa-user-secret text-[11px]"></i>Anonim</span>@endif</div>
                         <div class="text-zinc-500 tabular-nums">{{ $fmt($c->amount) }} &bull; {{ $c->created_at->locale('id')->diffForHumans() }}</div>
                     </div>
                     <div class="flex items-center gap-1.5">
@@ -248,14 +278,14 @@
     @endif
 
     <!-- Contributors -->
-    <div class="card-solid rounded-2xl p-5 sm:p-6 space-y-3">
+    <div data-region="contributors" class="card-solid rounded-2xl p-5 sm:p-6 space-y-3 min-w-0 xl:col-start-1">
         <h2 class="text-sm sm:text-base font-bold text-zinc-900 flex items-center gap-2">
             <i class="fa-light fa-users text-emerald-700"></i>
             <span>Yang Sudah Bayar ({{ $confirmed->count() }})</span>
         </h2>
         @forelse($confirmed as $c)
             <div class="flex items-center justify-between py-2 border-t border-zinc-100 first:border-t-0 text-xs">
-                <span class="font-semibold text-zinc-800">{{ $c->public_name }}</span>
+                <span class="font-semibold text-zinc-800">{{ $isHost ? $c->payer_name : $c->public_name }} @if($isHost && $c->is_anonymous)<span class="inline-flex items-center gap-1 px-1.5 rounded-md text-[11px] font-semibold bg-zinc-100 text-zinc-500 border border-zinc-200 align-middle" title="Namamu disembunyikan dari peserta lain"><i class="fa-light fa-user-secret text-[11px]"></i>Anonim</span>@endif</span>
                 <span class="font-bold text-emerald-900 tabular-nums">{{ $fmt($c->amount) }}</span>
             </div>
         @empty
@@ -263,6 +293,65 @@
         @endforelse
     </div>
 </div>
+
+@if($isHost)
+<!-- ==========================================
+     MODAL: KONFIRMASI SEKALIGUS (Host)
+     ========================================== -->
+<div id="poolBatchModal" class="modal-backdrop fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="poolBatchTitle">
+        <div class="modal-handle" aria-hidden="true"><span></span></div>
+        <div class="modal-head">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/60 flex items-center justify-center text-sm">
+                    <i class="fa-light fa-check-double"></i>
+                </div>
+                <h3 class="modal-title" id="poolBatchTitle">Konfirmasi Sekaligus</h3>
+            </div>
+            <button type="button" id="btnClosePoolBatch" class="modal-close" aria-label="Tutup">
+                <i class="fa-light fa-xmark text-sm"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <p class="text-xs text-zinc-500 leading-relaxed">Centang teman yang dananya sudah masuk ke mutasi rekeningmu. Yang belum transfer bisa kamu hilangkan centangnya.</p>
+            <div class="p-2.5 rounded-xl bg-zinc-50 border border-zinc-200/80 flex items-center justify-between">
+                <label class="flex items-center gap-2.5 text-xs font-bold text-zinc-800 cursor-pointer select-none">
+                    <input type="checkbox" id="poolBatchAll" class="rounded-lg h-4 w-4 border-zinc-300 cursor-pointer accent-emerald-800" checked>
+                    <span>Pilih Semua (<span id="poolBatchRatio">0/0</span>)</span>
+                </label>
+            </div>
+            <div class="rounded-2xl border border-zinc-200/80 overflow-hidden">
+                <div data-region="batch-list" class="divide-y divide-zinc-100 max-h-56 overflow-y-auto" id="poolBatchList">
+                    @foreach($pending as $c)
+                        <label class="flex items-center gap-3 px-3.5 py-3 cursor-pointer hover:bg-zinc-50">
+                            <input type="checkbox" class="pool-batch-item rounded-lg h-4 w-4 border-zinc-300 cursor-pointer accent-emerald-800" value="{{ $c->id }}" data-amount="{{ (float) $c->amount }}" checked>
+                            <span class="flex-1 min-w-0 text-xs">
+                                <span class="font-bold text-zinc-900 block truncate">{{ $c->payer_name }} @if($c->is_anonymous)<span class="inline-flex items-center gap-1 px-1.5 rounded-md text-[11px] font-semibold bg-zinc-100 text-zinc-500 border border-zinc-200 align-middle" title="Namamu disembunyikan dari peserta lain"><i class="fa-light fa-user-secret text-[11px]"></i>Anonim</span>@endif</span>
+                                <span class="text-[11px] text-zinc-500">{{ $c->created_at->locale('id')->diffForHumans() }}</span>
+                            </span>
+                            <span class="text-xs font-bold text-zinc-900 tabular-nums">{{ $fmt($c->amount) }}</span>
+                        </label>
+                    @endforeach
+                </div>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200/80 flex items-center justify-between text-xs">
+                <div>
+                    <span class="text-zinc-500 block text-[11px]">Total Akan Dikonfirmasi:</span>
+                    <span class="font-bold text-zinc-800" id="poolBatchCount">0 orang terpilih</span>
+                </div>
+                <span class="text-lg font-extrabold text-emerald-900 tabular-nums" id="poolBatchAmount">Rp 0</span>
+            </div>
+        </div>
+        <div class="modal-foot">
+            <button type="button" id="btnCancelPoolBatch" class="modal-btn-secondary">Batal</button>
+            <button type="button" id="btnSubmitPoolBatch" class="px-5 rounded-xl btn-primary font-bold text-sm shadow-xs inline-flex items-center gap-2 cursor-pointer transition-all disabled:opacity-50">
+                <i class="fa-light fa-check-double text-xs"></i>
+                <span>Konfirmasi Terpilih</span>
+            </button>
+        </div>
+    </div>
+</div>
+@endif
 @endsection
 
 @push('scripts')
@@ -275,8 +364,10 @@
     const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
     const $ = (id) => document.getElementById(id);
     const rupiah = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
+    const ui = window.PayUI;
+    const ask = (opts) => new Promise((resolve) => ui.confirm(Object.assign({ onOk: () => resolve(true), onCancel: () => resolve(false) }, opts)));
 
-    async function post(url, body, method = 'POST') {
+    async function request(url, body, method = 'POST') {
         const res = await fetch(url, {
             method,
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
@@ -285,26 +376,84 @@
         const data = await res.json().catch(() => ({}));
         return { ok: res.ok && data.success, data };
     }
+    const post = request;
 
-    function showError(msg) {
-        const el = $('formError');
-        el.textContent = msg;
-        el.classList.toggle('hidden', !msg);
+    // ---------- In-place refresh: swap server-rendered regions, no reload ----------
+    async function refresh() {
+        try {
+            const res = await fetch(window.location.href, { headers: { 'Accept': 'text/html', 'X-Requested-With': 'XMLHttpRequest' }, cache: 'no-store' });
+            if (!res.ok) return;
+            const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+            doc.querySelectorAll('[data-region]').forEach(function (fresh) {
+                const cur = document.querySelector(`[data-region="${fresh.dataset.region}"]`);
+                if (cur) cur.replaceWith(fresh);
+            });
+            // Open <-> closed changes what the side panel offers; swap it only then, so a form being filled is kept.
+            const curSide = $('poolSidePanel'), newSide = doc.getElementById('poolSidePanel');
+            if (curSide && newSide && curSide.dataset.state !== newSide.dataset.state) curSide.replaceWith(newSide);
+            syncBatch();
+        } catch (e) { /* keep the current view if the refresh fails */ }
     }
 
-    function currentAmount() {
-        return isFixed ? null : window.rupiahDigits($('payAmount').value);
+    async function run(label, fn, fallback) {
+        ui.loading.show(label);
+        try {
+            const { ok, data } = await fn();
+            if (ok) {
+                await refresh();
+                ui.loading.hide();
+                ui.toast.success(data.message || 'Berhasil.');
+            } else {
+                ui.loading.hide();
+                ui.toast.error(data.message || (data.errors ? Object.values(data.errors).flat()[0] : fallback));
+            }
+        } catch (e) {
+            ui.loading.hide();
+            ui.toast.error('Terjadi kesalahan jaringan.');
+        }
     }
 
-    // Participant flow
-    if ($('btnProceed')) {
-        $('btnProceed').addEventListener('click', async function () {
+    // ---------- Batch confirm modal ----------
+    const batchModal = $('poolBatchModal');
+    const batchItems = () => batchModal ? Array.from(batchModal.querySelectorAll('.pool-batch-item')) : [];
+    function syncBatch() {
+        if (!batchModal) return;
+        const items = batchItems();
+        const checked = items.filter(i => i.checked);
+        const sum = checked.reduce((t, i) => t + Number(i.dataset.amount), 0);
+        $('poolBatchRatio').textContent = `${checked.length}/${items.length}`;
+        $('poolBatchCount').textContent = `${checked.length} orang terpilih`;
+        $('poolBatchAmount').textContent = rupiah(sum);
+        $('poolBatchAll').checked = items.length > 0 && checked.length === items.length;
+        $('btnSubmitPoolBatch').disabled = checked.length === 0;
+        if (items.length === 0) closeBatch();
+    }
+    function openBatch() {
+        batchItems().forEach(i => i.checked = true);
+        batchModal.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+        syncBatch();
+    }
+    function closeBatch() {
+        if (!batchModal || batchModal.classList.contains('hidden')) return;
+        batchModal.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+    }
+
+    // ---------- Delegated events ----------
+    document.addEventListener('click', async function (e) {
+        const t = e.target.closest('button, a, [data-confirm], [data-reject]');
+        if (!t) {
+            if (e.target === batchModal) closeBatch();
+            return;
+        }
+
+        // Participant flow
+        if (t.id === 'btnProceed') {
             showError('');
             if (!$('payerName').value.trim()) { showError('Nama kamu wajib diisi.'); return; }
-
             const { ok, data } = await post(`/p/${slug}/calculate`, { amount: currentAmount() });
             if (!ok) { showError(data.message || 'Nominal tidak valid.'); return; }
-
             $('payTotal').textContent = rupiah(data.total_payable);
             const qr = $('qrContainer');
             qr.innerHTML = '';
@@ -314,79 +463,140 @@
             }
             $('stepForm').classList.add('hidden');
             $('stepPay').classList.remove('hidden');
-        });
-
-        $('btnBack').addEventListener('click', function () {
+            return;
+        }
+        if (t.id === 'btnBack') {
             $('stepPay').classList.add('hidden');
             $('stepForm').classList.remove('hidden');
-        });
-
-        $('btnPaid').addEventListener('click', async function () {
-            this.disabled = true;
+            return;
+        }
+        if (t.id === 'btnPaid') {
+            t.disabled = true;
             const { ok, data } = await post(`/p/${slug}/contribute`, {
                 payer_name: $('payerName').value.trim(),
                 amount: currentAmount(),
                 is_anonymous: $('isAnonymous').checked,
             });
+            t.disabled = false;
             if (ok) {
                 $('stepPay').classList.add('hidden');
                 $('stepDone').classList.remove('hidden');
-                setTimeout(() => window.location.reload(), 1800);
+                refresh();
             } else {
-                this.disabled = false;
                 $('stepPay').classList.add('hidden');
                 $('stepForm').classList.remove('hidden');
                 showError(data.message || (data.errors ? Object.values(data.errors).flat()[0] : 'Gagal mengirim pembayaran.'));
             }
-        });
-    }
+            return;
+        }
+        if (t.id === 'btnAgain') {
+            $('stepDone').classList.add('hidden');
+            $('stepForm').classList.remove('hidden');
+            return;
+        }
 
-    const btnCopyLink = $('btnCopyLink');
-    if (btnCopyLink) {
-        btnCopyLink.addEventListener('click', async function () {
+        // Copy helpers
+        if (t.id === 'btnCopyLink') {
             try {
-                await navigator.clipboard.writeText(btnCopyLink.dataset.url);
+                await navigator.clipboard.writeText(t.dataset.url);
                 $('copyText').textContent = 'Tautan Disalin!';
                 $('copyIcon').className = 'fa-light fa-check text-xs text-emerald-600';
-                if (window.Notiflix) Notiflix.Notify.success('Tautan kumpul dana berhasil disalin!');
-            } catch (e) {
-                window.prompt('Salin tautan ini:', btnCopyLink.dataset.url);
+                ui.toast.success('Tautan kumpul dana berhasil disalin!');
+            } catch (err) {
+                window.prompt('Salin tautan ini:', t.dataset.url);
             }
             setTimeout(function () {
-                $('copyText').textContent = 'Salin Tautan';
-                $('copyIcon').className = 'fa-light fa-copy text-xs text-emerald-800';
+                if ($('copyText')) $('copyText').textContent = 'Salin Tautan';
+                if ($('copyIcon')) $('copyIcon').className = 'fa-light fa-copy text-xs text-emerald-800';
             }, 2500);
-        });
+            return;
+        }
+        if (t.classList.contains('btn-copy')) {
+            navigator.clipboard?.writeText(t.dataset.copy);
+            t.textContent = 'Tersalin';
+            setTimeout(() => t.textContent = 'Salin', 1500);
+            return;
+        }
+
+        // Host: approve / reject
+        if (t.dataset.confirm) {
+            const row = t.closest('[data-row]');
+            const yes = await ask({
+                title: 'Konfirmasi Dana Masuk',
+                message: `Konfirmasi bahwa dana dari ${row.dataset.name} sejumlah ${row.dataset.amountLabel} sudah masuk ke rekening/QRIS kamu?`,
+                okText: 'Ya, Konfirmasi', cancelText: 'Batal',
+            });
+            if (yes) run('Mengonfirmasi pembayaran...', () => post(`/p/${slug}/contributions/${t.dataset.confirm}/confirm`), 'Gagal mengonfirmasi.');
+            return;
+        }
+        if (t.dataset.reject) {
+            const row = t.closest('[data-row]');
+            const yes = await ask({
+                title: 'Tolak Klaim Pembayaran?',
+                message: `Klaim dari ${row.dataset.name} (${row.dataset.amountLabel}) akan dihapus dan tidak dihitung ke total.`,
+                okText: 'Ya, Tolak', cancelText: 'Batal', danger: true,
+            });
+            if (yes) run('Menolak klaim...', () => post(`/p/${slug}/contributions/${t.dataset.reject}/reject`, null, 'DELETE'), 'Gagal menolak.');
+            return;
+        }
+
+        // Host: batch modal
+        if (t.id === 'btnBatchConfirm' || t.id === 'btnPoolBannerBatch') { openBatch(); return; }
+        if (t.id === 'btnClosePoolBatch' || t.id === 'btnCancelPoolBatch') { closeBatch(); return; }
+        if (t.id === 'btnSubmitPoolBatch') {
+            const ids = batchItems().filter(i => i.checked).map(i => Number(i.value));
+            closeBatch();
+            run('Mengonfirmasi pembayaran...', () => post(`/p/${slug}/contributions/batch-confirm`, { contribution_ids: ids }), 'Gagal mengonfirmasi.');
+            return;
+        }
+
+        // Host: delete pool (leaves the page, so this one navigates to the dashboard)
+        if (t.id === 'btnPoolDelete') {
+            const yes = await ask({
+                title: 'Hapus Kumpul Dana?',
+                message: `Apakah Anda yakin ingin menghapus ${@json($pool->title)}? Seluruh riwayat pembayaran akan dihapus permanen.`,
+                okText: 'Ya, Hapus', cancelText: 'Batal', danger: true,
+            });
+            if (!yes) return;
+            ui.loading.show('Menghapus...');
+            try {
+                const { ok, data } = await request(`/pools/{{ $pool->id }}`, null, 'DELETE');
+                if (ok) { window.location.href = @json(route('dashboard')); return; }
+                ui.loading.hide();
+                ui.toast.error(data.message || 'Gagal menghapus.');
+            } catch (err) { ui.loading.hide(); ui.toast.error('Terjadi kesalahan jaringan.'); }
+        }
+    });
+
+    document.addEventListener('change', function (e) {
+        if (!batchModal || !batchModal.contains(e.target)) return;
+        if (e.target.id === 'poolBatchAll') batchItems().forEach(i => i.checked = e.target.checked);
+        syncBatch();
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && batchModal && !batchModal.classList.contains('hidden') && !document.querySelector('.ui-dlg-backdrop')) closeBatch();
+    });
+
+    // Host: close / reopen (no page reload)
+    document.addEventListener('submit', async function (e) {
+        if (e.target.id !== 'poolCloseForm') return;
+        e.preventDefault();
+        const reopen = e.target.dataset.closed === '1';
+        const yes = await ask(reopen
+            ? { title: 'Buka Kembali Kumpul Dana?', message: 'Teman bisa kembali ikut bayar lewat link ini.', okText: 'Ya, Buka', cancelText: 'Batal' }
+            : { title: 'Tutup Kumpul Dana?', message: 'Teman tidak bisa lagi ikut bayar. Kamu tetap bisa membukanya kembali nanti.', okText: 'Ya, Tutup', cancelText: 'Batal', danger: true });
+        if (yes) run(reopen ? 'Membuka kembali...' : 'Menutup...', () => request(`/p/${slug}/close`), 'Gagal mengubah status.');
+    }, true);
+
+    function showError(msg) {
+        const el = $('formError');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.toggle('hidden', !msg);
     }
-
-    document.querySelectorAll('.btn-copy').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            navigator.clipboard?.writeText(btn.dataset.copy);
-            btn.textContent = 'Tersalin';
-            setTimeout(() => btn.textContent = 'Salin', 1500);
-        });
-    });
-
-    // Host actions
-    document.querySelectorAll('[data-confirm]').forEach(function (btn) {
-        btn.addEventListener('click', async function () {
-            const { ok, data } = await post(`/p/${slug}/contributions/${btn.dataset.confirm}/confirm`);
-            ok ? window.location.reload() : alert(data.message || 'Gagal mengonfirmasi.');
-        });
-    });
-    document.querySelectorAll('[data-reject]').forEach(function (btn) {
-        btn.addEventListener('click', async function () {
-            if (!confirm('Tolak klaim pembayaran ini?')) return;
-            const { ok, data } = await post(`/p/${slug}/contributions/${btn.dataset.reject}/reject`, null, 'DELETE');
-            ok ? window.location.reload() : alert(data.message || 'Gagal menolak.');
-        });
-    });
-    if ($('btnBatchConfirm')) {
-        const ids = Array.from(document.querySelectorAll('[data-confirm]')).map(b => Number(b.dataset.confirm));
-        $('btnBatchConfirm').addEventListener('click', async function () {
-            const { ok, data } = await post(`/p/${slug}/contributions/batch-confirm`, { contribution_ids: ids });
-            ok ? window.location.reload() : alert(data.message || 'Gagal mengonfirmasi.');
-        });
+    function currentAmount() {
+        return isFixed ? null : window.rupiahDigits($('payAmount').value);
     }
 })();
 </script>

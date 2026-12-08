@@ -34,14 +34,4 @@
     <!-- Tailwind CSS v4 & Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <style>
-        [id^=NotiflixReportWrap] > div[class*="-content"] {
-            max-height: 88vh !important;
-            overflow-y: auto !important;
-        }
-        [id^=NotiflixReportWrap] > div[class*="-content"] > p {
-            white-space: pre-line;
-            word-break: break-word;
-        }
-    </style>
 

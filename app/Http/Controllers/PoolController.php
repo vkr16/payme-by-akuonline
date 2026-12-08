@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pool;
-use App\Models\PoolContribution;
 use App\Services\PayoutSnapshotService;
 use App\Services\QrisService;
 use Illuminate\Http\JsonResponse;
@@ -110,7 +109,7 @@ class PoolController extends Controller
             'payer_name.required' => 'Nama kamu wajib diisi agar host dapat mengenali transfermu.',
         ]);
 
-        return DB::transaction(function () use ($slug, $validated, $request, $qrisService) {
+        return DB::transaction(function () use ($slug, $validated, $request) {
             // Lock the pool row so concurrent submissions see consistent status.
             $pool = Pool::where('slug', $slug)->lockForUpdate()->firstOrFail();
             $pool->load('contributions');
@@ -208,12 +207,18 @@ class PoolController extends Controller
         return $this->respondAfterReview($pool, 'Klaim dari '.$contribution->payer_name.' ditolak.');
     }
 
-    public function close(string $slug): RedirectResponse
+    public function close(Request $request, string $slug): RedirectResponse|JsonResponse
     {
         $pool = $this->ownedPool($slug);
         $pool->update(['status' => $pool->status === 'closed' ? 'active' : 'closed']);
 
-        return back()->with('success', $pool->status === 'closed' ? 'Kumpul dana ditutup.' : 'Kumpul dana dibuka kembali.');
+        $message = $pool->status === 'closed' ? 'Kumpul dana ditutup.' : 'Kumpul dana dibuka kembali.';
+
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true, 'message' => $message, 'summary' => ['status' => $pool->status]]);
+        }
+
+        return back()->with('success', $message);
     }
 
     public function destroy(int $id): JsonResponse

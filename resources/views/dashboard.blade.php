@@ -7,6 +7,8 @@
 @section('content')
 <div class="stagger space-y-6 pb-16">
 
+    <x-verify-email-alert />
+
     <!-- Mobile greeting -->
     <div class="lg:hidden flex items-center justify-between gap-4">
         <div class="min-w-0">

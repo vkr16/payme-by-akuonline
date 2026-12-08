@@ -87,6 +87,10 @@
         </nav>
 
         <div class="p-3 border-t border-zinc-200/80 shrink-0 space-y-1">
+            <button type="button" data-open-buy-coffee title="Traktir Kopi Mas Dev" class="shell-nav-link hover:!text-amber-800 hover:!bg-amber-50">
+                <i class="fa-light fa-mug-hot w-5 text-center text-amber-600"></i>
+                <span class="shell-label">Traktir Kopi Mas Dev</span>
+            </button>
             <a href="{{ route('account.show') }}" title="{{ $user->name }}" class="shell-usercard flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-zinc-100 transition-colors">
                 <span class="w-9 h-9 shrink-0 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200/60 flex items-center justify-center font-bold text-sm">{{ strtoupper(substr($user->name, 0, 1)) }}</span>
                 <span class="shell-label min-w-0 flex-1">
@@ -195,7 +199,7 @@
         </div>
     </x-shell.sheet>
 
-    @include('partials.notiflix')
+    @include('partials.ui-feedback')
 
     <script>
         @if(session('success')) window.Notiflix && Notiflix.Notify.success(@json(session('success'))); @endif

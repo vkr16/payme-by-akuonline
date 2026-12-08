@@ -1,5 +1,7 @@
-@extends('layouts.app')
+@extends(auth()->check() ? 'layouts.shell' : 'layouts.app')
 
+@section('page_title', 'Patungan')
+@section('back', route('dashboard'))
 @section('title', 'Bayar Patungan ' . $bill->title . ' - PayMe')
 @section('meta_description', 'Pilih menu pesanan dan bayar patungan ' . $bill->title . ' (Ditalangi oleh ' . $bill->user->name . ') via QRIS Dinamis atau Transfer Bank.')
 
@@ -23,37 +25,33 @@
 @endsection
 
 @section('content')
-<div class="max-w-2xl mx-auto space-y-6 pb-28">
+<div class="max-w-6xl mx-auto space-y-6 pb-28 xl:pb-12">
 
     <!-- Host Notification Banner (If viewed by Host) -->
     @if($isHost)
         @php
             $pendingCount = $bill->claims->where('status', 'pending')->count();
         @endphp
-        <div class="p-4 rounded-2xl bg-emerald-800 text-white shadow-sm flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 text-xs sm:text-sm">
-                <div class="w-8 h-8 rounded-lg bg-emerald-700/80 flex items-center justify-center flex-shrink-0">
-                    <i class="fa-light fa-crown text-slate-50 text-sm"></i>
-                </div>
-                <div>
-                    <span class="font-bold block">Mode Host (Penagih)</span>
-                    <span class="text-[11px] text-slate-50">Kamu adalah pembuat tagihan ini. Pantau & konfirmasi klaim pembayaran teman di bawah.</span>
-                </div>
+        <div class="p-3.5 sm:p-4 rounded-2xl bg-emerald-50 border border-emerald-200/70 flex flex-wrap items-center gap-x-3 gap-y-3">
+            <div class="order-1 w-10 h-10 rounded-xl bg-emerald-800 text-white flex items-center justify-center flex-shrink-0">
+                <i class="fa-light fa-crown text-base"></i>
             </div>
-            <div class="flex items-center gap-2 flex-shrink-0 flex-wrap sm:flex-nowrap">
-                <button type="button" id="btnHostBannerBatchConfirm" class="{{ $pendingCount > 0 ? 'flex' : 'hidden' }} px-2.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold text-xs transition-colors items-center gap-1.5 shadow-2xs cursor-pointer" style="{{ $pendingCount > 0 ? '' : 'display: none !important;' }}" title="Konfirmasi sekaligus klaim yang menunggu">
-                    <i class="fa-light fa-check-double text-xs"></i>
-                    <span><span id="bannerPendingCount">{{ $pendingCount }}</span> Menunggu</span>
-                </button>
-                <a href="{{ route('dashboard') }}" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-semibold text-xs transition-colors">
-                    Dashboard
-                </a>
-                <button type="button" onclick="deleteCurrentBill({{ $bill->id }}, '{{ addslashes($bill->title) }}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-rose-600 text-white font-semibold text-xs transition-colors flex items-center gap-1 cursor-pointer" title="Hapus Tagihan Ini">
-                    <i class="fa-light fa-trash-can text-xs"></i>
-                    <span class="hidden sm:inline">Hapus</span>
-                </button>
+            <div class="order-2 flex-1 min-w-0">
+                <p class="text-sm font-bold text-emerald-950 leading-tight">Mode Host</p>
+                <p class="text-xs text-emerald-900/70 leading-snug mt-0.5">Kamu pembuat tagihan ini. Konfirmasi pembayaran teman di sini.</p>
             </div>
+            <button type="button" onclick="deleteCurrentBill({{ $bill->id }}, '{{ addslashes($bill->title) }}')" class="order-3 sm:order-4 w-10 h-10 rounded-xl text-emerald-900/60 hover:text-rose-700 hover:bg-rose-50 flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer" title="Hapus Tagihan Ini" aria-label="Hapus tagihan ini">
+                <i class="fa-light fa-trash-can text-base"></i>
+            </button>
+            <button type="button" id="btnHostBannerBatchConfirm" class="{{ $pendingCount > 0 ? 'flex' : 'hidden' }} order-4 sm:order-3 w-full sm:w-auto min-h-11 px-4 rounded-xl btn-primary font-bold text-sm transition-all items-center justify-center gap-2 shadow-xs cursor-pointer" style="{{ $pendingCount > 0 ? '' : 'display: none !important;' }}" title="Konfirmasi sekaligus klaim yang menunggu">
+                <i class="fa-light fa-check-double text-sm"></i>
+                <span>Konfirmasi <span id="bannerPendingCount">{{ $pendingCount }}</span> klaim menunggu</span>
+            </button>
         </div>
+    @endif
+
+    @if($isHost && $bill->isFullySettled())
+        <x-coffee-nudge key="bill-{{ $bill->id }}" message="Kalau PayMe membantu, yuk traktir kopi Mas Dev ☕" />
     @endif
 
     <!-- Post-Transaction Success Alert Card (Compact) -->
@@ -66,12 +64,12 @@
                 <div class="min-w-0 space-y-0.5">
                     <div class="flex items-center gap-2 flex-wrap">
                         <span class="text-xs font-bold text-zinc-900" id="postTxSuccessTitle">Klaim Pembayaran Dicatat! 🎉</span>
-                        <span class="inline-flex items-center text-[10px] font-semibold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-full border border-emerald-200/60">
+                        <span class="inline-flex items-center text-[11px] font-semibold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-full border border-emerald-200/60">
                             Menunggu Konfirmasi
                         </span>
                     </div>
                     <p class="text-xs text-zinc-600 break-words leading-relaxed" id="postTxSuccessDesc">
-                        Klaim pembayaranmu telah dicatat. Suka PayMe? Yuk traktir kopi mas dev!
+                        Klaim pembayaranmu telah dicatat. Kalau PayMe membantu, yuk traktir kopi Mas Dev ☕
                     </p>
                 </div>
             </div>
@@ -88,49 +86,70 @@
     </div>
 
     <!-- Bill Header Card -->
-    <div class="card-solid rounded-2xl p-6 sm:p-8 bg-white border border-zinc-200/90 shadow-sm text-center relative space-y-4">
-        <div class="flex items-center justify-center gap-2 flex-wrap">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/70">
-                <i class="fa-light fa-user-circle text-emerald-700"></i>
-                <span>Ditalangi oleh: <strong>{{ $bill->user->name }}</strong></span>
-            </span>
-            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">
-                <i class="fa-light fa-calendar text-[11px]"></i>
-                <span>{{ $bill->created_at->translatedFormat('d M Y') }}</span>
-            </span>
+    <div class="card-solid p-4 sm:p-6 space-y-5">
+        <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0 space-y-2.5">
+            <div class="flex items-center gap-2 flex-wrap">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/70">
+                    <i class="fa-light fa-user-circle text-emerald-700"></i>
+                    <span>Ditalangi oleh: <strong>{{ $bill->user->name }}</strong></span>
+                </span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">
+                    <i class="fa-light fa-calendar text-[11px]"></i>
+                    <span>{{ $bill->created_at->translatedFormat('d M Y') }}</span>
+                </span>
 
-            @if($bill->hasReceiptImages())
-                <button type="button" id="btnOpenReceiptModal" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 hover:bg-emerald-100/80 text-emerald-800 border border-emerald-200/80 transition-colors cursor-pointer shadow-2xs" title="Lihat foto nota asli dari host">
-                    <i class="fa-light fa-receipt text-[11px] text-emerald-700"></i>
-                    <span>Lihat Nota Asli</span>
-                </button>
-            @endif
+                @if($bill->hasReceiptImages())
+                    <button type="button" id="btnOpenReceiptModal" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 hover:bg-emerald-100/80 text-emerald-800 border border-emerald-200/80 transition-colors cursor-pointer shadow-2xs" title="Lihat foto nota asli dari host">
+                        <i class="fa-light fa-receipt text-[11px] text-emerald-700"></i>
+                        <span>Lihat Nota Asli</span>
+                    </button>
+                @endif
 
-            <span id="billSettledBadge" class="{{ $bill->isFullySettled() ? 'inline-flex' : 'hidden' }} items-center gap-1 px-3 py-1 rounded-full text-xs font-black bg-emerald-500 text-white shadow-2xs" style="{{ $bill->isFullySettled() ? '' : 'display: none !important;' }}">
-                <i class="fa-light fa-badge-check"></i>
-                <span>LUNAS TERVERIFIKASI</span>
-            </span>
-        </div>
+                <span id="billSettledBadge" class="{{ $bill->isFullySettled() ? 'inline-flex' : 'hidden' }} items-center gap-1 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-500 text-white shadow-2xs" style="{{ $bill->isFullySettled() ? '' : 'display: none !important;' }}">
+                    <i class="fa-light fa-badge-check"></i>
+                    <span>LUNAS TERVERIFIKASI</span>
+                </span>
+            </div>
 
-        <div>
-            <h1 class="text-xl sm:text-2xl font-black text-zinc-900 tracking-tight">{{ $bill->title }}</h1>
-            @if($bill->qris_merchant_name)
-                <p class="text-xs text-zinc-500 mt-1 flex items-center justify-center gap-1.5">
+
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-zinc-900 tracking-tight break-words">{{ $bill->title }}</h1>
+                    @if($bill->qris_merchant_name)
+                        <p class="text-xs text-zinc-500 mt-1 flex items-center gap-1.5">
                     <i class="fa-light fa-store text-emerald-700"></i>
                     <span>Merchant: <strong>{{ $bill->qris_merchant_name }}</strong> @if($bill->qris_merchant_city)({{ $bill->qris_merchant_city }})@endif</span>
                 </p>
             @endif
-        </div>
-
-        <!-- Target Grand Total & Progress Bar -->
-        <div class="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/80 max-w-sm mx-auto space-y-2">
-            <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">Total Tagihan Patungan</span>
-            <div class="text-2xl sm:text-3xl font-black text-emerald-900 tabular-nums">
-                Rp {{ number_format($bill->grand_total, 0, ',', '.') }}
+                </div>
             </div>
 
-            <!-- Progress Terkumpul -->
-            <div class="pt-1 space-y-1">
+            <!-- Share actions: compact, icon-only on mobile -->
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="btnCopyLink" title="Salin tautan patungan" aria-label="Salin tautan patungan" class="touch-target w-11 h-11 sm:w-auto sm:h-auto sm:px-4 sm:py-2 rounded-xl bg-white hover:bg-zinc-50 text-zinc-800 border border-zinc-300 font-semibold text-xs inline-flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                    <i class="fa-light fa-copy text-sm sm:text-xs text-emerald-800" id="copyIcon"></i>
+                    <span id="copyText" class="hidden sm:inline">Salin Tautan</span>
+                </button>
+            @php
+                $shareUrl = url('/b/' . $bill->slug);
+                $waText = urlencode("Halo teman-teman! Ini link patungan \"{$bill->title}\" (Total: Rp " . number_format($bill->grand_total, 0, ',', '.') . ").\nSilakan pilih item yang kamu ambil dan bayar via QRIS/Transfer di link ini ya:\n{$shareUrl}");
+            @endphp
+                <a href="https://api.whatsapp.com/send?text={{ $waText }}" target="_blank" rel="noopener noreferrer" title="Bagikan lewat WhatsApp" aria-label="Bagikan lewat WhatsApp" class="touch-target w-11 h-11 sm:w-auto sm:h-auto sm:px-4 sm:py-2 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-semibold text-xs inline-flex items-center justify-center gap-2 transition-colors">
+                    <i class="fa-brands fa-whatsapp text-base sm:text-sm"></i>
+                    <span class="hidden sm:inline">Bagikan</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Target total & progress -->
+        <div class="grid gap-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-end sm:gap-10 p-4 rounded-xl bg-zinc-50 border border-zinc-200">
+            <div>
+                <span class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">Total Tagihan Patungan</span>
+                <div class="text-2xl sm:text-3xl font-extrabold text-emerald-900 tabular-nums">
+                    Rp {{ number_format($bill->grand_total, 0, ',', '.') }}
+                </div>
+            </div>
+            <div class="space-y-1.5">
                 <div class="flex justify-between text-[11px] font-semibold text-zinc-600">
                     <span>Terkonfirmasi:</span>
                     <span id="billConfirmedProgressText" class="text-emerald-800 tabular-nums font-bold">
@@ -140,38 +159,23 @@
                 <div class="w-full bg-zinc-200 rounded-full h-2 overflow-hidden">
                     <div id="billProgressBar" class="bg-emerald-600 h-2 rounded-full transition-all duration-500" style="width: {{ $bill->progress_percentage }}%"></div>
                 </div>
-                <div class="flex justify-between items-center text-[10px] text-zinc-400">
-                    <span id="billRemainingAmountText">Sisa: Rp {{ number_format($bill->remaining_confirmed_amount, 0, ',', '.') }}</span>
+                <div class="flex flex-wrap justify-between items-center gap-x-3 gap-y-0.5 text-[11px] text-zinc-400">
+                    <span id="billRemainingAmountText" class="whitespace-nowrap">Sisa: Rp {{ number_format($bill->remaining_confirmed_amount, 0, ',', '.') }}</span>
                     <span id="billTotalTipsText" class="{{ $bill->total_confirmed_tips > 0 ? '' : 'hidden ' }}text-emerald-700 font-semibold inline-flex items-center gap-1">
-                        <i class="fa-light fa-gift text-[9px]"></i> Pembulatan & Tip: {{ $bill->formatted_total_confirmed_tips }}
+                        <i class="fa-light fa-gift text-[11px]"></i> Pembulatan & Tip: {{ $bill->formatted_total_confirmed_tips }}
                     </span>
                     <span>{{ $bill->items->sum('qty') }} item total</span>
                 </div>
             </div>
         </div>
-
-        <!-- Share Actions -->
-        <div class="pt-1 flex flex-col sm:flex-row items-center justify-center gap-2.5">
-            <button type="button" id="btnCopyLink" class="touch-target w-full sm:w-auto px-4 py-2 rounded-xl bg-white hover:bg-zinc-50 text-zinc-800 border border-zinc-300 font-semibold text-xs shadow-2xs inline-flex items-center justify-center gap-2 transition-all cursor-pointer">
-                <i class="fa-light fa-copy text-xs text-emerald-800" id="copyIcon"></i>
-                <span id="copyText">Salin Tautan</span>
-            </button>
-
-            @php
-                $shareUrl = url('/b/' . $bill->slug);
-                $waText = urlencode("Halo teman-teman! Ini link patungan \"{$bill->title}\" (Total: Rp " . number_format($bill->grand_total, 0, ',', '.') . ").\nSilakan pilih item yang kamu ambil dan bayar via QRIS/Transfer di link ini ya:\n{$shareUrl}");
-            @endphp
-            <a href="https://api.whatsapp.com/send?text={{ $waText }}" target="_blank" rel="noopener noreferrer" class="touch-target w-full sm:w-auto px-4 py-2 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-semibold text-xs shadow-2xs inline-flex items-center justify-center gap-2 transition-all">
-                <i class="fa-brands fa-whatsapp text-sm"></i>
-                <span>Bagikan WhatsApp</span>
-            </a>
-        </div>
     </div>
+
+    <div class="space-y-6 xl:space-y-0 xl:grid xl:grid-cols-[minmax(0,1fr)_23rem] xl:gap-6">
 
     <!-- ==========================================
          PARTICIPANT ITEM SELECTION (Mekanisme Bayar)
          ========================================== -->
-    <div class="card-solid rounded-2xl p-6 sm:p-8 bg-white border border-zinc-200/90 shadow-sm space-y-4">
+    <div class="card-solid p-4 sm:p-6 space-y-4 min-w-0 xl:col-start-1 xl:row-start-1">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
                 <h2 class="text-base sm:text-lg font-bold text-zinc-900 flex items-center gap-2">
@@ -220,19 +224,19 @@
                         </div>
                         <div class="flex items-center gap-1.5 mt-1 flex-wrap">
                             <span class="text-[11px] text-zinc-500 tabular-nums font-medium">@ Rp {{ number_format($item->price, 0, ',', '.') }}</span>
-                            <span class="text-zinc-300 text-[10px]">&bull;</span>
+                            <span class="text-zinc-300 text-[11px]">&bull;</span>
                             @if($isSoldOut)
-                                <span class="item-stock-badge text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-500 font-semibold border border-zinc-200/60">
+                                <span class="item-stock-badge text-[11px] px-1.5 py-0.5 rounded-lg bg-zinc-100 text-zinc-500 font-semibold border border-zinc-200/60">
                                     Habis terbayar
                                 </span>
                             @else
-                                <span class="item-stock-badge text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200/50">
+                                <span class="item-stock-badge text-[11px] px-1.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200/50">
                                     sisa {{ $item->remaining_qty }}/{{ $item->qty }} item
                                 </span>
                             @endif
-                            <span class="text-zinc-300 text-[10px]">&bull;</span>
-                            <span class="text-emerald-700 hover:text-emerald-900 text-[10px] font-semibold inline-flex items-center gap-1 hover:underline">
-                                <i class="fa-light fa-users text-[9px]"></i>
+                            <span class="text-zinc-300 text-[11px]">&bull;</span>
+                            <span class="text-emerald-700 hover:text-emerald-900 text-[11px] font-semibold inline-flex items-center gap-1 hover:underline">
+                                <i class="fa-light fa-users text-[11px]"></i>
                                 <span>Lihat pembayar</span>
                             </span>
                         </div>
@@ -240,13 +244,13 @@
 
                     <!-- Right: Tactile Stepper & Subtotal (Stacked on mobile, inline on desktop) -->
                     <div class="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
-                        <div class="item-stepper-box flex items-center bg-zinc-50 border border-zinc-200 rounded-lg p-0.5 {{ $isSoldOut ? 'hidden' : '' }}">
-                            <button type="button" class="stepper-btn btn-part-minus w-6 h-6 sm:w-7 sm:h-7 rounded flex items-center justify-center text-zinc-600 hover:text-zinc-900 hover:bg-white disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer" disabled>
-                                <i class="fa-light fa-minus text-[9px] sm:text-[10px]"></i>
+                        <div class="item-stepper-box flex items-center bg-zinc-50 border border-zinc-200 rounded-xl {{ $isSoldOut ? 'hidden' : '' }}">
+                            <button type="button" class="stepper-btn btn-part-minus w-11 h-11 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-zinc-600 hover:text-zinc-900 hover:bg-white disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer" disabled>
+                                <i class="fa-light fa-minus text-sm sm:text-xs"></i>
                             </button>
-                            <input type="number" class="part-qty-input w-7 sm:w-8 text-center bg-transparent text-xs font-bold text-zinc-900 tabular-nums focus:outline-none" value="0" min="0" max="{{ $item->remaining_qty }}" autocomplete="off" readonly>
-                            <button type="button" class="stepper-btn btn-part-plus w-6 h-6 sm:w-7 sm:h-7 rounded flex items-center justify-center text-zinc-600 hover:text-zinc-900 hover:bg-white disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer" {{ $isSoldOut ? 'disabled' : '' }}>
-                                <i class="fa-light fa-plus text-[9px] sm:text-[10px]"></i>
+                            <input type="number" class="part-qty-input w-8 text-center bg-transparent text-sm sm:text-xs font-bold text-zinc-900 tabular-nums focus:outline-none" value="0" min="0" max="{{ $item->remaining_qty }}" autocomplete="off" readonly>
+                            <button type="button" class="stepper-btn btn-part-plus w-11 h-11 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-zinc-600 hover:text-zinc-900 hover:bg-white disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer" {{ $isSoldOut ? 'disabled' : '' }}>
+                                <i class="fa-light fa-plus text-sm sm:text-xs"></i>
                             </button>
                         </div>
                         <span class="item-subtotal text-[11px] sm:text-xs font-bold text-zinc-400 tabular-nums text-right sm:w-20 {{ $isSoldOut ? 'hidden' : '' }}">Rp 0</span>
@@ -262,10 +266,20 @@
             <p class="font-medium text-zinc-700">Item tidak ditemukan</p>
             <p class="text-zinc-400">Tidak ada item yang cocok dengan kata kunci pencarian Anda.</p>
         </div>
+    </div>
+
+    <!-- ==========================================
+         PEMBAYARANMU: summary + actions (sticky side panel on desktop)
+         ========================================== -->
+    <aside id="paymentSummaryPanel" class="card-solid p-4 sm:p-5 space-y-4 xl:col-start-2 xl:row-start-1 xl:row-span-2 xl:self-start xl:sticky xl:top-24">
+        <h2 class="text-base font-bold text-zinc-900 flex items-center gap-2">
+            <i class="fa-light fa-wallet text-emerald-700"></i>
+            <span>Pembayaranmu</span>
+        </h2>
 
         <!-- Proportional Calculation Summary for Current Participant -->
-        <div class="p-4 rounded-xl bg-zinc-50 border border-zinc-200/80 space-y-2 text-xs">
-            <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">Kalkulasi Bagianmu</span>
+        <div class="space-y-2.5 text-xs">
+            <span class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">Rincian Bagianmu</span>
 
             <div class="flex justify-between items-center gap-2 text-zinc-600">
                 <span class="break-words">Subtotal Item Terpilih:</span>
@@ -274,7 +288,7 @@
 
             <div class="flex justify-between items-center gap-2 text-zinc-500">
                 <span class="flex items-center gap-1 min-w-0">
-                    <i class="fa-light fa-chart-pie text-[10px] text-emerald-700 flex-shrink-0"></i> <span class="break-words">Porsi Belanja dari Total Tagihan:</span>
+                    <i class="fa-light fa-chart-pie text-[11px] text-emerald-700 flex-shrink-0"></i> <span class="break-words">Porsi Belanja dari Total Tagihan:</span>
                 </span>
                 <span id="partPercentage" class="font-bold text-emerald-800 tabular-nums flex-shrink-0 whitespace-nowrap text-right">0%</span>
             </div>
@@ -292,22 +306,22 @@
             <!-- Tip / Bulatkan ke atas Toggle -->
             <div class="pt-2 border-t border-zinc-200/80 flex items-center justify-between gap-2">
                 <label class="flex items-center gap-2 cursor-pointer select-none min-w-0">
-                    <input type="checkbox" id="partRoundUp" class="w-4 h-4 rounded border-zinc-300 text-emerald-800 focus:ring-emerald-700 cursor-pointer accent-emerald-800 flex-shrink-0" autocomplete="off">
+                    <input type="checkbox" id="partRoundUp" class="w-4 h-4 rounded-lg border-zinc-300 text-emerald-800 focus:ring-emerald-700 cursor-pointer accent-emerald-800 flex-shrink-0" autocomplete="off">
                     <span class="text-xs text-zinc-700 font-medium break-words">Bulatkan sebagai tip</span>
                 </label>
-                <span id="partRoundUpBadge" class="hidden text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded flex-shrink-0 whitespace-nowrap">+Rp 0</span>
+                <span id="partRoundUpBadge" class="hidden text-[11px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-lg flex-shrink-0 whitespace-nowrap">+Rp 0</span>
             </div>
 
             <div class="pt-2.5 border-t border-zinc-200 flex justify-between items-center gap-2 text-sm font-bold text-zinc-900">
                 <span class="break-words">Total yang Harus Kamu Bayar:</span>
-                <span id="partGrandTotal" class="text-base sm:text-lg font-black text-emerald-900 tabular-nums flex-shrink-0 whitespace-nowrap text-right">Rp 0</span>
+                <span id="partGrandTotal" class="text-base sm:text-lg font-extrabold text-emerald-900 tabular-nums flex-shrink-0 whitespace-nowrap text-right">Rp 0</span>
             </div>
         </div>
 
         <!-- Payment Actions: Unified Payment Modal & Claim Button -->
         <div class="pt-2 space-y-3">
             @if($bill->qris_payload || $bill->banks->count() > 0)
-                <button type="button" id="btnShowPaymentModal" class="touch-target w-full py-3 px-4 rounded-xl btn-primary font-bold text-xs sm:text-sm shadow-md inline-flex items-center justify-center gap-2 transition-all cursor-pointer">
+                <button type="button" id="btnShowPaymentModal" class="touch-target w-full py-3 px-4 rounded-xl btn-primary font-bold text-xs sm:text-sm shadow-xs inline-flex items-center justify-center gap-2 transition-all cursor-pointer">
                     <i class="fa-light fa-wallet text-base"></i>
                     <span>Bayar Sekarang</span>
                 </button>
@@ -318,46 +332,12 @@
                 <span>Saya Sudah Transfer / Bayar</span>
             </button>
         </div>
-    </div>
-
-    <!-- ==========================================
-         BANK ACCOUNTS INFO (Alternative Transfer)
-         ========================================== -->
-    @if($bill->banks->count() > 0)
-        <div class="card-solid rounded-2xl p-6 bg-white border border-zinc-200/90 shadow-sm space-y-3">
-            <h2 class="text-sm sm:text-base font-bold text-zinc-900 flex items-center gap-2">
-                <i class="fa-light fa-building-columns text-emerald-700"></i>
-                <span>Transfer Bank & E-Wallet Host</span>
-            </h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                @foreach($bill->banks as $bank)
-                    <div class="p-3.5 rounded-xl bg-zinc-50 border {{ $bank->is_primary ? 'border-emerald-700 ring-1 ring-emerald-200/60 bg-emerald-50/20' : 'border-zinc-200/80' }} flex items-center justify-between gap-3">
-                        <div class="text-xs leading-tight">
-                            <div class="flex items-center gap-1.5 flex-wrap">
-                                <span class="font-bold text-zinc-900">{{ $bank->bank_name }}</span>
-                                @if($bank->is_primary)
-                                    <span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                        <i class="fa-light fa-star text-[8px]"></i>
-                                        <span>Utama</span>
-                                    </span>
-                                @endif
-                            </div>
-                            <div class="text-zinc-700 tabular-nums font-mono font-bold mt-1 tracking-wide">{{ $bank->account_number }}</div>
-                            <div class="text-[10px] text-zinc-400 mt-0.5">a.n {{ $bank->account_holder }}</div>
-                        </div>
-                        <button type="button" class="btn-copy-acc px-2.5 py-1.5 rounded-lg bg-white border border-zinc-200 hover:border-emerald-600 text-zinc-600 hover:text-emerald-800 text-xs font-semibold shadow-2xs transition-colors cursor-pointer" data-acc="{{ $bank->account_number }}" title="Salin Nomor">
-                            <i class="fa-light fa-copy"></i>
-                        </button>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    @endif
+    </aside>
 
     <!-- ==========================================
          RIWAYAT PEMBAYARAN TEMAN (Unified & Clickable to Modal)
          ========================================== -->
-    <div id="riwayat-pembayaran" class="card-solid rounded-2xl p-6 sm:p-8 bg-white border border-zinc-200/90 shadow-sm space-y-4">
+    <div id="riwayat-pembayaran" class="card-solid p-4 sm:p-6 space-y-4 min-w-0 xl:col-start-1">
         <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
                 <h2 class="text-base sm:text-lg font-bold text-zinc-900 flex items-center gap-2">
@@ -386,7 +366,7 @@
 
         <div class="space-y-2.5 {{ $bill->claims->count() > 0 ? '' : 'hidden' }}" id="claimsListContainer">
             @foreach($bill->claims->sortByDesc('created_at') as $claim)
-                <div class="claim-history-card p-3.5 sm:p-4 rounded-xl bg-white border border-zinc-200/90 hover:border-emerald-600/70 hover:shadow-2xs transition-all cursor-pointer space-y-2"
+                <div class="claim-history-card p-3.5 sm:p-4 rounded-xl bg-white border border-zinc-200 hover:border-emerald-600/70 hover:shadow-2xs transition-all cursor-pointer space-y-2"
                      data-claim-id="{{ $claim->id }}"
                      role="button"
                      tabindex="0"
@@ -395,7 +375,7 @@
                     <!-- Top Row: Name & Amount -->
                     <div class="flex items-center justify-between gap-3">
                         <div class="flex items-center gap-2 min-w-0 flex-1">
-                            <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-900 font-black text-xs flex items-center justify-center flex-shrink-0">
+                            <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-900 font-extrabold text-xs flex items-center justify-center flex-shrink-0">
                                 {{ strtoupper(substr(trim($claim->payer_name), 0, 1)) }}
                             </div>
                             <span class="font-bold text-zinc-900 text-sm truncate">{{ $claim->payer_name }}</span>
@@ -407,8 +387,8 @@
                                     Rp {{ number_format($claim->amount, 0, ',', '.') }}
                                 </div>
                                 @if(($claim->tip_amount ?? 0) > 0)
-                                    <div class="text-[10px] text-emerald-700 font-semibold flex items-center justify-end gap-1">
-                                        <i class="fa-light fa-gift text-[9px]"></i>
+                                    <div class="text-[11px] text-emerald-700 font-semibold flex items-center justify-end gap-1">
+                                        <i class="fa-light fa-gift text-[11px]"></i>
                                         <span>+Pembulatan/Tip {{ $claim->formatted_tip_amount }}</span>
                                     </div>
                                 @endif
@@ -420,14 +400,14 @@
                     <!-- Middle Row: Clean Summary (Raw items hidden, click to open modal) -->
                     <div class="flex items-center justify-between gap-2 pt-2 border-t border-zinc-100 text-[11px] text-zinc-500">
                         <div class="flex items-center gap-1.5 min-w-0">
-                            <i class="fa-light fa-receipt text-zinc-400 text-[10px] flex-shrink-0"></i>
+                            <i class="fa-light fa-receipt text-zinc-400 text-[11px] flex-shrink-0"></i>
                             <span class="truncate">{{ $claim->claimItems->count() }} jenis ({{ $claim->claimItems->sum('qty') }} item)</span>
                             <span class="text-zinc-300 flex-shrink-0">&bull;</span>
                             <span class="flex-shrink-0">{{ $claim->created_at->diffForHumans() }}</span>
                         </div>
                         <span class="text-emerald-700 font-semibold hover:underline flex items-center gap-1 flex-shrink-0">
                             <span>Rincian</span>
-                            <i class="fa-light fa-arrow-up-right-from-square text-[9px]"></i>
+                            <i class="fa-light fa-arrow-up-right-from-square text-[11px]"></i>
                         </span>
                     </div>
 
@@ -436,12 +416,12 @@
                         <div class="flex items-center gap-1.5 flex-wrap min-w-0">
                             <!-- Status Badge -->
                             @if($claim->status === 'confirmed')
-                                <span class="claim-status-badge inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                                <span class="claim-status-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
                                     <i class="fa-light fa-circle-check text-emerald-600"></i>
                                     <span>Lunas Terkonfirmasi</span>
                                 </span>
                             @else
-                                <span class="claim-status-badge inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200/70 animate-pulse">
+                                <span class="claim-status-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/70 animate-pulse">
                                     <i class="fa-light fa-hourglass-clock text-amber-600"></i>
                                     <span>Menunggu Konfirmasi Host</span>
                                 </span>
@@ -452,16 +432,16 @@
                                 $pm = strtolower($claim->payment_method ?? 'qris');
                             @endphp
                             @if(str_contains($pm, 'qris'))
-                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">
-                                    <i class="fa-light fa-qrcode text-[10px]"></i> QRIS
+                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[11px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">
+                                    <i class="fa-light fa-qrcode text-[11px]"></i> QRIS
                                 </span>
                             @elseif(str_contains($pm, 'cash') || str_contains($pm, 'tunai'))
-                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/50">
-                                    <i class="fa-light fa-money-bill-wave text-[10px]"></i> Tunai
+                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/50">
+                                    <i class="fa-light fa-money-bill-wave text-[11px]"></i> Tunai
                                 </span>
                             @else
-                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">
-                                    <i class="fa-light fa-building-columns text-[10px]"></i> {{ $claim->payment_method }}
+                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[11px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">
+                                    <i class="fa-light fa-building-columns text-[11px]"></i> {{ $claim->payment_method }}
                                 </span>
                             @endif
                         </div>
@@ -501,48 +481,63 @@
             <p class="text-zinc-400">Bagikan tautan patungan ini agar teman-temanmu bisa memilih menu dan membayar.</p>
         </div>
     </div>
+    </div>
+
+    <!-- Mobile checkout bar: total + pay, appears once an item is chosen -->
+    <div id="mobileCheckoutBar" class="xl:hidden fixed inset-x-0 bottom-0 z-40 translate-y-full transition-transform duration-300 bg-white border-t border-zinc-200 shadow-xl px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]" aria-hidden="true">
+        <div class="max-w-2xl mx-auto flex items-center gap-3">
+            <div class="min-w-0 flex-1">
+                <div id="barItemCount" class="text-[11px] font-semibold text-zinc-500">0 item dipilih</div>
+                <div id="barTotal" class="text-lg font-extrabold text-emerald-900 tabular-nums leading-tight">Rp 0</div>
+            </div>
+            <button type="button" id="btnBarPay" class="touch-target h-12 px-6 rounded-xl btn-primary font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer">
+                <span>Bayar</span>
+                <i class="fa-light fa-arrow-right text-xs"></i>
+            </button>
+        </div>
+    </div>
 
 </div>
 
 <!-- ==========================================
      MODAL: PEMBAYARAN (QRIS Dinamis Card & Bank / E-Wallet)
      ========================================== -->
-<div id="paymentModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl p-5 sm:p-7 max-w-md w-full text-center space-y-4 shadow-xl border border-zinc-200 animate-in fade-in zoom-in duration-200 max-h-[92vh] overflow-y-auto no-scrollbar">
-        <!-- Header -->
-        <div class="flex justify-between items-center pb-2.5 border-b border-zinc-100">
-            <div class="text-left">
-                <span class="text-sm font-bold text-zinc-900 block">Pilihan Pembayaran</span>
-                <span class="text-[11px] text-zinc-400">Scan QRIS Dinamis atau transfer rekening bank / e-wallet</span>
+<div id="paymentModal" class="modal-backdrop fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="paymentModalTitle">
+        <div class="modal-handle" aria-hidden="true"><span></span></div>
+        <div class="modal-head">
+            <div class="min-w-0">
+                <h3 class="modal-title" id="paymentModalTitle">Pilihan Pembayaran</h3>
+                <p class="modal-subtitle">Scan QRIS Dinamis atau transfer rekening / e-wallet</p>
             </div>
-            <button type="button" id="btnClosePaymentModal" class="w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer">
+            <button type="button" id="btnClosePaymentModal" class="modal-close" aria-label="Tutup">
                 <i class="fa-light fa-xmark text-sm"></i>
             </button>
         </div>
 
-        <div class="space-y-4">
+        <div class="modal-body text-center">
             <!-- SECTION 1: QRIS Dinamis -->
             @if($bill->qris_payload)
             <div class="space-y-3">
                 <!-- QRIS Card Container (Styled as official QRIS invoice voucher) -->
-                <div id="qrisCardDownloadArea" class="p-4 sm:p-5 rounded-2xl bg-white border border-zinc-200/90 shadow-xs space-y-3 text-center relative overflow-hidden">
+                <div id="qrisCardDownloadArea" class="card-solid p-4 sm:p-5 rounded-2xl space-y-3 text-center relative overflow-hidden">
                     <!-- Card Header -->
                     <div class="flex items-center justify-between border-b border-zinc-100 pb-2.5">
                         <div class="flex items-center gap-1.5">
-                            <div class="w-5 h-5 rounded-md bg-emerald-800 text-white flex items-center justify-center text-[10px] font-bold">
+                            <div class="w-5 h-5 rounded-lg bg-emerald-800 text-white flex items-center justify-center text-[11px] font-bold">
                                 <i class="fa-light fa-qrcode"></i>
                             </div>
                             <span class="font-extrabold text-xs text-zinc-900 tracking-tight">QRIS DINAMIS</span>
                         </div>
-                        <span class="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
+                        <span class="text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
                             Nominal Pas
                         </span>
                     </div>
 
                     <!-- Merchant / Destination Info -->
                     <div class="space-y-0.5">
-                        <div class="text-[10px] text-zinc-400 font-semibold uppercase tracking-wider">Tujuan Pembayaran</div>
-                        <div class="text-sm font-black text-zinc-900 leading-tight">
+                        <div class="text-[11px] text-zinc-400 font-semibold uppercase tracking-wider">Tujuan Pembayaran</div>
+                        <div class="text-sm font-extrabold text-zinc-900 leading-tight">
                             {{ $bill->qris_merchant_name ?: $bill->user->name }}
                         </div>
                         <div class="text-[11px] text-zinc-500">
@@ -557,9 +552,9 @@
 
                     <!-- Amount / Nominal Locked -->
                     <div class="pt-1 border-t border-zinc-100 space-y-0.5">
-                        <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">Total Tagihan Kamu</span>
-                        <div class="text-2xl font-black text-emerald-900 tabular-nums" id="modalQrisNominal">Rp 0</div>
-                        <p class="text-[10px] text-zinc-400">
+                        <span class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">Total Tagihan Kamu</span>
+                        <div class="text-2xl font-extrabold text-emerald-900 tabular-nums" id="modalQrisNominal">Rp 0</div>
+                        <p class="text-[11px] text-zinc-400">
                             Scan via BCA, Mandiri, BRI, GoPay, OVO, ShopeePay, DANA dll.
                         </p>
                     </div>
@@ -593,8 +588,8 @@
                             <div class="font-bold text-zinc-900 flex items-center gap-1.5 flex-wrap">
                                 <span class="truncate">{{ $bank->bank_name }}</span>
                                 @if($bank->is_primary)
-                                    <span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                        <i class="fa-light fa-star text-[8px]"></i>
+                                    <span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                        <i class="fa-light fa-star text-[11px]"></i>
                                         <span>Utama</span>
                                     </span>
                                 @endif
@@ -602,7 +597,7 @@
                             <div class="text-zinc-800 tabular-nums font-mono font-bold mt-1 tracking-wide text-xs sm:text-sm">
                                 {{ $bank->account_number }}
                             </div>
-                            <div class="text-[10px] text-zinc-500 mt-0.5 truncate">
+                            <div class="text-[11px] text-zinc-500 mt-0.5 truncate">
                                 a.n {{ $bank->account_holder }}
                             </div>
                         </div>
@@ -617,14 +612,14 @@
             @endif
 
             <!-- Collapsible: Rincian Tagihan & Biaya (Crosscheck sebelum bayar) -->
-            <div class="rounded-2xl border border-zinc-200/90 bg-zinc-50/70 overflow-hidden text-left transition-all">
+            <div class="rounded-2xl border border-zinc-200 bg-zinc-50/70 overflow-hidden text-left transition-all">
                 <button type="button" id="btnTogglePayModalDetails" class="w-full p-3.5 flex items-center justify-between gap-2 text-xs font-bold text-zinc-800 hover:text-emerald-800 hover:bg-zinc-100/70 transition-colors cursor-pointer select-none">
                     <span class="flex items-center gap-1.5">
                         <i class="fa-light fa-receipt text-emerald-700 text-sm"></i>
                         <span>Lihat Rincian Item & Biaya</span>
                     </span>
                     <span class="flex items-center gap-1.5 text-zinc-400 font-medium text-[11px]">
-                        <span id="payModalItemCountBadge" class="px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">0 item</span>
+                        <span id="payModalItemCountBadge" class="px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px]">0 item</span>
                         <i class="fa-light fa-chevron-down text-xs transition-transform duration-200" id="payModalDetailsChevron"></i>
                     </span>
                 </button>
@@ -632,14 +627,14 @@
                 <div id="payModalDetailsContent" class="hidden p-3.5 pt-0 space-y-3 border-t border-zinc-200/60 mt-1">
                     <!-- Daftar Item yang Dipilih -->
                     <div class="space-y-1.5 pt-2">
-                        <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">Item yang Kamu Ambil</span>
-                        <div class="divide-y divide-zinc-200/60 max-h-36 overflow-y-auto no-scrollbar rounded-xl bg-white border border-zinc-200/70" id="payModalItemsList">
+                        <span class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">Item yang Kamu Ambil</span>
+                        <div class="divide-y divide-zinc-200/60 max-h-36 overflow-y-auto no-scrollbar rounded-xl bg-white border border-zinc-200" id="payModalItemsList">
                             <!-- Populated dynamically via JS -->
                         </div>
                     </div>
 
                     <!-- Breakdown Proporsi Biaya -->
-                    <div class="p-2.5 rounded-xl bg-white border border-zinc-200/70 space-y-1.5 text-xs">
+                    <div class="p-2.5 rounded-xl bg-white border border-zinc-200 space-y-1.5 text-xs">
                         <div class="flex justify-between items-center gap-2 text-zinc-600">
                             <span class="break-words">Subtotal Item:</span>
                             <span class="font-bold text-zinc-800 tabular-nums flex-shrink-0 whitespace-nowrap text-right" id="payModalBreakdownSubtotal">Rp 0</span>
@@ -660,9 +655,9 @@
                             <span class="break-words">Pembulatan:</span>
                             <span class="font-bold text-emerald-800 tabular-nums flex-shrink-0 whitespace-nowrap text-right" id="payModalBreakdownRoundUp">+Rp 0</span>
                         </div>
-                        <div class="pt-1.5 border-t border-zinc-200 flex justify-between items-center gap-2 font-black text-zinc-900 text-xs">
+                        <div class="pt-1.5 border-t border-zinc-200 flex justify-between items-center gap-2 font-extrabold text-zinc-900 text-xs">
                             <span class="break-words">Total Tagihan Pokok:</span>
-                            <span class="text-emerald-900 tabular-nums font-black flex-shrink-0 whitespace-nowrap text-right" id="payModalBreakdownTotal">Rp 0</span>
+                            <span class="text-emerald-900 tabular-nums font-extrabold flex-shrink-0 whitespace-nowrap text-right" id="payModalBreakdownTotal">Rp 0</span>
                         </div>
                     </div>
                 </div>
@@ -670,8 +665,8 @@
         </div>
 
         <!-- Footer Action: Direct To Claim Modal -->
-        <div class="pt-2 border-t border-zinc-100 space-y-2">
-            <button type="button" id="btnModalConfirmPaid" class="touch-target w-full py-2.5 px-4 rounded-xl btn-primary font-bold text-xs sm:text-sm shadow-xs inline-flex items-center justify-center gap-2 cursor-pointer transition-all">
+        <div class="modal-foot is-single">
+            <button type="button" id="btnModalConfirmPaid" class="px-4 rounded-xl btn-primary font-bold text-sm shadow-xs inline-flex items-center justify-center gap-2 cursor-pointer transition-all">
                 <i class="fa-light fa-circle-check text-xs"></i>
                 <span>Saya Sudah Selesai Bayar / Transfer</span>
             </button>
@@ -682,20 +677,26 @@
 <!-- ==========================================
      MODAL: KLAIM SUDAH BAYAR FORM
      ========================================== -->
-<div id="claimModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full text-left space-y-4 shadow-xl border border-zinc-200 animate-in fade-in zoom-in duration-200">
-        <div class="flex justify-between items-center pb-2 border-b border-zinc-100">
-            <span class="text-sm font-bold text-zinc-900">Konfirmasi Klaim Pembayaran</span>
-            <button type="button" id="btnCloseClaimModal" class="w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer">
+<div id="claimModal" class="modal-backdrop fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="claimModalTitle">
+        <div class="modal-handle" aria-hidden="true"><span></span></div>
+        <div class="modal-head">
+            <div class="min-w-0">
+                <h3 class="modal-title" id="claimModalTitle">Konfirmasi Klaim Pembayaran</h3>
+                <p class="modal-subtitle">Langkah terakhir setelah kamu membayar</p>
+            </div>
+            <button type="button" id="btnCloseClaimModal" class="modal-close" aria-label="Tutup">
                 <i class="fa-light fa-xmark text-sm"></i>
             </button>
         </div>
 
-        <p class="text-xs text-zinc-500 leading-relaxed">
-            Klaim ini akan dikirimkan ke Host (<strong>{{ $bill->user->name }}</strong>) untuk diverifikasi dengan mutasi rekeningnya.
-        </p>
+        <form id="claimPaymentForm" class="modal-form">
+          <div class="modal-body">
+            <div class="flex items-start gap-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200/70 text-xs text-emerald-900 leading-relaxed">
+                <i class="fa-light fa-circle-info mt-0.5 text-emerald-700"></i>
+                <p>Klaim ini dikirim ke Host (<strong>{{ $bill->user->name }}</strong>) untuk dicocokkan dengan mutasi rekeningnya.</p>
+            </div>
 
-        <form id="claimPaymentForm" class="space-y-3.5">
             <!-- Payer Name -->
             <div class="space-y-1">
                 <label for="claimPayerName" class="block text-xs font-bold text-zinc-700">
@@ -728,11 +729,11 @@
                     <label for="claimCustomAmount" class="block text-xs font-bold text-zinc-700">
                         Nominal Dibayarkan
                     </label>
-                    <span id="claimMethodLockNotice" class="text-[10px] text-zinc-400 font-medium flex items-center gap-1">
+                    <span id="claimMethodLockNotice" class="text-[11px] text-zinc-400 font-medium flex items-center gap-1">
                         @if($bill->qris_payload)
-                            <i class="fa-light fa-lock text-[10px]"></i> Terkunci (QRIS)
+                            <i class="fa-light fa-lock text-[11px]"></i> Terkunci (QRIS)
                         @else
-                            <i class="fa-light fa-pen-to-square text-[10px] text-emerald-600"></i> Bebas edit / tambah Tip
+                            <i class="fa-light fa-pen-to-square text-[11px] text-emerald-600"></i> Bebas edit / tambah Tip
                         @endif
                     </span>
                 </div>
@@ -746,23 +747,23 @@
 
                 <!-- Quick Tip Chips (Visible only for non-QRIS) -->
                 <div id="quickTipChipsContainer" class="{{ $bill->qris_payload ? 'hidden' : 'flex' }} pt-1 items-center gap-1.5 flex-wrap">
-                    <span class="text-[10px] font-semibold text-zinc-400 mr-1">Opsi Cepat:</span>
-                    <button type="button" class="btn-quick-chip px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-emerald-50 hover:text-emerald-800 text-[11px] font-semibold text-zinc-600 border border-zinc-200 cursor-pointer transition-colors" data-chip="exact">
+                    <span class="text-[11px] font-semibold text-zinc-400 mr-1">Opsi Cepat:</span>
+                    <button type="button" class="btn-quick-chip px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-emerald-50 hover:text-emerald-800 text-xs font-semibold text-zinc-600 border border-zinc-200 cursor-pointer transition-colors" data-chip="exact">
                         Pas
                     </button>
-                    <button type="button" class="btn-quick-chip px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-emerald-50 hover:text-emerald-800 text-[11px] font-semibold text-zinc-600 border border-zinc-200 cursor-pointer transition-colors" data-chip="2000">
+                    <button type="button" class="btn-quick-chip px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-emerald-50 hover:text-emerald-800 text-xs font-semibold text-zinc-600 border border-zinc-200 cursor-pointer transition-colors" data-chip="2000">
                         +Rp 2.000
                     </button>
-                    <button type="button" class="btn-quick-chip px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-emerald-50 hover:text-emerald-800 text-[11px] font-semibold text-zinc-600 border border-zinc-200 cursor-pointer transition-colors" data-chip="5000">
+                    <button type="button" class="btn-quick-chip px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-emerald-50 hover:text-emerald-800 text-xs font-semibold text-zinc-600 border border-zinc-200 cursor-pointer transition-colors" data-chip="5000">
                         +Rp 5.000
                     </button>
-                    <button type="button" class="btn-quick-chip px-2 py-0.5 rounded-lg bg-zinc-100 hover:bg-emerald-50 hover:text-emerald-800 text-[11px] font-semibold text-zinc-600 border border-zinc-200 cursor-pointer transition-colors" data-chip="10000">
+                    <button type="button" class="btn-quick-chip px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-emerald-50 hover:text-emerald-800 text-xs font-semibold text-zinc-600 border border-zinc-200 cursor-pointer transition-colors" data-chip="10000">
                         +Rp 10.000
                     </button>
                 </div>
 
                 <!-- Amount Breakdown Preview -->
-                <div class="rounded-2xl border border-zinc-200/90 bg-zinc-50/70 overflow-hidden text-left transition-all">
+                <div class="rounded-2xl border border-zinc-200 bg-zinc-50/70 overflow-hidden text-left transition-all">
                     <button type="button" id="btnToggleClaimModalDetails" class="w-full p-2.5 sm:p-3 flex items-center justify-between gap-2 text-xs font-bold text-zinc-700 hover:text-emerald-800 transition-colors cursor-pointer select-none">
                         <span class="flex items-center gap-1.5">
                             <i class="fa-light fa-receipt text-emerald-700"></i>
@@ -774,17 +775,17 @@
                         </span>
                     </button>
 
-                    <div id="claimModalDetailsContent" class="hidden p-3 pt-0 space-y-2.5 border-t border-zinc-200/70 mt-1">
+                    <div id="claimModalDetailsContent" class="hidden p-3 pt-0 space-y-2.5 border-t border-zinc-200 mt-1">
                         <!-- Claim Items List -->
                         <div class="space-y-1 pt-1.5">
-                            <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">Item Kamu</span>
-                            <div class="divide-y divide-zinc-200/60 max-h-32 overflow-y-auto no-scrollbar rounded-lg bg-white border border-zinc-200/70" id="claimModalItemsList">
+                            <span class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">Item Kamu</span>
+                            <div class="divide-y divide-zinc-200/60 max-h-32 overflow-y-auto no-scrollbar rounded-lg bg-white border border-zinc-200" id="claimModalItemsList">
                                 <!-- Populated dynamically via JS -->
                             </div>
                         </div>
 
                         <!-- Cost Breakdown -->
-                        <div class="p-2.5 rounded-lg bg-white border border-zinc-200/70 space-y-1 text-xs">
+                        <div class="p-2.5 rounded-lg bg-white border border-zinc-200 space-y-1 text-xs">
                             <div class="flex justify-between items-center gap-2 text-zinc-600">
                                 <span class="break-words">Subtotal Item:</span>
                                 <span class="font-semibold text-zinc-800 tabular-nums flex-shrink-0 whitespace-nowrap text-right" id="claimModalBreakdownSubtotal">Rp 0</span>
@@ -815,16 +816,15 @@
             </div>{{-- closes space-y-1.5 (nominal section) --}}
 
             <div id="claimModalAlert" class="hidden p-2.5 rounded-lg text-xs font-medium"></div>
+          </div>
 
-            <div class="pt-2 flex items-center justify-end gap-2">
-                <button type="button" id="btnCancelClaimModal" class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-500 hover:text-zinc-800 cursor-pointer">
-                    Batal
-                </button>
-                <button type="submit" id="btnSubmitClaim" class="touch-target px-5 py-2.5 rounded-xl btn-primary font-bold text-xs sm:text-sm shadow-xs inline-flex items-center gap-1.5 cursor-pointer transition-all">
-                    <span>Kirim Klaim Pembayaran</span>
-                    <i class="fa-light fa-arrow-right text-xs"></i>
-                </button>
-            </div>
+          <div class="modal-foot">
+            <button type="button" id="btnCancelClaimModal" class="modal-btn-secondary">Batal</button>
+            <button type="submit" id="btnSubmitClaim" class="px-5 py-2.5 rounded-xl btn-primary font-bold text-sm shadow-xs inline-flex items-center gap-2 cursor-pointer transition-all">
+                <span>Kirim Klaim Pembayaran</span>
+                <i class="fa-light fa-arrow-right text-xs"></i>
+            </button>
+          </div>
         </form>
     </div>
 </div>
@@ -832,21 +832,22 @@
 <!-- ==========================================
      MODAL: RINCIAN PEMBAYARAN TEMAN (Claim Detail Popup)
      ========================================== -->
-<div id="claimDetailModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl p-5 sm:p-7 max-w-md w-full text-left space-y-4 shadow-xl border border-zinc-200 animate-in fade-in zoom-in duration-200 max-h-[90vh] overflow-y-auto no-scrollbar">
-        <!-- Header -->
-        <div class="flex justify-between items-center pb-3 border-b border-zinc-100">
-            <div class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center text-sm font-bold">
-                    <i class="fa-light fa-receipt text-emerald-800"></i>
+<div id="claimDetailModal" class="modal-backdrop fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="claimDetailModalTitle">
+        <div class="modal-handle" aria-hidden="true"><span></span></div>
+        <div class="modal-head">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/60 flex items-center justify-center text-sm">
+                    <i class="fa-light fa-receipt"></i>
                 </div>
-                <h3 class="text-sm sm:text-base font-bold text-zinc-900">Rincian Pembayaran</h3>
+                <h3 class="modal-title" id="claimDetailModalTitle">Rincian Pembayaran</h3>
             </div>
-            <button type="button" id="btnCloseClaimDetailModal" class="w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer">
+            <button type="button" id="btnCloseClaimDetailModal" class="modal-close" aria-label="Tutup">
                 <i class="fa-light fa-xmark text-sm"></i>
             </button>
         </div>
 
+        <div class="modal-body">
         <!-- Payer Header & Total -->
         <div class="p-4 rounded-2xl bg-zinc-50 border border-zinc-200/80 space-y-3">
             <div class="flex items-center justify-between gap-2">
@@ -868,9 +869,9 @@
             <div class="pt-2 border-t border-zinc-200/80 flex items-baseline justify-between">
                 <span class="text-xs text-zinc-500 font-medium">Total Nominal Dibayar:</span>
                 <div class="text-right">
-                    <span class="text-xl sm:text-2xl font-black text-emerald-900 tabular-nums" id="detailAmountPaid">Rp 0</span>
+                    <span class="text-xl sm:text-2xl font-extrabold text-emerald-900 tabular-nums" id="detailAmountPaid">Rp 0</span>
                     <div class="hidden" id="detailSurplusBadge">
-                        <span class="text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full inline-block mt-0.5" id="detailSurplusText">
+                        <span class="text-[11px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full inline-block mt-0.5" id="detailSurplusText">
                             +Rp 0 Tip / Pembulatan
                         </span>
                     </div>
@@ -885,7 +886,7 @@
                     <i class="fa-light fa-chart-pie text-emerald-700"></i>
                     <span>Proporsi Beban Pesanan</span>
                 </span>
-                <span class="font-extrabold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/50" id="detailProportionBadge">0%</span>
+                <span class="font-extrabold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200/50" id="detailProportionBadge">0%</span>
             </div>
             <div class="w-full bg-zinc-200 rounded-full h-2 overflow-hidden">
                 <div class="bg-emerald-600 h-2 rounded-full transition-all duration-300" id="detailProportionBar" style="width: 0%"></div>
@@ -931,19 +932,21 @@
                 <span class="break-words">Pembulatan & Tip:</span>
                 <span class="font-semibold text-emerald-800 tabular-nums flex-shrink-0 whitespace-nowrap text-right" id="detailShareSurplus">+Rp 0</span>
             </div>
-            <div class="pt-2 border-t border-zinc-200/90 flex justify-between items-center gap-2 font-bold text-zinc-900 text-sm">
+            <div class="pt-2 border-t border-zinc-200 flex justify-between items-center gap-2 font-bold text-zinc-900 text-sm">
                 <span class="break-words">Total Dibayarkan:</span>
-                <span class="font-black text-emerald-900 tabular-nums flex-shrink-0 whitespace-nowrap text-right" id="detailFinalAmount">Rp 0</span>
+                <span class="font-extrabold text-emerald-900 tabular-nums flex-shrink-0 whitespace-nowrap text-right" id="detailFinalAmount">Rp 0</span>
             </div>
         </div>
 
+        </div>
+
         <!-- Footer Actions -->
-        <div class="pt-1 flex items-center justify-between gap-2">
-            <button type="button" id="btnCopyClaimSummary" class="touch-target px-3.5 py-2 rounded-xl bg-white hover:bg-zinc-50 text-zinc-800 border border-zinc-300 font-semibold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer">
+        <div class="modal-foot">
+            <button type="button" id="btnCopyClaimSummary" class="modal-btn-secondary">
                 <i class="fa-light fa-copy text-xs text-emerald-800" id="btnCopyClaimIcon"></i>
                 <span id="btnCopyClaimText">Salin Rincian</span>
             </button>
-            <button type="button" id="btnCloseClaimDetailModalBottom" class="touch-target px-4 py-2 rounded-xl bg-zinc-200 hover:bg-zinc-300 text-zinc-800 font-bold text-xs transition-colors cursor-pointer">
+            <button type="button" id="btnCloseClaimDetailModalBottom" class="px-5 rounded-xl btn-primary font-bold text-sm shadow-xs cursor-pointer transition-all">
                 Tutup
             </button>
         </div>
@@ -953,24 +956,25 @@
 <!-- ==========================================
      MODAL: DAFTAR PEMBAYAR PER MENU (Item Contributors)
      ========================================== -->
-<div id="itemContributorsModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl p-5 sm:p-7 max-w-md w-full text-left space-y-4 shadow-xl border border-zinc-200 animate-in fade-in zoom-in duration-200 max-h-[90vh] overflow-y-auto no-scrollbar">
-        <!-- Header -->
-        <div class="flex justify-between items-center pb-3 border-b border-zinc-100">
+<div id="itemContributorsModal" class="modal-backdrop fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="itemContributorsModalTitle">
+        <div class="modal-handle" aria-hidden="true"><span></span></div>
+        <div class="modal-head">
             <div class="flex items-center gap-2.5 min-w-0 pr-2">
-                <div class="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-sm font-bold flex-shrink-0">
-                    <i class="fa-light fa-utensils text-emerald-800"></i>
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/60 flex items-center justify-center text-sm flex-shrink-0">
+                    <i class="fa-light fa-utensils"></i>
                 </div>
                 <div class="min-w-0">
-                    <h3 class="text-sm sm:text-base font-bold text-zinc-900 truncate" id="itemContributorsModalTitle">Rincian Pembayar Menu</h3>
-                    <p class="text-[11px] text-zinc-500" id="itemContributorsModalSubtitle">Siapa saja yang memesan menu ini</p>
+                    <h3 class="modal-title truncate" id="itemContributorsModalTitle">Rincian Pembayar Menu</h3>
+                    <p class="modal-subtitle" id="itemContributorsModalSubtitle">Siapa saja yang memesan menu ini</p>
                 </div>
             </div>
-            <button type="button" id="btnCloseItemContributorsModal" class="w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer flex-shrink-0">
+            <button type="button" id="btnCloseItemContributorsModal" class="modal-close">
                 <i class="fa-light fa-xmark text-sm"></i>
             </button>
         </div>
 
+        <div class="modal-body">
         <!-- Menu Item Info Box -->
         <div class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200/80 flex items-center justify-between gap-3 text-xs">
             <div class="min-w-0">
@@ -987,7 +991,7 @@
         <!-- Contributors List Container -->
         <div class="space-y-2">
             <div class="flex items-center justify-between">
-                <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">Teman yang Membayar:</span>
+                <span class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">Teman yang Membayar:</span>
                 <span class="text-[11px] text-zinc-500 font-medium" id="itemModalTotalClaimedSummary">Total: 0 item</span>
             </div>
 
@@ -1003,9 +1007,11 @@
             </div>
         </div>
 
+        </div>
+
         <!-- Footer / Close -->
-        <div class="pt-2 flex items-center justify-end">
-            <button type="button" id="btnBottomCloseItemContributorsModal" class="touch-target w-full sm:w-auto px-5 py-2.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold text-xs transition-colors cursor-pointer text-center">
+        <div class="modal-foot">
+            <button type="button" id="btnBottomCloseItemContributorsModal" class="modal-btn-secondary">
                 Tutup
             </button>
         </div>
@@ -1016,21 +1022,22 @@
 <!-- ==========================================
      MODAL: KONFIRMASI PEMBAYARAN SEKALIGUS (Host Batch Confirm)
      ========================================== -->
-<div id="batchConfirmModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl p-5 sm:p-7 max-w-md w-full text-left space-y-4 shadow-xl border border-zinc-200 animate-in fade-in zoom-in duration-200 max-h-[90vh] overflow-y-auto no-scrollbar">
-        <!-- Header -->
-        <div class="flex justify-between items-center pb-3 border-b border-zinc-100">
-            <div class="flex items-center gap-2">
-                <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center text-sm font-bold">
-                    <i class="fa-light fa-check-double text-emerald-800"></i>
+<div id="batchConfirmModal" class="modal-backdrop fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="batchModalTitle">
+        <div class="modal-handle" aria-hidden="true"><span></span></div>
+        <div class="modal-head">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/60 flex items-center justify-center text-sm">
+                    <i class="fa-light fa-check-double"></i>
                 </div>
-                <h3 class="text-sm sm:text-base font-bold text-zinc-900">Konfirmasi Sekaligus</h3>
+                <h3 class="modal-title" id="batchModalTitle">Konfirmasi Sekaligus</h3>
             </div>
-            <button type="button" id="btnCloseBatchConfirmModal" class="w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer">
+            <button type="button" id="btnCloseBatchConfirmModal" class="modal-close" aria-label="Tutup">
                 <i class="fa-light fa-xmark text-sm"></i>
             </button>
         </div>
 
+        <div class="modal-body">
         <p class="text-xs text-zinc-500 leading-relaxed">
             Centang teman yang dananya sudah masuk ke mutasi rekeningmu. Teman yang belum transfer dapat kamu hilangkan centangnya.
         </p>
@@ -1038,7 +1045,7 @@
         <!-- Select All Bar -->
         <div class="p-2.5 rounded-xl bg-zinc-50 border border-zinc-200/80 flex items-center justify-between">
             <label class="flex items-center gap-2.5 text-xs font-bold text-zinc-800 cursor-pointer select-none">
-                <input type="checkbox" id="batchSelectAll" class="rounded text-emerald-700 focus:ring-emerald-600 h-4 w-4 border-zinc-300 cursor-pointer" checked>
+                <input type="checkbox" id="batchSelectAll" class="rounded-lg text-emerald-700 focus:ring-emerald-600 h-4 w-4 border-zinc-300 cursor-pointer" checked>
                 <span>Pilih Semua (<span id="batchSelectedRatioText">0/0</span>)</span>
             </label>
             <span class="text-[11px] text-zinc-500">Klik item untuk pilih</span>
@@ -1062,16 +1069,18 @@
                 <span class="font-bold text-zinc-800" id="batchSummaryCount">0 orang terpilih</span>
             </div>
             <div class="text-right">
-                <span class="text-base sm:text-lg font-black text-emerald-900 tabular-nums" id="batchSummaryAmount">Rp 0</span>
+                <span class="text-base sm:text-lg font-extrabold text-emerald-900 tabular-nums" id="batchSummaryAmount">Rp 0</span>
             </div>
         </div>
 
+        </div>
+
         <!-- Action Buttons -->
-        <div class="pt-1 flex items-center justify-end gap-2.5">
-            <button type="button" id="btnCancelBatchConfirmModal" class="touch-target px-4 py-2 rounded-xl text-xs font-semibold text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100 transition-colors cursor-pointer">
+        <div class="modal-foot">
+            <button type="button" id="btnCancelBatchConfirmModal" class="modal-btn-secondary">
                 Batal
             </button>
-            <button type="button" id="btnSubmitBatchConfirm" class="touch-target px-5 py-2.5 rounded-xl btn-primary font-bold text-xs sm:text-sm shadow-xs inline-flex items-center gap-2 cursor-pointer transition-all">
+            <button type="button" id="btnSubmitBatchConfirm" class="px-5 rounded-xl btn-primary font-bold text-sm shadow-xs inline-flex items-center gap-2 cursor-pointer transition-all">
                 <i class="fa-light fa-check-double text-xs" id="batchSubmitIcon"></i>
                 <span id="batchSubmitText">Konfirmasi Terpilih</span>
             </button>
@@ -1088,18 +1097,23 @@
 <!-- ==========================================
      MODAL: LIHAT NOTA ASLI
      ========================================== -->
-<div id="receiptModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl p-5 sm:p-6 max-w-lg w-full text-left space-y-4 shadow-xl border border-zinc-200 animate-in fade-in zoom-in duration-200 max-h-[90vh] flex flex-col">
-        <!-- Header Ringkas -->
-        <div class="flex items-center gap-2 pb-2 border-b border-zinc-100">
-            <div class="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs flex-shrink-0">
-                <i class="fa-light fa-receipt"></i>
+<div id="receiptModal" class="modal-backdrop fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="modal-panel is-wide" role="dialog" aria-modal="true" aria-labelledby="receiptModalTitle">
+        <div class="modal-handle" aria-hidden="true"><span></span></div>
+        <div class="modal-head">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/60 flex items-center justify-center text-sm flex-shrink-0">
+                    <i class="fa-light fa-receipt"></i>
+                </div>
+                <h3 class="modal-title" id="receiptModalTitle">Nota Asli</h3>
             </div>
-            <h3 class="text-sm font-bold text-zinc-900">Nota Asli</h3>
+            <button type="button" class="modal-close" aria-label="Tutup" onclick="document.getElementById('btnCloseReceiptModal').click()">
+                <i class="fa-light fa-xmark text-sm"></i>
+            </button>
         </div>
 
         <!-- Receipt Images Container / Error Container -->
-        <div class="flex-1 overflow-y-auto no-scrollbar space-y-3 min-h-0" id="receiptModalContent">
+        <div class="modal-body" id="receiptModalContent">
             @if($hasAvailableReceiptImages)
                 <div id="receiptImagesList" class="space-y-3">
                     @foreach($receiptImageUrls as $url)
@@ -1125,11 +1139,11 @@
         </div>
 
         <!-- Action Buttons (Strictly 2 buttons) -->
-        <div class="pt-2 border-t border-zinc-100 flex items-center gap-2.5">
-            <button type="button" id="btnCloseReceiptModal" class="touch-target flex-1 py-2.5 px-4 rounded-xl border border-zinc-300 hover:bg-zinc-100 text-zinc-700 font-bold text-xs transition-colors cursor-pointer text-center">
+        <div class="modal-foot">
+            <button type="button" id="btnCloseReceiptModal" class="modal-btn-secondary">
                 Tutup
             </button>
-            <button type="button" id="btnOpenReceiptNewTab" class="touch-target flex-1 py-2.5 px-4 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-xs transition-colors cursor-pointer text-center flex items-center justify-center gap-1.5 shadow-2xs {{ $hasAvailableReceiptImages ? '' : 'opacity-50 cursor-not-allowed' }}">
+            <button type="button" id="btnOpenReceiptNewTab" class="px-4 rounded-xl btn-primary font-bold text-sm transition-colors cursor-pointer inline-flex items-center justify-center gap-1.5 shadow-2xs {{ $hasAvailableReceiptImages ? '' : 'opacity-50 cursor-not-allowed' }}">
                 <i class="fa-light fa-arrow-up-right-from-square"></i>
                 <span>Buka di Tab Baru</span>
             </button>
@@ -1795,7 +1809,7 @@ document.addEventListener('DOMContentLoaded', function () {
             postTxSuccessTitle.textContent = `Terima kasih, ${payerName}! 🎉`;
         }
         if (postTxSuccessDesc && amount) {
-            postTxSuccessDesc.innerHTML = `Klaim pembayaranmu sebesar <strong>${formatRupiah(amount)}</strong> telah dicatat. <br>Suka PayMe? Yuk traktir kopi mas dev!`;
+            postTxSuccessDesc.innerHTML = `Klaim pembayaranmu sebesar <strong>${formatRupiah(amount)}</strong> telah dicatat. <br>Kalau PayMe membantu, yuk traktir kopi Mas Dev ☕`;
         }
         postTransactionAlert.classList.remove('hidden');
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1884,7 +1898,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 claimCustomAmount.value = new Intl.NumberFormat('id-ID').format(exact);
             }
             if (claimMethodLockNotice) {
-                claimMethodLockNotice.innerHTML = '<i class="fa-light fa-lock text-[10px]"></i> Terkunci (QRIS)';
+                claimMethodLockNotice.innerHTML = '<i class="fa-light fa-lock text-[11px]"></i> Terkunci (QRIS)';
             }
             if (quickTipChipsContainer) {
                 quickTipChipsContainer.classList.add('hidden');
@@ -1905,7 +1919,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 updateTipBreakdownUI(targetVal, exact);
             }
             if (claimMethodLockNotice) {
-                claimMethodLockNotice.innerHTML = '<i class="fa-light fa-pen-to-square text-[10px] text-emerald-600"></i> Bebas edit / tambah Tip';
+                claimMethodLockNotice.innerHTML = '<i class="fa-light fa-pen-to-square text-[11px] text-emerald-600"></i> Bebas edit / tambah Tip';
             }
             if (quickTipChipsContainer) {
                 quickTipChipsContainer.classList.remove('hidden');
@@ -2157,8 +2171,8 @@ document.addEventListener('DOMContentLoaded', function () {
             contributors.forEach(c => {
                 const isConfirmed = c.status === 'confirmed';
                 const statusBadge = isConfirmed
-                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200"><i class="fa-light fa-check text-[9px]"></i> Lunas</span>`
-                    : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200"><i class="fa-light fa-clock text-[9px]"></i> Menunggu</span>`;
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200"><i class="fa-light fa-check text-[11px]"></i> Lunas</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200"><i class="fa-light fa-clock text-[11px]"></i> Menunggu</span>`;
 
                 const itemRow = document.createElement('div');
                 itemRow.className = 'p-3 rounded-xl bg-zinc-50 border border-zinc-200/80 flex items-center justify-between gap-3 text-xs';
@@ -2210,7 +2224,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (isSoldOut) {
                 card.className = 'item-selection-card p-3 sm:p-3.5 rounded-xl border transition-all flex items-center justify-between gap-3 bg-zinc-50/60 border-zinc-200/60 opacity-60 cursor-pointer';
                 if (badgeEl) {
-                    badgeEl.className = 'item-stock-badge text-[10px] px-1.5 py-0.5 rounded bg-zinc-100 text-zinc-500 font-semibold border border-zinc-200/60';
+                    badgeEl.className = 'item-stock-badge text-[11px] px-1.5 py-0.5 rounded-lg bg-zinc-100 text-zinc-500 font-semibold border border-zinc-200/60';
                     badgeEl.innerHTML = 'Habis terbayar';
                 }
                 if (stepperBox) stepperBox.classList.add('hidden');
@@ -2228,7 +2242,7 @@ document.addEventListener('DOMContentLoaded', function () {
             } else {
                 card.className = 'item-selection-card p-3 sm:p-3.5 rounded-xl border transition-all flex items-center justify-between gap-3 bg-white border-zinc-200/80 hover:border-emerald-600/70 shadow-2xs cursor-pointer';
                 if (badgeEl) {
-                    badgeEl.className = 'item-stock-badge text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200/50';
+                    badgeEl.className = 'item-stock-badge text-[11px] px-1.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200/50';
                     badgeEl.innerHTML = `sisa ${remaining}/${total} item`;
                 }
                 if (stepperBox) stepperBox.classList.remove('hidden');
@@ -2267,11 +2281,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const initial = claim.payer_name ? claim.payer_name.trim().charAt(0).toUpperCase() : '?';
         const pm = (claim.payment_method || 'qris').toLowerCase();
-        let methodBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">${(claim.payment_method || 'QRIS').toUpperCase()}</span>`;
+        let methodBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[11px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">${(claim.payment_method || 'QRIS').toUpperCase()}</span>`;
         if (pm.includes('qris')) {
-            methodBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200"><i class="fa-light fa-qrcode text-[10px]"></i> QRIS</span>`;
+            methodBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[11px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200"><i class="fa-light fa-qrcode text-[11px]"></i> QRIS</span>`;
         } else if (pm.includes('cash') || pm.includes('tunai')) {
-            methodBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/50"><i class="fa-light fa-money-bill-wave text-[10px]"></i> Tunai</span>`;
+            methodBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/50"><i class="fa-light fa-money-bill-wave text-[11px]"></i> Tunai</span>`;
         }
 
         const isHost = {{ $isHost ? 'true' : 'false' }};
@@ -2309,7 +2323,7 @@ document.addEventListener('DOMContentLoaded', function () {
         card.innerHTML = `
             <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2 min-w-0 flex-1">
-                    <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-900 font-black text-xs flex items-center justify-center flex-shrink-0">
+                    <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-900 font-extrabold text-xs flex items-center justify-center flex-shrink-0">
                         ${initial}
                     </div>
                     <span class="font-bold text-zinc-900 text-sm truncate">${claim.payer_name}</span>
@@ -2320,8 +2334,8 @@ document.addEventListener('DOMContentLoaded', function () {
                             ${formatRupiah(claim.amount)}
                         </div>
                         ${(claim.tip_amount && claim.tip_amount > 0) ? `
-                            <div class="text-[10px] text-emerald-700 font-semibold flex items-center justify-end gap-1">
-                                <i class="fa-light fa-gift text-[9px]"></i>
+                            <div class="text-[11px] text-emerald-700 font-semibold flex items-center justify-end gap-1">
+                                <i class="fa-light fa-gift text-[11px]"></i>
                                 <span>+Pembulatan/Tip ${formatRupiah(claim.tip_amount)}</span>
                             </div>
                         ` : ''}
@@ -2331,19 +2345,19 @@ document.addEventListener('DOMContentLoaded', function () {
             </div>
             <div class="flex items-center justify-between gap-2 pt-2 border-t border-zinc-100 text-[11px] text-zinc-500">
                 <div class="flex items-center gap-1.5 min-w-0">
-                    <i class="fa-light fa-receipt text-zinc-400 text-[10px] flex-shrink-0"></i>
+                    <i class="fa-light fa-receipt text-zinc-400 text-[11px] flex-shrink-0"></i>
                     <span class="truncate">${claim.items_count || 1} jenis (${claim.items_total_qty || 1} item)</span>
                     <span class="text-zinc-300 flex-shrink-0">&bull;</span>
                     <span class="flex-shrink-0">Baru saja</span>
                 </div>
                 <span class="text-emerald-700 font-semibold hover:underline flex items-center gap-1 flex-shrink-0">
                     <span>Rincian</span>
-                    <i class="fa-light fa-arrow-up-right-from-square text-[9px]"></i>
+                    <i class="fa-light fa-arrow-up-right-from-square text-[11px]"></i>
                 </span>
             </div>
             <div class="pt-2 border-t border-zinc-100 flex items-center justify-between gap-2 flex-wrap">
                 <div class="flex items-center gap-1.5 flex-wrap min-w-0">
-                    <span class="claim-status-badge inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200/70 animate-pulse">
+                    <span class="claim-status-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/70 animate-pulse">
                         <i class="fa-light fa-hourglass-clock text-amber-600"></i>
                         <span>Menunggu Konfirmasi Host</span>
                     </span>
@@ -2372,7 +2386,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         setTimeout(() => {
             card.classList.remove('border-emerald-500/50', 'ring-2', 'ring-emerald-500/20');
-            card.classList.add('border-zinc-200/90');
+            card.classList.add('border-zinc-200');
         }, 3000);
     }
 
@@ -2613,7 +2627,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (totalTipsEl) {
             const tips = summary.total_confirmed_tips !== undefined ? summary.total_confirmed_tips : 0;
             if (tips > 0) {
-                totalTipsEl.innerHTML = `<i class="fa-light fa-gift text-[9px]"></i> Pembulatan & Tip: ${formatRupiah(tips)}`;
+                totalTipsEl.innerHTML = `<i class="fa-light fa-gift text-[11px]"></i> Pembulatan & Tip: ${formatRupiah(tips)}`;
                 totalTipsEl.classList.remove('hidden');
             } else {
                 totalTipsEl.classList.add('hidden');
@@ -2644,7 +2658,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (card) {
             const badgeContainer = card.querySelector('.claim-status-badge');
             if (badgeContainer) {
-                badgeContainer.className = 'claim-status-badge inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60';
+                badgeContainer.className = 'claim-status-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60';
                 badgeContainer.innerHTML = '<i class="fa-light fa-circle-check text-emerald-600"></i><span>Lunas Terkonfirmasi</span>';
             }
             const confirmBtn = card.querySelector('.btn-confirm-claim');
@@ -2821,18 +2835,18 @@ document.addEventListener('DOMContentLoaded', function () {
         pendingClaims.forEach(claim => {
             const initial = claim.payer_name ? claim.payer_name.trim().charAt(0).toUpperCase() : '?';
             const pm = (claim.payment_method || 'qris').toLowerCase();
-            let methodBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">${claim.payment_method.toUpperCase()}</span>`;
+            let methodBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[11px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">${claim.payment_method.toUpperCase()}</span>`;
             if (pm.includes('qris')) {
-                methodBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200"><i class="fa-light fa-qrcode text-[10px]"></i> QRIS</span>`;
+                methodBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[11px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200"><i class="fa-light fa-qrcode text-[11px]"></i> QRIS</span>`;
             } else if (pm.includes('cash') || pm.includes('tunai')) {
-                methodBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/50"><i class="fa-light fa-money-bill-wave text-[10px]"></i> Tunai</span>`;
+                methodBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/50"><i class="fa-light fa-money-bill-wave text-[11px]"></i> Tunai</span>`;
             }
 
             const row = document.createElement('label');
             row.className = 'batch-claim-row flex items-center justify-between p-3.5 hover:bg-zinc-50 transition-colors cursor-pointer select-none';
             row.innerHTML = `
                 <div class="flex items-center gap-2.5 min-w-0 mr-3">
-                    <input type="checkbox" class="batch-claim-item-checkbox rounded text-emerald-700 focus:ring-emerald-600 h-4 w-4 border-zinc-300 cursor-pointer flex-shrink-0" value="${claim.id}" data-amount="${claim.amount}" checked>
+                    <input type="checkbox" class="batch-claim-item-checkbox rounded-lg text-emerald-700 focus:ring-emerald-600 h-4 w-4 border-zinc-300 cursor-pointer flex-shrink-0" value="${claim.id}" data-amount="${claim.amount}" checked>
                     <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-900 font-extrabold text-xs flex items-center justify-center flex-shrink-0">
                         ${initial}
                     </div>
@@ -3166,20 +3180,20 @@ document.addEventListener('DOMContentLoaded', function () {
         // Status Badge
         const statusContainer = document.getElementById('detailStatusBadge');
         if (data.status === 'confirmed') {
-            statusContainer.innerHTML = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60"><i class="fa-light fa-circle-check text-emerald-600"></i><span>Lunas</span></span>';
+            statusContainer.innerHTML = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60"><i class="fa-light fa-circle-check text-emerald-600"></i><span>Lunas</span></span>';
         } else {
-            statusContainer.innerHTML = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200/70"><i class="fa-light fa-hourglass-clock text-amber-600"></i><span>Menunggu Konfirmasi</span></span>';
+            statusContainer.innerHTML = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/70"><i class="fa-light fa-hourglass-clock text-amber-600"></i><span>Menunggu Konfirmasi</span></span>';
         }
 
         // Method Badge
         const methodContainer = document.getElementById('detailMethodBadge');
         const pm = (data.payment_method || 'qris').toLowerCase();
         if (pm.includes('qris')) {
-            methodContainer.innerHTML = '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200"><i class="fa-light fa-qrcode text-[10px]"></i> QRIS Dinamis</span>';
+            methodContainer.innerHTML = '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[11px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200"><i class="fa-light fa-qrcode text-[11px]"></i> QRIS Dinamis</span>';
         } else if (pm.includes('cash') || pm.includes('tunai')) {
-            methodContainer.innerHTML = '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/50"><i class="fa-light fa-money-bill-wave text-[10px]"></i> Tunai</span>';
+            methodContainer.innerHTML = '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/50"><i class="fa-light fa-money-bill-wave text-[11px]"></i> Tunai</span>';
         } else {
-            methodContainer.innerHTML = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200"><i class="fa-light fa-building-columns text-[10px]"></i> Transfer ${data.payment_method}</span>`;
+            methodContainer.innerHTML = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[11px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200"><i class="fa-light fa-building-columns text-[11px]"></i> Transfer ${data.payment_method}</span>`;
         }
 
         // Amount & Surplus
@@ -3394,5 +3408,40 @@ window.handleReceiptImageError = function (img) {
         openBtn.setAttribute('disabled', 'disabled');
     }
 };
+</script>
+@endpush
+
+@push('scripts')
+<script>
+    // Mobile checkout bar: mirrors the calculated total, never touches the calculation logic.
+    (function () {
+        const bar = document.getElementById('mobileCheckoutBar');
+        const totalEl = document.getElementById('partGrandTotal');
+        if (!bar || !totalEl) return;
+        const barTotal = document.getElementById('barTotal');
+        const barCount = document.getElementById('barItemCount');
+        const payBtn = document.getElementById('btnBarPay');
+
+        function sync() {
+            let count = 0;
+            document.querySelectorAll('.part-qty-input').forEach(function (i) { count += parseInt(i.value, 10) || 0; });
+            const total = totalEl.textContent.trim();
+            const active = count > 0;
+            barTotal.textContent = total;
+            barCount.textContent = count + ' item dipilih';
+            bar.classList.toggle('translate-y-full', !active);
+            bar.setAttribute('aria-hidden', active ? 'false' : 'true');
+            document.body.classList.toggle('has-checkout-bar', active);
+        }
+
+        new MutationObserver(sync).observe(totalEl, { childList: true, characterData: true, subtree: true });
+        document.addEventListener('click', function () { setTimeout(sync, 0); });
+        sync();
+
+        payBtn.addEventListener('click', function () {
+            const target = document.getElementById('btnShowPaymentModal') || document.getElementById('btnOpenClaimModal');
+            if (target) target.click();
+        });
+    })();
 </script>
 @endpush

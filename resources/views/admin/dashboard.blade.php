@@ -7,6 +7,8 @@
 @section('content')
 <div class="space-y-8 pb-16">
 
+    @include('admin.partials.nav')
+
     <!-- Admin Welcome Greeting & Header -->
     <div class="card-solid rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div class="flex items-center gap-4">
@@ -164,82 +166,9 @@
         </div>
     </div>
 
-    <!-- Table 1: Recent Split Bills (10 Tagihan Terbaru) -->
-    <div class="card-solid rounded-2xl overflow-hidden">
-        <div class="p-5 border-b border-zinc-100 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center">
-                    <i class="fa-light fa-receipt text-sm"></i>
-                </div>
-                <div>
-                    <h2 class="font-bold text-zinc-900 text-sm sm:text-base">10 Tagihan Terbaru</h2>
-                    <p class="text-xs text-zinc-400">Tagihan patungan terkini yang dibuat oleh seluruh pengguna</p>
-                </div>
-            </div>
-            <span class="text-xs text-zinc-400 font-medium hidden sm:inline">Global Feed</span>
-        </div>
+    @include('admin.partials.top-users')
 
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-                <thead class="bg-zinc-50 text-zinc-500 uppercase tracking-wider font-semibold border-b border-zinc-100">
-                    <tr>
-                        <th class="py-3 px-4">Judul Tagihan</th>
-                        <th class="py-3 px-4">Host (Pembuat)</th>
-                        <th class="py-3 px-4">Total Tagihan</th>
-                        <th class="py-3 px-4">Status</th>
-                        <th class="py-3 px-4">Tanggal Dibuat</th>
-                        <th class="py-3 px-4 text-right">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-zinc-100">
-                    @forelse($recentBills as $bill)
-                        <tr class="hover:bg-zinc-50/70 transition-colors">
-                            <td class="py-3.5 px-4">
-                                <div class="font-bold text-zinc-900 text-sm">{{ $bill->title }}</div>
-                                <div class="text-[11px] text-zinc-400 font-mono mt-0.5">#{{ $bill->slug }} &bull; {{ $bill->items->count() }} item</div>
-                            </td>
-                            <td class="py-3.5 px-4">
-                                <div class="font-medium text-zinc-800">{{ $bill->user->name ?? 'User #'.$bill->user_id }}</div>
-                                <div class="text-[11px] text-zinc-400">{{ $bill->user->email ?? '-' }}</div>
-                            </td>
-                            <td class="py-3.5 px-4 tabular-nums font-bold text-zinc-900">
-                                Rp {{ number_format($bill->grand_total, 0, ',', '.') }}
-                            </td>
-                            <td class="py-3.5 px-4">
-                                @if($bill->isFullySettled())
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                                        <i class="fa-light fa-check text-[11px]"></i>
-                                        <span>Lunas</span>
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-800 border border-sky-200">
-                                        <i class="fa-light fa-clock text-[11px]"></i>
-                                        <span>Aktif</span>
-                                    </span>
-                                @endif
-                            </td>
-                            <td class="py-3.5 px-4 text-zinc-500 whitespace-nowrap">
-                                {{ $bill->created_at->translatedFormat('d M Y, H:i') }}
-                            </td>
-                            <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                                <a href="{{ route('bills.show', $bill->slug) }}" target="_blank" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-emerald-800 bg-emerald-50 hover:bg-emerald-100 font-semibold transition-colors">
-                                    <span>Buka</span>
-                                    <i class="fa-light fa-arrow-up-right-from-square text-[11px]"></i>
-                                </a>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="py-8 text-center text-zinc-400">
-                                <i class="fa-light fa-folder-open text-3xl mb-2 block"></i>
-                                Belum ada tagihan patungan yang dibuat.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-    </div>
+    @include('admin.partials.bills-table')
 
     <!-- Table 2: Recent Payment Claims (10 Klaim Pembayaran Terbaru) -->
     <div class="card-solid rounded-2xl overflow-hidden">
@@ -319,90 +248,6 @@
                             <td colspan="6" class="py-8 text-center text-zinc-400">
                                 <i class="fa-light fa-folder-open text-3xl mb-2 block"></i>
                                 Belum ada klaim pembayaran yang masuk.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- Table 3: Recent Registered Users (10 Pengguna Terbaru) -->
-    <div class="card-solid rounded-2xl overflow-hidden">
-        <div class="p-5 border-b border-zinc-100 flex items-center justify-between">
-            <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-800 flex items-center justify-center">
-                    <i class="fa-light fa-users text-sm"></i>
-                </div>
-                <div>
-                    <h2 class="font-bold text-zinc-900 text-sm sm:text-base">10 Pengguna Terdaftar Terbaru</h2>
-                    <p class="text-xs text-zinc-400">Daftar pengguna yang baru mendaftar di sistem</p>
-                </div>
-            </div>
-            <span class="text-xs text-zinc-400 font-medium hidden sm:inline">Database User</span>
-        </div>
-
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-                <thead class="bg-zinc-50 text-zinc-500 uppercase tracking-wider font-semibold border-b border-zinc-100">
-                    <tr>
-                        <th class="py-3 px-4">Nama Pengguna</th>
-                        <th class="py-3 px-4">Email</th>
-                        <th class="py-3 px-4">Role</th>
-                        <th class="py-3 px-4">Tagihan Dibuat</th>
-                        <th class="py-3 px-4">Terdaftar Pada</th>
-                        <th class="py-3 px-4">Status</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-zinc-100">
-                    @forelse($recentUsers as $userItem)
-                        <tr class="hover:bg-zinc-50/70 transition-colors">
-                            <td class="py-3.5 px-4 font-bold text-zinc-900">
-                                <div class="flex items-center gap-2">
-                                    <div class="w-7 h-7 rounded-full bg-zinc-100 border border-zinc-200 flex items-center justify-center text-xs font-bold text-zinc-700">
-                                        {{ strtoupper(substr($userItem->name, 0, 1)) }}
-                                    </div>
-                                    <span>{{ $userItem->name }}</span>
-                                </div>
-                            </td>
-                            <td class="py-3.5 px-4 text-zinc-600 font-mono text-[11px]">
-                                {{ $userItem->email }}
-                            </td>
-                            <td class="py-3.5 px-4">
-                                @if($userItem->isAdmin())
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                                        <i class="fa-solid fa-crown text-[11px]"></i>
-                                        <span>Admin</span>
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-zinc-100 text-zinc-700 border border-zinc-200">
-                                        <span>User</span>
-                                    </span>
-                                @endif
-                            </td>
-                            <td class="py-3.5 px-4 tabular-nums text-zinc-700 font-semibold">
-                                {{ $userItem->bills_count }} bill
-                            </td>
-                            <td class="py-3.5 px-4 text-zinc-500 whitespace-nowrap">
-                                {{ $userItem->created_at->translatedFormat('d M Y, H:i') }}
-                            </td>
-                            <td class="py-3.5 px-4">
-                                @if($userItem->is_active)
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                                        <span>Aktif</span>
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-800 border border-rose-200">
-                                        <span>Nonaktif</span>
-                                    </span>
-                                @endif
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="py-8 text-center text-zinc-400">
-                                <i class="fa-light fa-users text-3xl mb-2 block"></i>
-                                Belum ada pengguna terdaftar.
                             </td>
                         </tr>
                     @endforelse

@@ -481,27 +481,28 @@
      MODAL: KONFIRMASI & PERIKSA ULANG TAGIHAN
      ========================================== -->
 <div id="confirmSubmitModal" class="modal-backdrop fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 hidden overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="confirmSubmitModalTitle">
-    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-zinc-200 relative animate-in fade-in zoom-in-95 duration-200 max-h-[88vh] flex flex-col overflow-hidden my-auto">
-        <!-- Modal Header (Fixed at top) -->
-        <div class="p-5 sm:p-6 pb-3 border-b border-zinc-100 shrink-0 relative text-center space-y-1.5">
-            <!-- Close Button -->
-            <button type="button" id="btnCloseConfirmModal" class="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer" aria-label="Tutup konfirmasi">
-                <i class="fa-light fa-xmark text-sm"></i>
-            </button>
+    <div class="modal-panel my-auto">
+        <div class="modal-handle" aria-hidden="true"><span></span></div>
+        <div class="modal-head items-start">
+            <div class="min-w-0">
 
             {{-- <div class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200/80 shadow-2xs mb-0.5">
                 <i class="fa-light fa-clipboard-check text-xl"></i>
             </div> --}}
-            <h3 id="confirmSubmitModalTitle" class="text-base sm:text-lg font-bold text-zinc-900">
+            <h3 id="confirmSubmitModalTitle" class="modal-title">
                 Konfirmasi & Cek Ulang Tagihan
             </h3>
-            <p class="text-xs text-zinc-500 leading-relaxed px-2">
-                Harap luangkan waktu sejenak untuk meninjau rincian patungan sebelum link dibagikan ke teman-temanmu.
+            <p class="modal-subtitle">
+                Tinjau rincian patungan sebelum link dibagikan ke teman-temanmu.
             </p>
+            </div>
+            <button type="button" id="btnCloseConfirmModal" class="modal-close" aria-label="Tutup konfirmasi">
+                <i class="fa-light fa-xmark text-sm"></i>
+            </button>
         </div>
 
         <!-- Modal Body (Scrollable with touch-action) -->
-        <div class="p-5 sm:p-6 pt-3 pb-3 overflow-y-auto flex-1 min-h-0 space-y-3.5 overscroll-contain" style="-webkit-overflow-scrolling: touch; touch-action: pan-y;">
+        <div class="modal-body">
             <!-- AI Disclaimer & Warning Box -->
             <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200/90 space-y-2.5 text-left">
                 <div class="flex items-start gap-2.5">
@@ -560,17 +561,15 @@
         </div>
 
         <!-- Fixed Footer Actions -->
-        <div class="p-4 sm:p-5 pt-3 border-t border-zinc-100 bg-zinc-50/50 rounded-b-3xl shrink-0">
-            <div class="grid grid-cols-2 gap-2.5">
-                <button type="button" id="btnCancelConfirmModal" class="touch-target py-2.5 px-3 rounded-xl border border-zinc-300 hover:bg-zinc-100 text-zinc-700 font-bold text-xs transition-colors cursor-pointer text-center flex items-center justify-center gap-1.5">
+        <div class="modal-foot">
+                <button type="button" id="btnCancelConfirmModal" class="modal-btn-secondary">
                     <i class="fa-light fa-pen-to-square text-zinc-400 text-xs"></i>
                     <span>Cek Kembali</span>
                 </button>
-                <button type="button" id="btnConfirmSubmitBill" class="touch-target py-2.5 px-3 rounded-xl btn-primary font-bold text-xs shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                <button type="button" id="btnConfirmSubmitBill" class="px-5 rounded-xl btn-primary font-bold text-sm shadow-xs inline-flex items-center justify-center gap-2 transition-all cursor-pointer">
                     <span>Ya, Buat Link</span>
                     <i class="fa-light fa-arrow-right text-xs"></i>
                 </button>
-            </div>
         </div>
     </div>
 </div>
