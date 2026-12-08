@@ -105,6 +105,11 @@
                             <span>Dashboard</span>
                         </a>
 
+                        <a href="{{ route('account.password.edit') }}" class="touch-target inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold {{ request()->routeIs('account.password.*') ? 'text-emerald-800 bg-emerald-50' : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100/70' }} rounded-lg transition-colors" title="Ubah Kata Sandi">
+                            <i class="fa-light fa-key text-xs"></i>
+                            <span class="hidden sm:inline">Kata Sandi</span>
+                        </a>
+
                         <form action="{{ route('logout') }}" method="POST" class="inline">
                             @csrf
                             <button type="submit" class="touch-target inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-semibold text-zinc-500 hover:text-rose-700 hover:bg-rose-50/70 rounded-lg transition-colors cursor-pointer" title="Keluar dari akun">

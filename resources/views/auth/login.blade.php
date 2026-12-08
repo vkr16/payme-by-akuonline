@@ -50,6 +50,7 @@
                         <label for="password" class="block text-xs font-bold text-zinc-700">
                             Kata Sandi <span class="text-rose-500">*</span>
                         </label>
+                        <a href="{{ route('password.request') }}" class="text-[11px] font-semibold text-emerald-800 hover:text-emerald-950 transition-colors">Lupa kata sandi?</a>
                     </div>
                     <div class="relative flex items-center">
                         <span class="absolute left-3.5 text-zinc-400 pointer-events-none text-xs">
