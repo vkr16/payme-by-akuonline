@@ -82,11 +82,11 @@ class AdminDashboardTest extends TestCase
         $response->assertSee('Total Terlunasi');
         $response->assertSee('Total Pengguna');
         $response->assertSee('Total Tagihan');
-        $response->assertSee('10 Tagihan Terbaru');
+        $response->assertSee('Semua Tagihan');
+        $response->assertSee('Top Penalang');
         $response->assertSee('Makan Siang Tim');
         $response->assertSee('10 Klaim Pembayaran Terbaru');
         $response->assertSee('Andi');
-        $response->assertSee('10 Pengguna Terdaftar Terbaru');
         $response->assertSee('Host User');
     }
 
@@ -104,5 +104,83 @@ class AdminDashboardTest extends TestCase
         $responseAdmin = $this->actingAs($admin)->get(route('dashboard'));
         $responseAdmin->assertStatus(200);
         $responseAdmin->assertSee('title="Admin Control Center"', false);
+    }
+
+    private function admin(): User
+    {
+        return User::factory()->create(['roles' => User::ROLE_ADMIN]);
+    }
+
+    private function bill(User $user, string $title, int $price, ?string $createdAt = null): Bill
+    {
+        $bill = Bill::factory()->create(['user_id' => $user->id, 'title' => $title, 'created_at' => $createdAt ?? now()]);
+        BillItem::factory()->create(['bill_id' => $bill->id, 'qty' => 1, 'price' => $price]);
+
+        return $bill;
+    }
+
+    public function test_dashboard_lists_bills_from_all_users(): void
+    {
+        $a = User::factory()->create(['name' => 'Andi']);
+        $b = User::factory()->create(['name' => 'Bella']);
+        $this->bill($a, 'Makan Siang Andi', 100000);
+        $this->bill($b, 'Kopi Bella', 50000);
+
+        $this->actingAs($this->admin())->get(route('admin.dashboard'))
+            ->assertOk()->assertSee('Makan Siang Andi')->assertSee('Kopi Bella');
+    }
+
+    public function test_bills_filter_by_user_search_date_and_amount(): void
+    {
+        $a = User::factory()->create();
+        $b = User::factory()->create();
+        $this->bill($a, 'Tagihan Andi', 100000, '2026-01-10 10:00:00');
+        $this->bill($b, 'Tagihan Bella', 50000, '2026-03-10 10:00:00');
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->get(route('admin.dashboard', ['user' => $a->id]))
+            ->assertSee('Tagihan Andi')->assertDontSee('Tagihan Bella');
+
+        $this->actingAs($admin)->get(route('admin.dashboard', ['q' => 'bella']))
+            ->assertSee('Tagihan Bella')->assertDontSee('Tagihan Andi');
+
+        $this->actingAs($admin)->get(route('admin.dashboard', ['from' => '2026-02-01', 'to' => '2026-03-31']))
+            ->assertSee('Tagihan Bella')->assertDontSee('Tagihan Andi');
+
+        $this->actingAs($admin)->get(route('admin.dashboard', ['min' => 80000]))
+            ->assertSee('Tagihan Andi')->assertDontSee('Tagihan Bella');
+    }
+
+    public function test_bills_filter_by_status(): void
+    {
+        $user = User::factory()->create();
+        $this->bill($user, 'Masih Berjalan', 100000);
+
+        $admin = $this->admin();
+        $this->actingAs($admin)->get(route('admin.dashboard', ['status' => 'ongoing']))->assertSee('Masih Berjalan');
+        $this->actingAs($admin)->get(route('admin.dashboard', ['status' => 'settled']))->assertDontSee('Masih Berjalan');
+    }
+
+    public function test_invalid_filter_values_are_ignored(): void
+    {
+        $this->bill(User::factory()->create(), 'Tetap Tampil', 10000);
+
+        $this->actingAs($this->admin())->get(route('admin.dashboard', ['from' => 'bukan-tanggal', 'status' => 'xyz', 'sort' => 'aneh', 'min' => 'abc']))
+            ->assertOk()->assertSee('Tetap Tampil');
+    }
+
+    public function test_top_users_ranked_by_total_fronted(): void
+    {
+        $big = User::factory()->create(['name' => 'Penalang Besar']);
+        $small = User::factory()->create(['name' => 'Penalang Kecil']);
+        $this->bill($big, 'B1', 500000);
+        $this->bill($small, 'S1', 20000);
+        $this->bill($small, 'S2', 20000);
+
+        $this->actingAs($this->admin())->get(route('admin.dashboard'))
+            ->assertSeeInOrder(['Top Penalang', 'Penalang Besar', 'Penalang Kecil']);
+
+        $this->actingAs($this->admin())->get(route('admin.dashboard', ['top' => 'count']))
+            ->assertSeeInOrder(['Top Penalang', 'Penalang Kecil', 'Penalang Besar']);
     }
 }

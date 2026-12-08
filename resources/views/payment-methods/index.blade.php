@@ -1,6 +1,7 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 
 @section('title', 'Kelola Rekening & QRIS - PayMe')
+@section('page_title', 'Rekening & QRIS')
 @section('meta_description', 'Kelola daftar QRIS statis dan rekening bank atau e-wallet Anda untuk tagihan patungan PayMe.')
 
 @section('styles')
@@ -25,7 +26,7 @@
     <!-- Top Navigation & Breadcrumb -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="space-y-1">
-            <div class="flex items-center gap-2 mb-1">
+            <div class="hidden lg:flex items-center gap-2 mb-1">
                 <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-emerald-800 transition-colors">
                     <i class="fa-light fa-arrow-left text-xs"></i>
                     <span>Dashboard</span>
@@ -33,7 +34,7 @@
                 <span class="text-zinc-300">&bull;</span>
                 <span class="text-xs font-medium text-zinc-400">Metode Pembayaran</span>
             </div>
-            <h1 class="text-xl sm:text-2xl font-black text-zinc-900 tracking-tight">Rekening & QRIS Tersimpan</h1>
+            <h1 class="hidden lg:block text-xl sm:text-2xl font-extrabold text-zinc-900 tracking-tight">Rekening & QRIS Tersimpan</h1>
             <p class="text-xs sm:text-sm text-zinc-500">
                 Kelola rekening bank, e-wallet, dan QRIS statis untuk menerima pembayaran patungan dari teman-teman Anda.
             </p>
@@ -70,7 +71,7 @@
         <!-- ==========================================================
              KOLOM 1: DAFTAR QRIS STATIS
              ========================================================== -->
-        <div class="card-solid rounded-2xl p-5 sm:p-6 bg-white border border-zinc-200/90 shadow-sm space-y-4">
+        <div class="card-solid rounded-2xl p-5 sm:p-6 space-y-4">
             <div class="flex items-center justify-between pb-3 border-b border-zinc-100">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200/70 flex items-center justify-center text-sm shadow-2xs">
@@ -90,7 +91,7 @@
             @if($qrisList->count() > 0)
                 <div class="space-y-3" id="qrisCardsContainer">
                     @foreach($qrisList as $qris)
-                        <div class="p-4 rounded-xl bg-zinc-50/70 hover:bg-zinc-50 border {{ $qris->is_default ? 'border-emerald-700 ring-1 ring-emerald-200/60 bg-emerald-50/20' : 'border-zinc-200/90' }} transition-all space-y-3" id="qris-card-{{ $qris->id }}">
+                        <div class="p-4 rounded-xl bg-zinc-50/70 hover:bg-zinc-50 border {{ $qris->is_default ? 'border-emerald-700 ring-1 ring-emerald-200/60 bg-emerald-50/20' : 'border-zinc-200' }} transition-all space-y-3" id="qris-card-{{ $qris->id }}">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="space-y-1">
                                     <div class="flex items-center gap-2 flex-wrap">
@@ -98,8 +99,8 @@
                                             {{ $qris->merchant_name ?: 'Merchant QRIS' }}
                                         </span>
                                         @if($qris->is_default)
-                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200" id="default-badge-qris-{{ $qris->id }}">
-                                                <i class="fa-light fa-star text-[10px]"></i>
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200" id="default-badge-qris-{{ $qris->id }}">
+                                                <i class="fa-light fa-star text-[11px]"></i>
                                                 <span>QRIS Utama</span>
                                             </span>
                                         @endif
@@ -117,7 +118,7 @@
                             </div>
 
                             <!-- Action Buttons Footer -->
-                            <div class="pt-2 border-t border-zinc-200/70 flex items-center justify-between text-xs">
+                            <div class="pt-2 border-t border-zinc-200 flex items-center justify-between text-xs">
                                 <div>
                                     @if(!$qris->is_default)
                                         <button type="button" onclick="setDefaultQris({{ $qris->id }})" class="font-semibold text-emerald-800 hover:text-emerald-950 hover:underline flex items-center gap-1">
@@ -166,7 +167,7 @@
         <!-- ==========================================================
              KOLOM 2: DAFTAR REKENING BANK & E-WALLET
              ========================================================== -->
-        <div class="card-solid rounded-2xl p-5 sm:p-6 bg-white border border-zinc-200/90 shadow-sm space-y-4">
+        <div class="card-solid rounded-2xl p-5 sm:p-6 space-y-4">
             <div class="flex items-center justify-between pb-3 border-b border-zinc-100">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200/70 flex items-center justify-center text-sm shadow-2xs">
@@ -186,16 +187,16 @@
             @if($bankList->count() > 0)
                 <div class="space-y-3" id="bankCardsContainer">
                     @foreach($bankList as $bank)
-                        <div class="p-4 rounded-xl bg-zinc-50/70 hover:bg-zinc-50 border {{ $bank->is_default ? 'border-emerald-700 ring-1 ring-emerald-200/60 bg-emerald-50/20' : 'border-zinc-200/90' }} transition-all space-y-3" id="bank-card-{{ $bank->id }}">
+                        <div class="p-4 rounded-xl bg-zinc-50/70 hover:bg-zinc-50 border {{ $bank->is_default ? 'border-emerald-700 ring-1 ring-emerald-200/60 bg-emerald-50/20' : 'border-zinc-200' }} transition-all space-y-3" id="bank-card-{{ $bank->id }}">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="space-y-1">
                                     <div class="flex items-center gap-2 flex-wrap">
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-zinc-200/80 text-zinc-800">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-bold bg-zinc-200/80 text-zinc-800">
                                             {{ $bank->bank_name }}
                                         </span>
                                         @if($bank->is_default)
-                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200" id="default-badge-bank-{{ $bank->id }}">
-                                                <i class="fa-light fa-star text-[10px]"></i>
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200" id="default-badge-bank-{{ $bank->id }}">
+                                                <i class="fa-light fa-star text-[11px]"></i>
                                                 <span>Rekening Utama</span>
                                             </span>
                                         @endif
@@ -205,7 +206,7 @@
                                         <span class="font-mono text-sm sm:text-base font-bold text-zinc-900 tracking-wider tabular-nums">
                                             {{ $bank->account_number }}
                                         </span>
-                                        <button type="button" onclick="copyToClipboard('{{ $bank->account_number }}', 'Nomor rekening {{ $bank->bank_name }}')" class="text-zinc-400 hover:text-emerald-800 p-1 rounded hover:bg-zinc-200/50 transition-colors cursor-pointer" title="Salin nomor rekening">
+                                        <button type="button" onclick="copyToClipboard('{{ $bank->account_number }}', 'Nomor rekening {{ $bank->bank_name }}')" class="text-zinc-400 hover:text-emerald-800 p-1 rounded-lg hover:bg-zinc-200/50 transition-colors cursor-pointer" title="Salin nomor rekening">
                                             <i class="fa-light fa-copy text-xs"></i>
                                         </button>
                                     </div>
@@ -217,7 +218,7 @@
                             </div>
 
                             <!-- Action Buttons Footer -->
-                            <div class="pt-2 border-t border-zinc-200/70 flex items-center justify-between text-xs">
+                            <div class="pt-2 border-t border-zinc-200 flex items-center justify-between text-xs">
                                 <div>
                                     @if(!$bank->is_default)
                                         <button type="button" onclick="setDefaultBank({{ $bank->id }})" class="font-semibold text-emerald-800 hover:text-emerald-950 hover:underline flex items-center gap-1 cursor-pointer">
@@ -271,20 +272,23 @@
      MODAL 1: TAMBAH QRIS STATIS (Scan File / String Manual)
      ========================================================================= -->
 <div id="modalAddQris" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs hidden modal-backdrop">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-zinc-200 space-y-4 max-h-[90vh] overflow-y-auto">
-        <div class="flex items-center justify-between pb-2 border-b border-zinc-100">
+    <div class="modal-panel" role="dialog" aria-modal="true">
+        <div class="modal-handle" aria-hidden="true"><span></span></div>
+
+        <div class="modal-head">
             <div class="flex items-center gap-2">
-                <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center text-xs font-bold">
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/60 flex items-center justify-center text-sm">
                     <i class="fa-light fa-qrcode"></i>
                 </div>
-                <h3 class="text-sm sm:text-base font-bold text-zinc-900">Tambah QRIS Statis</h3>
+                <h3 class="modal-title">Tambah QRIS Statis</h3>
             </div>
-            <button type="button" onclick="closeModal('modalAddQris')" class="text-zinc-400 hover:text-zinc-700 p-1 cursor-pointer">
-                <i class="fa-light fa-xmark text-lg"></i>
+            <button type="button" onclick="closeModal('modalAddQris')" class="modal-close" aria-label="Tutup">
+                <i class="fa-light fa-xmark text-sm"></i>
             </button>
         </div>
 
-        <form id="formAddQris" onsubmit="submitAddQris(event)" class="space-y-4">
+        <form id="formAddQris" onsubmit="submitAddQris(event)" class="modal-form">
+          <div class="modal-body">
             <!-- Upload Box with jsQR -->
             <div class="space-y-1.5">
                 <label class="block text-xs font-bold text-zinc-700">Unggah Gambar QRIS Statis</label>
@@ -293,7 +297,7 @@
                     <div class="space-y-1">
                         <i class="fa-light fa-cloud-arrow-up text-2xl text-emerald-700"></i>
                         <p class="text-xs font-semibold text-zinc-700">Pilih atau Seret Foto QRIS</p>
-                        <p class="text-[10px] text-zinc-400">Format PNG/JPG/WebP, max 10MB</p>
+                        <p class="text-[11px] text-zinc-400">Format PNG/JPG/WebP, max 10MB</p>
                     </div>
                 </div>
                 <div id="addQrisDetectStatus" class="hidden p-2 rounded-lg text-xs"></div>
@@ -305,7 +309,7 @@
                     Kode Payload QRIS (EMVCo) <span class="text-rose-500">*</span>
                 </label>
                 <textarea id="addQrisPayload" name="payload" required rows="3" placeholder="00020101021126580014ID.CO.QRIS.WWW..." class="w-full text-xs font-mono bg-zinc-50 border border-zinc-300 rounded-xl p-2.5 text-zinc-900 focus:outline-none focus:border-emerald-700 break-all"></textarea>
-                <p class="text-[10px] text-zinc-400">Otomatis terisi jika Anda memilih gambar QR di atas, atau bisa di-paste manual.</p>
+                <p class="text-[11px] text-zinc-400">Otomatis terisi jika Anda memilih gambar QR di atas, atau bisa di-paste manual.</p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -320,15 +324,17 @@
             </div>
 
             <label class="flex items-center gap-2 cursor-pointer select-none pt-1">
-                <input type="checkbox" id="addQrisIsDefault" name="is_default" value="1" class="w-4 h-4 rounded border-zinc-300 text-emerald-800 focus:ring-emerald-700 accent-emerald-800 cursor-pointer">
+                <input type="checkbox" id="addQrisIsDefault" name="is_default" value="1" class="w-4 h-4 rounded-lg border-zinc-300 text-emerald-800 focus:ring-emerald-700 accent-emerald-800 cursor-pointer">
                 <span class="text-xs text-zinc-700 font-medium">Jadikan sebagai QRIS Utama akun</span>
             </label>
 
-            <div class="pt-3 border-t border-zinc-100 flex items-center justify-end gap-2">
-                <button type="button" onclick="closeModal('modalAddQris')" class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-600 hover:bg-zinc-100 transition-colors cursor-pointer">
+            </div>
+
+          <div class="modal-foot">
+                <button type="button" onclick="closeModal('modalAddQris')" class="modal-btn-secondary">
                     Batal
                 </button>
-                <button type="submit" id="btnAddQrisSubmit" class="tactile-btn px-5 py-2 rounded-xl text-xs font-bold btn-primary shadow-xs transition-all cursor-pointer">
+                <button type="submit" id="btnAddQrisSubmit" class="tactile-btn px-5 rounded-xl text-sm font-bold btn-primary shadow-xs transition-all cursor-pointer">
                     Simpan QRIS
                 </button>
             </div>
@@ -340,15 +346,18 @@
      MODAL 2: EDIT QRIS
      ========================================================================= -->
 <div id="modalEditQris" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs hidden modal-backdrop">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-zinc-200 space-y-4">
-        <div class="flex items-center justify-between pb-2 border-b border-zinc-100">
-            <h3 class="text-sm sm:text-base font-bold text-zinc-900">Edit Data QRIS</h3>
-            <button type="button" onclick="closeModal('modalEditQris')" class="text-zinc-400 hover:text-zinc-700 p-1 cursor-pointer">
-                <i class="fa-light fa-xmark text-lg"></i>
+    <div class="modal-panel" role="dialog" aria-modal="true">
+        <div class="modal-handle" aria-hidden="true"><span></span></div>
+
+        <div class="modal-head">
+            <h3 class="modal-title">Edit Data QRIS</h3>
+            <button type="button" onclick="closeModal('modalEditQris')" class="modal-close" aria-label="Tutup">
+                <i class="fa-light fa-xmark text-sm"></i>
             </button>
         </div>
 
-        <form id="formEditQris" onsubmit="submitEditQris(event)" class="space-y-4">
+        <form id="formEditQris" onsubmit="submitEditQris(event)" class="modal-form">
+          <div class="modal-body">
             <input type="hidden" id="editQrisId">
 
             <div class="space-y-1">
@@ -365,11 +374,13 @@
                 <input type="text" id="editQrisMerchantCity" class="w-full text-xs bg-white border border-zinc-300 rounded-xl px-3 py-2 text-zinc-900 focus:outline-none focus:border-emerald-700">
             </div>
 
-            <div class="pt-3 border-t border-zinc-100 flex items-center justify-end gap-2">
-                <button type="button" onclick="closeModal('modalEditQris')" class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-600 hover:bg-zinc-100 transition-colors cursor-pointer">
+            </div>
+
+          <div class="modal-foot">
+                <button type="button" onclick="closeModal('modalEditQris')" class="modal-btn-secondary">
                     Batal
                 </button>
-                <button type="submit" id="btnEditQrisSubmit" class="tactile-btn px-5 py-2 rounded-xl text-xs font-bold btn-primary shadow-xs transition-all cursor-pointer">
+                <button type="submit" id="btnEditQrisSubmit" class="tactile-btn px-5 rounded-xl text-sm font-bold btn-primary shadow-xs transition-all cursor-pointer">
                     Simpan Perubahan
                 </button>
             </div>
@@ -381,29 +392,33 @@
      MODAL 3: PREVIEW QRIS (QRCode.js rendering)
      ========================================================================= -->
 <div id="modalPreviewQris" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs hidden modal-backdrop">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-zinc-200 text-center space-y-4">
-        <div class="flex items-center justify-between pb-2 border-b border-zinc-100">
-            <h3 class="text-sm font-bold text-zinc-900 text-left">Preview QRIS</h3>
-            <button type="button" onclick="closeModal('modalPreviewQris')" class="text-zinc-400 hover:text-zinc-700 p-1 cursor-pointer">
-                <i class="fa-light fa-xmark text-lg"></i>
+    <div class="modal-panel" role="dialog" aria-modal="true">
+        <div class="modal-handle" aria-hidden="true"><span></span></div>
+
+        <div class="modal-head">
+            <h3 class="modal-title">Preview QRIS</h3>
+            <button type="button" onclick="closeModal('modalPreviewQris')" class="modal-close" aria-label="Tutup">
+                <i class="fa-light fa-xmark text-sm"></i>
             </button>
         </div>
 
+        <div class="modal-body text-center items-center">
         <div class="space-y-1">
             <h4 class="font-bold text-base text-zinc-900" id="previewMerchantName">Merchant</h4>
             <p class="text-xs text-zinc-500" id="previewMerchantCity">Kota</p>
         </div>
 
         <!-- QR Code Canvas Container -->
-        <div class="flex justify-center p-3 bg-white rounded-xl border border-zinc-200 shadow-2xs inline-block mx-auto">
+        <div class="flex justify-center p-3 bg-white rounded-xl border border-zinc-200 shadow-2xs mx-auto">
             <div id="previewQrContainer" class="flex items-center justify-center"></div>
         </div>
 
-        <div class="space-y-2">
-            <button type="button" onclick="copyQrisPayload()" class="tactile-btn w-full py-2 px-3 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
+        <div class="space-y-2 w-full">
+            <button type="button" onclick="copyQrisPayload()" class="tactile-btn w-full min-h-11 py-2 px-3 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer">
                 <i class="fa-light fa-copy text-xs"></i>
                 <span>Salin Payload String EMVCo</span>
             </button>
+        </div>
         </div>
     </div>
 </div>
@@ -412,26 +427,29 @@
      MODAL 4: TAMBAH REKENING BANK / E-WALLET (With Fast Presets)
      ========================================================================= -->
 <div id="modalAddBank" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs hidden modal-backdrop">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-zinc-200 space-y-4 max-h-[90vh] overflow-y-auto">
-        <div class="flex items-center justify-between pb-2 border-b border-zinc-100">
+    <div class="modal-panel" role="dialog" aria-modal="true">
+        <div class="modal-handle" aria-hidden="true"><span></span></div>
+
+        <div class="modal-head">
             <div class="flex items-center gap-2">
-                <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center text-xs font-bold">
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/60 flex items-center justify-center text-sm">
                     <i class="fa-light fa-building-columns"></i>
                 </div>
-                <h3 class="text-sm sm:text-base font-bold text-zinc-900">Tambah Rekening / E-Wallet</h3>
+                <h3 class="modal-title">Tambah Rekening / E-Wallet</h3>
             </div>
-            <button type="button" onclick="closeModal('modalAddBank')" class="text-zinc-400 hover:text-zinc-700 p-1 cursor-pointer">
-                <i class="fa-light fa-xmark text-lg"></i>
+            <button type="button" onclick="closeModal('modalAddBank')" class="modal-close" aria-label="Tutup">
+                <i class="fa-light fa-xmark text-sm"></i>
             </button>
         </div>
 
-        <form id="formAddBank" onsubmit="submitAddBank(event)" class="space-y-4">
+        <form id="formAddBank" onsubmit="submitAddBank(event)" class="modal-form">
+          <div class="modal-body">
             <!-- Preset Bank / E-Wallet Quick Selection -->
             <div class="space-y-1.5">
                 <label class="block text-[11px] font-bold text-zinc-600 uppercase tracking-wider">Pilih Cepat Bank / E-Wallet</label>
                 <div class="flex flex-wrap gap-1.5">
                     @foreach(['BCA', 'Mandiri', 'BRI', 'BNI', 'BSI', 'CIMB Niaga', 'Bank Jago', 'SeaBank', 'Blu', 'DANA', 'GoPay', 'OVO', 'ShopeePay'] as $preset)
-                        <button type="button" onclick="selectBankPreset('{{ $preset }}')" class="tactile-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-zinc-100 hover:bg-emerald-50 hover:text-emerald-800 text-zinc-700 border border-zinc-200/70 transition-colors cursor-pointer">
+                        <button type="button" onclick="selectBankPreset('{{ $preset }}')" class="tactile-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-zinc-100 hover:bg-emerald-50 hover:text-emerald-800 text-zinc-700 border border-zinc-200 transition-colors cursor-pointer">
                             {{ $preset }}
                         </button>
                     @endforeach
@@ -460,15 +478,17 @@
             </div>
 
             <label class="flex items-center gap-2 cursor-pointer select-none pt-1">
-                <input type="checkbox" id="addBankIsDefault" name="is_default" value="1" class="w-4 h-4 rounded border-zinc-300 text-emerald-800 focus:ring-emerald-700 accent-emerald-800 cursor-pointer">
+                <input type="checkbox" id="addBankIsDefault" name="is_default" value="1" class="w-4 h-4 rounded-lg border-zinc-300 text-emerald-800 focus:ring-emerald-700 accent-emerald-800 cursor-pointer">
                 <span class="text-xs text-zinc-700 font-medium">Jadikan sebagai Rekening Utama</span>
             </label>
 
-            <div class="pt-3 border-t border-zinc-100 flex items-center justify-end gap-2">
-                <button type="button" onclick="closeModal('modalAddBank')" class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-600 hover:bg-zinc-100 transition-colors cursor-pointer">
+            </div>
+
+          <div class="modal-foot">
+                <button type="button" onclick="closeModal('modalAddBank')" class="modal-btn-secondary">
                     Batal
                 </button>
-                <button type="submit" id="btnAddBankSubmit" class="tactile-btn px-5 py-2 rounded-xl text-xs font-bold btn-primary shadow-xs transition-all cursor-pointer">
+                <button type="submit" id="btnAddBankSubmit" class="tactile-btn px-5 rounded-xl text-sm font-bold btn-primary shadow-xs transition-all cursor-pointer">
                     Simpan Rekening
                 </button>
             </div>
@@ -480,15 +500,18 @@
      MODAL 5: EDIT REKENING BANK
      ========================================================================= -->
 <div id="modalEditBank" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs hidden modal-backdrop">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-zinc-200 space-y-4">
-        <div class="flex items-center justify-between pb-2 border-b border-zinc-100">
-            <h3 class="text-sm sm:text-base font-bold text-zinc-900">Edit Rekening Bank</h3>
-            <button type="button" onclick="closeModal('modalEditBank')" class="text-zinc-400 hover:text-zinc-700 p-1 cursor-pointer">
-                <i class="fa-light fa-xmark text-lg"></i>
+    <div class="modal-panel" role="dialog" aria-modal="true">
+        <div class="modal-handle" aria-hidden="true"><span></span></div>
+
+        <div class="modal-head">
+            <h3 class="modal-title">Edit Rekening Bank</h3>
+            <button type="button" onclick="closeModal('modalEditBank')" class="modal-close" aria-label="Tutup">
+                <i class="fa-light fa-xmark text-sm"></i>
             </button>
         </div>
 
-        <form id="formEditBank" onsubmit="submitEditBank(event)" class="space-y-4">
+        <form id="formEditBank" onsubmit="submitEditBank(event)" class="modal-form">
+          <div class="modal-body">
             <input type="hidden" id="editBankId">
 
             <div class="space-y-1">
@@ -512,11 +535,13 @@
                 <input type="text" id="editAccountHolder" required class="w-full text-xs bg-white border border-zinc-300 rounded-xl px-3 py-2 text-zinc-900 focus:outline-none focus:border-emerald-700">
             </div>
 
-            <div class="pt-3 border-t border-zinc-100 flex items-center justify-end gap-2">
-                <button type="button" onclick="closeModal('modalEditBank')" class="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-600 hover:bg-zinc-100 transition-colors cursor-pointer">
+            </div>
+
+          <div class="modal-foot">
+                <button type="button" onclick="closeModal('modalEditBank')" class="modal-btn-secondary">
                     Batal
                 </button>
-                <button type="submit" id="btnEditBankSubmit" class="tactile-btn px-5 py-2 rounded-xl text-xs font-bold btn-primary shadow-xs transition-all cursor-pointer">
+                <button type="submit" id="btnEditBankSubmit" class="tactile-btn px-5 rounded-xl text-sm font-bold btn-primary shadow-xs transition-all cursor-pointer">
                     Simpan Perubahan
                 </button>
             </div>

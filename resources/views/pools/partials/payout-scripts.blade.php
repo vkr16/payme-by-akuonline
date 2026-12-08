@@ -85,7 +85,7 @@
     function addBankRow() {
         const id = bankCounter++;
         const row = document.createElement('div');
-        row.className = 'p-3 rounded-xl bg-zinc-50 border border-zinc-200/90 space-y-2 relative';
+        row.className = 'p-3 rounded-xl bg-zinc-50 border border-zinc-200 space-y-2 relative';
         row.innerHTML = `
             <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold text-zinc-700">Rekening Baru #${id + 1}</span>
@@ -99,7 +99,7 @@
                 <input type="text" name="new_banks[${id}][account_holder]" placeholder="Atas Nama" class="px-2.5 py-1.5 text-xs bg-white border border-zinc-300 rounded-lg focus:outline-none focus:border-emerald-700 text-zinc-900">
             </div>
             <label class="flex items-center gap-2 cursor-pointer select-none pt-0.5">
-                <input type="checkbox" name="new_banks[${id}][save_to_profile]" value="1" checked class="w-3.5 h-3.5 rounded border-zinc-300 text-emerald-800 focus:ring-emerald-700 cursor-pointer accent-emerald-800">
+                <input type="checkbox" name="new_banks[${id}][save_to_profile]" value="1" checked class="w-3.5 h-3.5 rounded-lg border-zinc-300 text-emerald-800 focus:ring-emerald-700 cursor-pointer accent-emerald-800">
                 <span class="text-[11px] text-zinc-500">Simpan ke profil akun saya</span>
             </label>
         `;

@@ -1,19 +1,22 @@
 <!-- ==========================================
      MODAL: TRAKTIR KOPI MAS DEV / BUY ME COFFEE
      ========================================== -->
-<div id="buyCoffeeModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="buyCoffeeModalTitle">
-    <div class="bg-white rounded-3xl p-5 sm:p-6 max-w-sm w-full text-center space-y-4 shadow-2xl border border-zinc-200 relative animate-in zoom-in-95 duration-200 max-h-[95vh] overflow-y-auto">
-        <!-- Close Button -->
-        <button type="button" onclick="window.closeBuyCoffeeModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer" aria-label="Tutup modal">
-            <i class="fa-light fa-xmark text-sm"></i>
-        </button>
+<div id="buyCoffeeModal" class="modal-backdrop fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="buyCoffeeModalTitle">
+    <div class="modal-panel is-narrow">
+        <div class="modal-handle" aria-hidden="true"><span></span></div>
+        <div class="modal-head">
+            <span class="text-xs font-bold text-zinc-400 uppercase tracking-wider">Dukung PayMe</span>
+            <button type="button" onclick="window.closeBuyCoffeeModal()" class="modal-close" aria-label="Tutup modal">
+                <i class="fa-light fa-xmark text-sm"></i>
+            </button>
+        </div>
 
-        <!-- Header -->
-        <div class="space-y-1.5 pt-1">
+        <div class="modal-body text-center">
+        <div class="space-y-1.5">
             <div class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 shadow-2xs mb-0.5">
                 <i class="fa-light fa-mug-hot text-xl"></i>
             </div>
-            <h3 id="buyCoffeeModalTitle" class="text-base font-bold text-zinc-900 mt-2">
+            <h3 id="buyCoffeeModalTitle" class="modal-title mt-2" style="font-size:1.0625rem">
                 Traktir Kopi Mas Dev
             </h3>
             <p class="text-xs text-zinc-500 leading-relaxed px-2">
@@ -25,8 +28,8 @@
         <div id="coffeeQrisCardArea" class="p-3.5 sm:p-4 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-3 text-center relative overflow-hidden">
             <!-- Merchant Detail -->
             <div class="space-y-0.5 border-b border-zinc-200/60 pb-2.5">
-                <div class="text-[10px] text-zinc-400 font-bold uppercase tracking-wider">QRIS</div>
-                <div class="text-sm font-black text-zinc-900 leading-tight">
+                <div class="text-[11px] text-zinc-400 font-bold uppercase tracking-wider">QRIS</div>
+                <div class="text-sm font-extrabold text-zinc-900 leading-tight">
                     AkuOnline IT Services
                 </div>
                 <div class="text-[11px] text-zinc-500 font-medium">
@@ -42,7 +45,7 @@
             <!-- Nominal Badge & Info -->
             <div class="pt-0.5 space-y-1">
                 <div class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-100/70 px-2.5 py-0.5 rounded-full border border-emerald-200/70">
-                    <i class="fa-light fa-sparkles text-[10px]"></i>
+                    <i class="fa-light fa-sparkles text-[11px]"></i>
                     Nominal Bebas
                 </div>
                 <p class="text-[11px] text-zinc-500 leading-relaxed">
@@ -52,13 +55,13 @@
         </div>
 
         <!-- Action Buttons -->
-        <div class="space-y-2 pt-1">
-            <button type="button" id="btnDownloadCoffeeCard" class="touch-target w-full py-2.5 px-4 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-2xs transition-all cursor-pointer">
+        </div>
+
+        <div class="modal-foot">
+            <button type="button" onclick="window.closeBuyCoffeeModal()" class="modal-btn-secondary">Tutup</button>
+            <button type="button" id="btnDownloadCoffeeCard" class="px-5 rounded-xl btn-primary font-bold text-sm flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer">
                 <i class="fa-light fa-download text-slate-50"></i>
                 <span>Unduh QRIS Donasi</span>
-            </button>
-            <button type="button" onclick="window.closeBuyCoffeeModal()" class="touch-target w-full py-2 px-4 rounded-xl text-xs font-semibold text-zinc-500 hover:text-zinc-800 hover:bg-zinc-100 transition-colors cursor-pointer">
-                Tutup
             </button>
         </div>
     </div>

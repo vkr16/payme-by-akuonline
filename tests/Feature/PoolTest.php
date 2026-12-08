@@ -95,6 +95,65 @@ class PoolTest extends TestCase
         $this->get("/p/{$expired->slug}")->assertSee('Batas waktu berakhir');
     }
 
+    public function test_host_sees_banner_and_batch_modal(): void
+    {
+        $host = User::factory()->create();
+        $pool = Pool::factory()->create(['user_id' => $host->id]);
+        PoolContribution::create(['pool_id' => $pool->id, 'payer_name' => 'Budi', 'amount' => 20000, 'status' => 'pending']);
+
+        $this->actingAs($host)->get(route('pools.show', $pool->slug))
+            ->assertOk()
+            ->assertSee('Mode Host')
+            ->assertSee('id="poolBatchModal"', false)
+            ->assertSee('Konfirmasi 1 pembayaran menunggu');
+
+    }
+
+    public function test_guest_does_not_see_host_tools(): void
+    {
+        $pool = Pool::factory()->create();
+
+        $this->get(route('pools.show', $pool->slug))
+            ->assertOk()
+            ->assertDontSee('id="poolBatchModal"', false)
+            ->assertDontSee('Mode Host');
+    }
+
+    public function test_host_sees_real_name_of_anonymous_contributor_but_public_does_not(): void
+    {
+        $host = User::factory()->create();
+        $pool = Pool::factory()->create(['user_id' => $host->id]);
+        PoolContribution::create(['pool_id' => $pool->id, 'payer_name' => 'Rahasia Sekali', 'amount' => 20000, 'status' => 'confirmed', 'is_anonymous' => true, 'confirmed_at' => now()]);
+
+        $this->actingAs($host)->get(route('pools.show', $pool->slug))->assertSee('Rahasia Sekali');
+
+        $this->app['auth']->forgetGuards();
+        $this->get(route('pools.show', $pool->slug))->assertDontSee('Rahasia Sekali')->assertSee('Anonim');
+    }
+
+    public function test_host_can_toggle_close_via_json_without_redirect(): void
+    {
+        $pool = Pool::factory()->create();
+
+        $this->actingAs($pool->user)->postJson("/p/{$pool->slug}/close")
+            ->assertOk()->assertJsonPath('success', true)->assertJsonPath('summary.status', 'closed');
+        $this->assertSame('closed', $pool->fresh()->status);
+    }
+
+    public function test_host_sees_coffee_nudge_only_when_pool_is_done(): void
+    {
+        $host = User::factory()->create();
+        $open = Pool::factory()->create(['user_id' => $host->id]);
+        $done = Pool::factory()->create(['user_id' => $host->id, 'target_amount' => 10000]);
+        PoolContribution::create(['pool_id' => $done->id, 'payer_name' => 'Budi', 'amount' => 10000, 'status' => 'confirmed', 'confirmed_at' => now()]);
+
+        $this->actingAs($host)->get(route('pools.show', $open->slug))->assertDontSee('data-coffee-nudge', false);
+        $this->actingAs($host)->get(route('pools.show', $done->slug))->assertSee('data-coffee-nudge="pool-'.$done->id.'"', false);
+
+        $this->app['auth']->forgetGuards();
+        $this->get(route('pools.show', $done->slug))->assertDontSee('data-coffee-nudge', false);
+    }
+
     public function test_new_feature_is_highlighted_on_dashboard_and_landing(): void
     {
         $user = User::factory()->create();

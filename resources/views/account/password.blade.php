@@ -1,15 +1,24 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 
 @section('title', 'Ubah Kata Sandi - PayMe')
+@section('page_title', 'Ubah Kata Sandi')
+@section('back', route('account.show'))
+@section('hide_tabbar', true)
 
 @section('content')
-<div class="py-6 sm:py-10 flex justify-center">
+<div class="lg:py-4 flex justify-center">
     <div class="w-full max-w-md">
-        <div class="card-solid rounded-2xl p-6 sm:p-8 bg-white border border-zinc-200/90 shadow-sm relative">
+        <div class="hidden lg:block mb-4">
+            <a href="{{ route('account.show') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-emerald-800 transition-colors">
+                <i class="fa-light fa-arrow-left text-xs"></i>
+                <span>Kembali ke Akun</span>
+            </a>
+        </div>
+        <div class="card-solid rounded-2xl p-6 sm:p-8 relative">
 
             <div class="mb-6">
-                <h1 class="text-xl sm:text-2xl font-black text-zinc-900 tracking-tight">Ubah Kata Sandi</h1>
-                <p class="text-xs sm:text-sm text-zinc-500 mt-1">
+                <h1 class="hidden lg:block text-2xl font-extrabold text-zinc-900 tracking-tight">Ubah Kata Sandi</h1>
+                <p class="text-xs sm:text-sm text-zinc-500 lg:mt-1">
                     Setelah diubah, semua perangkat lain akan dikeluarkan dari akun Anda.
                 </p>
             </div>
@@ -87,9 +96,6 @@
                 </button>
             </form>
 
-            <div class="pt-6 mt-6 border-t border-zinc-100 text-center text-xs text-zinc-600">
-                <a href="{{ route('dashboard') }}" class="font-bold text-emerald-800 hover:text-emerald-950 transition-colors">Kembali ke Dashboard</a>
-            </div>
         </div>
     </div>
 </div>

@@ -5,10 +5,13 @@
   "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#F9FAF8",
+  "orientation": "any",
+  "background_color": "#F3F6F4",
   "theme_color": "#064E3B",
-  "categories": ["finance", "utilities"],
+  "categories": [
+    "finance",
+    "utilities"
+  ],
   "icons": [
     {
       "src": "/icons/icon-192x192.png",
@@ -37,25 +40,53 @@
   ],
   "shortcuts": [
     {
+      "name": "Buat Patungan",
+      "short_name": "Patungan",
+      "description": "Buat tagihan patungan baru",
+      "url": "/bills/create",
+      "icons": [
+        {
+          "src": "/icons/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Kumpul Dana",
+      "short_name": "Kumpul Dana",
+      "description": "Buat link kumpul dana",
+      "url": "/pools/create",
+      "icons": [
+        {
+          "src": "/icons/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
       "name": "QR Instant",
       "short_name": "QR Instant",
       "description": "Generate QRIS Dinamis instan tanpa tagihan",
       "url": "/qr-instant",
-      "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icons/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
     },
     {
       "name": "Buka Dashboard",
       "short_name": "Dashboard",
       "description": "Kelola rekening dan tagihan patungan aktif",
       "url": "/dashboard",
-      "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
-    },
-    {
-      "name": "Kalkulator / Simulator",
-      "short_name": "Simulator",
-      "description": "Simulasi bagi tagihan proporsional murni",
-      "url": "/#simulator",
-      "icons": [{ "src": "/icons/icon-192x192.png", "sizes": "192x192" }]
+      "icons": [
+        {
+          "src": "/icons/icon-192x192.png",
+          "sizes": "192x192"
+        }
+      ]
     }
-  ]
+  ],
+  "id": "/dashboard"
 }
