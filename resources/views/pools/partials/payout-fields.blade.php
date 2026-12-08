@@ -2,7 +2,7 @@
         <!-- ==========================================
              3. QRIS PENERIMA PEMBAYARAN (Database-Backed)
              ========================================== -->
-        <div class="card-solid rounded-2xl p-5 sm:p-6 bg-white border border-zinc-200/90 shadow-sm space-y-4">
+        <div class="card-solid rounded-2xl p-5 sm:p-6 space-y-4">
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                     <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/60 flex items-center justify-center text-xs font-bold shadow-2xs">
@@ -24,7 +24,7 @@
                         <div class="flex-1 space-y-2">
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-bold text-zinc-900">Gunakan QRIS Tersimpan di Akun</span>
-                                <span class="text-[10px] font-semibold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-md">Database</span>
+                                <span class="text-[11px] font-semibold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-lg">Database</span>
                             </div>
 
                             <!-- Selector dropdown if multiple saved QRIS -->
@@ -62,7 +62,7 @@
 
                             <!-- Checkbox save to user profile -->
                             <label class="flex items-center gap-2 cursor-pointer select-none pt-1">
-                                <input type="checkbox" name="save_new_qris" value="1" checked class="w-4 h-4 rounded border-zinc-300 text-emerald-800 focus:ring-emerald-700 cursor-pointer accent-emerald-800">
+                                <input type="checkbox" name="save_new_qris" value="1" checked class="w-4 h-4 rounded-lg border-zinc-300 text-emerald-800 focus:ring-emerald-700 cursor-pointer accent-emerald-800">
                                 <span class="text-xs text-zinc-600">Simpan QRIS ini ke profil akun saya untuk tagihan berikutnya</span>
                             </label>
                         </div>
@@ -80,7 +80,7 @@
         <!-- ==========================================
              4. REKENING BANK & E-WALLET ALTERNATIF
              ========================================== -->
-        <div class="card-solid rounded-2xl p-5 sm:p-6 bg-white border border-zinc-200/90 shadow-sm space-y-4">
+        <div class="card-solid rounded-2xl p-5 sm:p-6 space-y-4">
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                     <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/60 flex items-center justify-center text-xs font-bold shadow-2xs">
@@ -94,7 +94,7 @@
 
                 <!-- Enable Bank Switch -->
                 <label class="flex items-center gap-2 cursor-pointer select-none">
-                    <input type="checkbox" id="toggleEnableBank" name="enable_bank" value="1" {{ ($savedBanks->count() > 0 || old('enable_bank')) ? 'checked' : '' }} class="w-4 h-4 rounded border-zinc-300 text-emerald-800 focus:ring-emerald-700 cursor-pointer accent-emerald-800">
+                    <input type="checkbox" id="toggleEnableBank" name="enable_bank" value="1" {{ ($savedBanks->count() > 0 || old('enable_bank')) ? 'checked' : '' }} class="w-4 h-4 rounded-lg border-zinc-300 text-emerald-800 focus:ring-emerald-700 cursor-pointer accent-emerald-800">
                     <span class="text-xs font-bold text-zinc-700">Aktifkan</span>
                 </label>
             </div>
@@ -120,14 +120,14 @@
                                         <div class="flex items-center gap-1.5 flex-wrap">
                                             <span class="font-bold text-zinc-900">{{ $bank->bank_name }}</span>
                                             @if($bank->is_default)
-                                                <span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                                    <i class="fa-light fa-star text-[8px]"></i>
+                                                <span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                                    <i class="fa-light fa-star text-[11px]"></i>
                                                     <span>Utama</span>
                                                 </span>
                                             @endif
                                         </div>
                                         <div class="text-zinc-600 tabular-nums font-mono font-medium mt-0.5">{{ $bank->account_number }}</div>
-                                        <div class="text-[10px] text-zinc-400 mt-0.5">a.n {{ $bank->account_holder }}</div>
+                                        <div class="text-[11px] text-zinc-400 mt-0.5">a.n {{ $bank->account_holder }}</div>
                                     </div>
                                 </label>
                             @endforeach

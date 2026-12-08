@@ -2,7 +2,7 @@
      MODAL: TRAKTIR KOPI MAS DEV / BUY ME COFFEE
      ========================================== -->
 <div id="buyCoffeeModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="buyCoffeeModalTitle">
-    <div class="bg-white rounded-3xl p-5 sm:p-6 max-w-sm w-full text-center space-y-4 shadow-2xl border border-zinc-200 relative animate-in zoom-in-95 duration-200 max-h-[95vh] overflow-y-auto">
+    <div class="bg-white rounded-2xl p-5 sm:p-6 max-w-sm w-full text-center space-y-4 shadow-xl border border-zinc-200 relative animate-in zoom-in-95 duration-200 max-h-[95vh] overflow-y-auto">
         <!-- Close Button -->
         <button type="button" onclick="window.closeBuyCoffeeModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors cursor-pointer" aria-label="Tutup modal">
             <i class="fa-light fa-xmark text-sm"></i>
@@ -25,8 +25,8 @@
         <div id="coffeeQrisCardArea" class="p-3.5 sm:p-4 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-3 text-center relative overflow-hidden">
             <!-- Merchant Detail -->
             <div class="space-y-0.5 border-b border-zinc-200/60 pb-2.5">
-                <div class="text-[10px] text-zinc-400 font-bold uppercase tracking-wider">QRIS</div>
-                <div class="text-sm font-black text-zinc-900 leading-tight">
+                <div class="text-[11px] text-zinc-400 font-bold uppercase tracking-wider">QRIS</div>
+                <div class="text-sm font-extrabold text-zinc-900 leading-tight">
                     AkuOnline IT Services
                 </div>
                 <div class="text-[11px] text-zinc-500 font-medium">
@@ -42,7 +42,7 @@
             <!-- Nominal Badge & Info -->
             <div class="pt-0.5 space-y-1">
                 <div class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-100/70 px-2.5 py-0.5 rounded-full border border-emerald-200/70">
-                    <i class="fa-light fa-sparkles text-[10px]"></i>
+                    <i class="fa-light fa-sparkles text-[11px]"></i>
                     Nominal Bebas
                 </div>
                 <p class="text-[11px] text-zinc-500 leading-relaxed">

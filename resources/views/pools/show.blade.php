@@ -29,7 +29,7 @@
 <div class="max-w-2xl mx-auto space-y-5 pb-16">
 
     <!-- Header -->
-    <div class="card-solid rounded-2xl overflow-hidden bg-white border-2 {{ $isOpen ? 'border-emerald-600/70' : 'border-zinc-300' }} shadow-sm">
+    <div class="card-solid rounded-2xl overflow-hidden bg-white border-2 {{ $isOpen ? 'border-emerald-600/70' : 'border-zinc-300' }} shadow-xs">
         @if($isOpen)
             <div class="px-5 sm:px-6 py-2.5 bg-emerald-700 text-white flex items-center justify-between gap-2 text-xs font-bold" role="status">
                 <span class="inline-flex items-center gap-2">
@@ -58,7 +58,7 @@
                     <i class="fa-light fa-user-circle text-emerald-700"></i>
                     Dari <strong class="text-zinc-800">{{ $pool->user->name }}</strong>
                 </span>
-                <h1 class="text-xl sm:text-2xl font-black text-zinc-900 tracking-tight">{{ $pool->title }}</h1>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-zinc-900 tracking-tight">{{ $pool->title }}</h1>
             </div>
         </div>
 
@@ -68,7 +68,7 @@
 
         <div class="space-y-2">
             <div class="flex items-baseline justify-between gap-2">
-                <div class="text-2xl font-black {{ $isOpen ? 'text-emerald-900' : 'text-zinc-700' }} tabular-nums" id="confirmedTotal">{{ $fmt($pool->confirmed_total) }}</div>
+                <div class="text-2xl font-extrabold {{ $isOpen ? 'text-emerald-900' : 'text-zinc-700' }} tabular-nums" id="confirmedTotal">{{ $fmt($pool->confirmed_total) }}</div>
                 @if($pool->target_amount)
                     <div class="text-xs text-zinc-500">dari target <strong class="text-zinc-800">{{ $fmt($pool->target_amount) }}</strong></div>
                 @endif
@@ -109,7 +109,7 @@
 
     <!-- Contribute -->
     @if($isOpen)
-        <div class="card-solid rounded-2xl p-5 sm:p-6 bg-white border border-zinc-200/90 shadow-sm space-y-4" id="contributeCard">
+        <div class="card-solid rounded-2xl p-5 sm:p-6 space-y-4" id="contributeCard">
             <h2 class="text-sm sm:text-base font-bold text-zinc-900 flex items-center gap-2">
                 <i class="fa-light fa-hand-holding-dollar text-emerald-700"></i>
                 <span>Ikut Bayar</span>
@@ -124,7 +124,7 @@
                 @if($pool->isFixed())
                     <div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200/70 flex items-center justify-between">
                         <span class="text-xs font-semibold text-emerald-900">Nominal yang harus dibayar</span>
-                        <span class="text-base font-black text-emerald-900 tabular-nums">{{ $fmt($pool->fixed_amount) }}</span>
+                        <span class="text-base font-extrabold text-emerald-900 tabular-nums">{{ $fmt($pool->fixed_amount) }}</span>
                     </div>
                 @else
                     <div>
@@ -139,7 +139,7 @@
                 @endif
 
                 <label class="flex items-center gap-2 cursor-pointer select-none">
-                    <input type="checkbox" id="isAnonymous" class="w-4 h-4 rounded border-zinc-300 cursor-pointer accent-emerald-800">
+                    <input type="checkbox" id="isAnonymous" class="w-4 h-4 rounded-lg border-zinc-300 cursor-pointer accent-emerald-800">
                     <span class="text-xs text-zinc-600">Sembunyikan nama saya dari peserta lain</span>
                 </label>
 
@@ -155,13 +155,13 @@
             <div id="stepPay" class="hidden space-y-4">
                 <div class="text-center">
                     <div class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">Total Pembayaran</div>
-                    <div id="payTotal" class="text-3xl font-black text-emerald-900 tabular-nums"></div>
+                    <div id="payTotal" class="text-3xl font-extrabold text-emerald-900 tabular-nums"></div>
                 </div>
 
                 <div id="qrisBlock" class="hidden text-center space-y-2">
                     @if($pool->qris_merchant_name)
                         <div class="text-xs leading-tight">
-                            <div class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Penerima QRIS</div>
+                            <div class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">Penerima QRIS</div>
                             <div class="text-sm font-bold text-zinc-900 mt-0.5" id="qrisMerchantName">{{ $pool->qris_merchant_name }}</div>
                             @if($pool->qris_merchant_city)
                                 <div class="text-[11px] text-zinc-500">{{ $pool->qris_merchant_city }}</div>
@@ -180,7 +180,7 @@
                                 <div class="text-xs leading-tight">
                                     <div class="font-bold text-zinc-900">{{ $bank->bank_name }}</div>
                                     <div class="font-mono font-medium text-zinc-700 mt-0.5 tabular-nums">{{ $bank->account_number }}</div>
-                                    <div class="text-[10px] text-zinc-400 mt-0.5">a.n {{ $bank->account_holder }}</div>
+                                    <div class="text-[11px] text-zinc-400 mt-0.5">a.n {{ $bank->account_holder }}</div>
                                 </div>
                                 <button type="button" data-copy="{{ $bank->account_number }}" class="btn-copy shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-white border border-zinc-200 hover:border-emerald-600 text-zinc-700 cursor-pointer">Salin</button>
                             </div>
@@ -211,7 +211,7 @@
 
     <!-- Host panel -->
     @if($isHost)
-        <div class="card-solid rounded-2xl p-5 sm:p-6 bg-white border border-zinc-200/90 shadow-sm space-y-4">
+        <div class="card-solid rounded-2xl p-5 sm:p-6 space-y-4">
             <div class="flex items-center justify-between gap-2 flex-wrap">
                 <h2 class="text-sm sm:text-base font-bold text-zinc-900 flex items-center gap-2">
                     <i class="fa-light fa-shield-check text-emerald-700"></i>
@@ -233,7 +233,7 @@
             @forelse($pending as $c)
                 <div class="flex items-center justify-between gap-3 py-2.5 border-t border-zinc-100 first:border-t-0">
                     <div class="text-xs">
-                        <div class="font-bold text-zinc-900">{{ $c->payer_name }} @if($c->is_anonymous)<span class="text-[10px] font-semibold text-zinc-400">(anonim)</span>@endif</div>
+                        <div class="font-bold text-zinc-900">{{ $c->payer_name }} @if($c->is_anonymous)<span class="text-[11px] font-semibold text-zinc-400">(anonim)</span>@endif</div>
                         <div class="text-zinc-500 tabular-nums">{{ $fmt($c->amount) }} &bull; {{ $c->created_at->locale('id')->diffForHumans() }}</div>
                     </div>
                     <div class="flex items-center gap-1.5">
@@ -248,7 +248,7 @@
     @endif
 
     <!-- Contributors -->
-    <div class="card-solid rounded-2xl p-5 sm:p-6 bg-white border border-zinc-200/90 shadow-sm space-y-3">
+    <div class="card-solid rounded-2xl p-5 sm:p-6 space-y-3">
         <h2 class="text-sm sm:text-base font-bold text-zinc-900 flex items-center gap-2">
             <i class="fa-light fa-users text-emerald-700"></i>
             <span>Yang Sudah Bayar ({{ $confirmed->count() }})</span>

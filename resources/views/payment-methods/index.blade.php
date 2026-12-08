@@ -1,6 +1,7 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 
 @section('title', 'Kelola Rekening & QRIS - PayMe')
+@section('page_title', 'Rekening & QRIS')
 @section('meta_description', 'Kelola daftar QRIS statis dan rekening bank atau e-wallet Anda untuk tagihan patungan PayMe.')
 
 @section('styles')
@@ -25,7 +26,7 @@
     <!-- Top Navigation & Breadcrumb -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="space-y-1">
-            <div class="flex items-center gap-2 mb-1">
+            <div class="hidden lg:flex items-center gap-2 mb-1">
                 <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-emerald-800 transition-colors">
                     <i class="fa-light fa-arrow-left text-xs"></i>
                     <span>Dashboard</span>
@@ -33,7 +34,7 @@
                 <span class="text-zinc-300">&bull;</span>
                 <span class="text-xs font-medium text-zinc-400">Metode Pembayaran</span>
             </div>
-            <h1 class="text-xl sm:text-2xl font-black text-zinc-900 tracking-tight">Rekening & QRIS Tersimpan</h1>
+            <h1 class="hidden lg:block text-xl sm:text-2xl font-extrabold text-zinc-900 tracking-tight">Rekening & QRIS Tersimpan</h1>
             <p class="text-xs sm:text-sm text-zinc-500">
                 Kelola rekening bank, e-wallet, dan QRIS statis untuk menerima pembayaran patungan dari teman-teman Anda.
             </p>
@@ -70,7 +71,7 @@
         <!-- ==========================================================
              KOLOM 1: DAFTAR QRIS STATIS
              ========================================================== -->
-        <div class="card-solid rounded-2xl p-5 sm:p-6 bg-white border border-zinc-200/90 shadow-sm space-y-4">
+        <div class="card-solid rounded-2xl p-5 sm:p-6 space-y-4">
             <div class="flex items-center justify-between pb-3 border-b border-zinc-100">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200/70 flex items-center justify-center text-sm shadow-2xs">
@@ -90,7 +91,7 @@
             @if($qrisList->count() > 0)
                 <div class="space-y-3" id="qrisCardsContainer">
                     @foreach($qrisList as $qris)
-                        <div class="p-4 rounded-xl bg-zinc-50/70 hover:bg-zinc-50 border {{ $qris->is_default ? 'border-emerald-700 ring-1 ring-emerald-200/60 bg-emerald-50/20' : 'border-zinc-200/90' }} transition-all space-y-3" id="qris-card-{{ $qris->id }}">
+                        <div class="p-4 rounded-xl bg-zinc-50/70 hover:bg-zinc-50 border {{ $qris->is_default ? 'border-emerald-700 ring-1 ring-emerald-200/60 bg-emerald-50/20' : 'border-zinc-200' }} transition-all space-y-3" id="qris-card-{{ $qris->id }}">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="space-y-1">
                                     <div class="flex items-center gap-2 flex-wrap">
@@ -98,8 +99,8 @@
                                             {{ $qris->merchant_name ?: 'Merchant QRIS' }}
                                         </span>
                                         @if($qris->is_default)
-                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200" id="default-badge-qris-{{ $qris->id }}">
-                                                <i class="fa-light fa-star text-[10px]"></i>
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200" id="default-badge-qris-{{ $qris->id }}">
+                                                <i class="fa-light fa-star text-[11px]"></i>
                                                 <span>QRIS Utama</span>
                                             </span>
                                         @endif
@@ -117,7 +118,7 @@
                             </div>
 
                             <!-- Action Buttons Footer -->
-                            <div class="pt-2 border-t border-zinc-200/70 flex items-center justify-between text-xs">
+                            <div class="pt-2 border-t border-zinc-200 flex items-center justify-between text-xs">
                                 <div>
                                     @if(!$qris->is_default)
                                         <button type="button" onclick="setDefaultQris({{ $qris->id }})" class="font-semibold text-emerald-800 hover:text-emerald-950 hover:underline flex items-center gap-1">
@@ -166,7 +167,7 @@
         <!-- ==========================================================
              KOLOM 2: DAFTAR REKENING BANK & E-WALLET
              ========================================================== -->
-        <div class="card-solid rounded-2xl p-5 sm:p-6 bg-white border border-zinc-200/90 shadow-sm space-y-4">
+        <div class="card-solid rounded-2xl p-5 sm:p-6 space-y-4">
             <div class="flex items-center justify-between pb-3 border-b border-zinc-100">
                 <div class="flex items-center gap-2.5">
                     <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200/70 flex items-center justify-center text-sm shadow-2xs">
@@ -186,16 +187,16 @@
             @if($bankList->count() > 0)
                 <div class="space-y-3" id="bankCardsContainer">
                     @foreach($bankList as $bank)
-                        <div class="p-4 rounded-xl bg-zinc-50/70 hover:bg-zinc-50 border {{ $bank->is_default ? 'border-emerald-700 ring-1 ring-emerald-200/60 bg-emerald-50/20' : 'border-zinc-200/90' }} transition-all space-y-3" id="bank-card-{{ $bank->id }}">
+                        <div class="p-4 rounded-xl bg-zinc-50/70 hover:bg-zinc-50 border {{ $bank->is_default ? 'border-emerald-700 ring-1 ring-emerald-200/60 bg-emerald-50/20' : 'border-zinc-200' }} transition-all space-y-3" id="bank-card-{{ $bank->id }}">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="space-y-1">
                                     <div class="flex items-center gap-2 flex-wrap">
-                                        <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-zinc-200/80 text-zinc-800">
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-bold bg-zinc-200/80 text-zinc-800">
                                             {{ $bank->bank_name }}
                                         </span>
                                         @if($bank->is_default)
-                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200" id="default-badge-bank-{{ $bank->id }}">
-                                                <i class="fa-light fa-star text-[10px]"></i>
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200" id="default-badge-bank-{{ $bank->id }}">
+                                                <i class="fa-light fa-star text-[11px]"></i>
                                                 <span>Rekening Utama</span>
                                             </span>
                                         @endif
@@ -205,7 +206,7 @@
                                         <span class="font-mono text-sm sm:text-base font-bold text-zinc-900 tracking-wider tabular-nums">
                                             {{ $bank->account_number }}
                                         </span>
-                                        <button type="button" onclick="copyToClipboard('{{ $bank->account_number }}', 'Nomor rekening {{ $bank->bank_name }}')" class="text-zinc-400 hover:text-emerald-800 p-1 rounded hover:bg-zinc-200/50 transition-colors cursor-pointer" title="Salin nomor rekening">
+                                        <button type="button" onclick="copyToClipboard('{{ $bank->account_number }}', 'Nomor rekening {{ $bank->bank_name }}')" class="text-zinc-400 hover:text-emerald-800 p-1 rounded-lg hover:bg-zinc-200/50 transition-colors cursor-pointer" title="Salin nomor rekening">
                                             <i class="fa-light fa-copy text-xs"></i>
                                         </button>
                                     </div>
@@ -217,7 +218,7 @@
                             </div>
 
                             <!-- Action Buttons Footer -->
-                            <div class="pt-2 border-t border-zinc-200/70 flex items-center justify-between text-xs">
+                            <div class="pt-2 border-t border-zinc-200 flex items-center justify-between text-xs">
                                 <div>
                                     @if(!$bank->is_default)
                                         <button type="button" onclick="setDefaultBank({{ $bank->id }})" class="font-semibold text-emerald-800 hover:text-emerald-950 hover:underline flex items-center gap-1 cursor-pointer">
@@ -293,7 +294,7 @@
                     <div class="space-y-1">
                         <i class="fa-light fa-cloud-arrow-up text-2xl text-emerald-700"></i>
                         <p class="text-xs font-semibold text-zinc-700">Pilih atau Seret Foto QRIS</p>
-                        <p class="text-[10px] text-zinc-400">Format PNG/JPG/WebP, max 10MB</p>
+                        <p class="text-[11px] text-zinc-400">Format PNG/JPG/WebP, max 10MB</p>
                     </div>
                 </div>
                 <div id="addQrisDetectStatus" class="hidden p-2 rounded-lg text-xs"></div>
@@ -305,7 +306,7 @@
                     Kode Payload QRIS (EMVCo) <span class="text-rose-500">*</span>
                 </label>
                 <textarea id="addQrisPayload" name="payload" required rows="3" placeholder="00020101021126580014ID.CO.QRIS.WWW..." class="w-full text-xs font-mono bg-zinc-50 border border-zinc-300 rounded-xl p-2.5 text-zinc-900 focus:outline-none focus:border-emerald-700 break-all"></textarea>
-                <p class="text-[10px] text-zinc-400">Otomatis terisi jika Anda memilih gambar QR di atas, atau bisa di-paste manual.</p>
+                <p class="text-[11px] text-zinc-400">Otomatis terisi jika Anda memilih gambar QR di atas, atau bisa di-paste manual.</p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -320,7 +321,7 @@
             </div>
 
             <label class="flex items-center gap-2 cursor-pointer select-none pt-1">
-                <input type="checkbox" id="addQrisIsDefault" name="is_default" value="1" class="w-4 h-4 rounded border-zinc-300 text-emerald-800 focus:ring-emerald-700 accent-emerald-800 cursor-pointer">
+                <input type="checkbox" id="addQrisIsDefault" name="is_default" value="1" class="w-4 h-4 rounded-lg border-zinc-300 text-emerald-800 focus:ring-emerald-700 accent-emerald-800 cursor-pointer">
                 <span class="text-xs text-zinc-700 font-medium">Jadikan sebagai QRIS Utama akun</span>
             </label>
 
@@ -431,7 +432,7 @@
                 <label class="block text-[11px] font-bold text-zinc-600 uppercase tracking-wider">Pilih Cepat Bank / E-Wallet</label>
                 <div class="flex flex-wrap gap-1.5">
                     @foreach(['BCA', 'Mandiri', 'BRI', 'BNI', 'BSI', 'CIMB Niaga', 'Bank Jago', 'SeaBank', 'Blu', 'DANA', 'GoPay', 'OVO', 'ShopeePay'] as $preset)
-                        <button type="button" onclick="selectBankPreset('{{ $preset }}')" class="tactile-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-zinc-100 hover:bg-emerald-50 hover:text-emerald-800 text-zinc-700 border border-zinc-200/70 transition-colors cursor-pointer">
+                        <button type="button" onclick="selectBankPreset('{{ $preset }}')" class="tactile-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-zinc-100 hover:bg-emerald-50 hover:text-emerald-800 text-zinc-700 border border-zinc-200 transition-colors cursor-pointer">
                             {{ $preset }}
                         </button>
                     @endforeach
@@ -460,7 +461,7 @@
             </div>
 
             <label class="flex items-center gap-2 cursor-pointer select-none pt-1">
-                <input type="checkbox" id="addBankIsDefault" name="is_default" value="1" class="w-4 h-4 rounded border-zinc-300 text-emerald-800 focus:ring-emerald-700 accent-emerald-800 cursor-pointer">
+                <input type="checkbox" id="addBankIsDefault" name="is_default" value="1" class="w-4 h-4 rounded-lg border-zinc-300 text-emerald-800 focus:ring-emerald-700 accent-emerald-800 cursor-pointer">
                 <span class="text-xs text-zinc-700 font-medium">Jadikan sebagai Rekening Utama</span>
             </label>
 

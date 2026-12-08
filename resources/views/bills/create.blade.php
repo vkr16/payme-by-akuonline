@@ -1,6 +1,9 @@
-@extends('layouts.app')
+@extends('layouts.shell')
 
 @section('title', 'Buat Patungan Baru - PayMe')
+@section('page_title', 'Buat Patungan')
+@section('back', route('dashboard'))
+@section('hide_tabbar', true)
 @section('meta_description', 'Buat tagihan patungan baru, scan struk dengan AI Vision atau input pesanan manual dengan pembagian proporsional yang adil.')
 
 @section('styles')
@@ -20,7 +23,7 @@
 <div class="max-w-3xl mx-auto pb-28">
 
     <!-- Top Navigation Breadcrumb -->
-    <div class="mb-4">
+    <div class="mb-4 hidden lg:block">
         <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-emerald-800 transition-colors">
             <i class="fa-light fa-arrow-left text-xs"></i>
             <span>Kembali ke Dashboard</span>
@@ -34,7 +37,7 @@
         <!-- ==========================================
              1. INFORMASI PATUNGAN (Header Ringkas)
              ========================================== -->
-        <div class="card-solid rounded-2xl p-5 sm:p-6 bg-white border border-zinc-200/90 shadow-sm space-y-3">
+        <div class="card-solid rounded-2xl p-5 sm:p-6 space-y-3">
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                     <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/60 flex items-center justify-center text-xs font-bold shadow-2xs">
@@ -67,7 +70,7 @@
         <!-- ==========================================
              2. RINCIAN PESANAN & STRUK (Core Items)
              ========================================== -->
-        <div class="card-solid rounded-2xl p-5 sm:p-6 bg-white border border-zinc-200/90 shadow-sm space-y-4">
+        <div class="card-solid rounded-2xl p-5 sm:p-6 space-y-4">
             <div class="flex items-center gap-2">
                 <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/60 flex items-center justify-center text-xs font-bold shadow-2xs">
                     2
@@ -114,7 +117,7 @@
                             </div>
                             <div>
                                 <h4 class="font-bold text-zinc-900 text-xs">Kapan Harus Memilih Format?</h4>
-                                <p class="text-[10px] text-zinc-400">Panduan agar pembagian harga patungan per orang akurat</p>
+                                <p class="text-[11px] text-zinc-400">Panduan agar pembagian harga patungan per orang akurat</p>
                             </div>
                         </div>
                         <button type="button" id="btnCloseFormatDetail" class="text-zinc-400 hover:text-zinc-600 p-1 text-xs cursor-pointer" title="Tutup panduan">
@@ -131,7 +134,7 @@
                                         <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
                                         1. Harga Satuan (Default)
                                     </span>
-                                    <span class="text-[9px] font-bold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded uppercase">Umum</span>
+                                    <span class="text-[11px] font-bold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded-lg uppercase">Umum</span>
                                 </div>
                                 <p class="text-[11px] text-zinc-600 leading-relaxed">
                                     <strong class="text-emerald-950">Kapan harus memilih:</strong><br>
@@ -141,13 +144,13 @@
 
                             <div class="space-y-1 pt-1">
                                 <div class="bg-white p-2 rounded-lg border border-zinc-200 text-[11px] space-y-1 font-mono text-zinc-700">
-                                    <div class="text-[9px] font-sans text-zinc-400 font-semibold uppercase">Contoh Baris di Struk:</div>
+                                    <div class="text-[11px] font-sans text-zinc-400 font-semibold uppercase">Contoh Baris di Struk:</div>
                                     <div class="flex justify-between font-bold text-zinc-900">
                                         <span>2x Nasi Goreng @ 25.000</span>
                                         <span>25.000</span>
                                     </div>
                                 </div>
-                                <div class="text-[10px] text-emerald-800 flex items-center gap-1 pt-0.5 font-medium">
+                                <div class="text-[11px] text-emerald-800 flex items-center gap-1 pt-0.5 font-medium">
                                     <i class="fa-light fa-check text-emerald-600"></i>
                                     <span>AI mencatat harga satuan: <strong>Rp 25.000 / item</strong></span>
                                 </div>
@@ -162,7 +165,7 @@
                                         <span class="w-2 h-2 rounded-full bg-blue-600"></span>
                                         2. Harga Total
                                     </span>
-                                    <span class="text-[9px] font-bold text-blue-800 bg-blue-100 px-1.5 py-0.5 rounded uppercase">Subtotal Baris</span>
+                                    <span class="text-[11px] font-bold text-blue-800 bg-blue-100 px-1.5 py-0.5 rounded-lg uppercase">Subtotal Baris</span>
                                 </div>
                                 <p class="text-[11px] text-zinc-600 leading-relaxed">
                                     <strong class="text-blue-950">Kapan harus memilih:</strong><br>
@@ -172,13 +175,13 @@
 
                             <div class="space-y-1 pt-1">
                                 <div class="bg-white p-2 rounded-lg border border-zinc-200 text-[11px] space-y-1 font-mono text-zinc-700">
-                                    <div class="text-[9px] font-sans text-zinc-400 font-semibold uppercase">Contoh Baris di Struk:</div>
+                                    <div class="text-[11px] font-sans text-zinc-400 font-semibold uppercase">Contoh Baris di Struk:</div>
                                     <div class="flex justify-between font-bold text-zinc-900">
                                         <span>2x Nasi Goreng</span>
                                         <span>50.000</span>
                                     </div>
                                 </div>
-                                <div class="text-[10px] text-blue-800 flex items-center gap-1 pt-0.5 font-medium">
+                                <div class="text-[11px] text-blue-800 flex items-center gap-1 pt-0.5 font-medium">
                                     <i class="fa-light fa-calculator text-blue-600"></i>
                                     <span>AI membagi: Rp 50.000 ÷ 2 = <strong>Rp 25.000 / item</strong></span>
                                 </div>
@@ -186,7 +189,7 @@
                         </div>
                     </div>
 
-                    <div class="p-2 rounded-lg bg-zinc-50 border border-zinc-200/80 text-[10px] text-zinc-500 flex items-start gap-1.5">
+                    <div class="p-2 rounded-lg bg-zinc-50 border border-zinc-200/80 text-[11px] text-zinc-500 flex items-start gap-1.5">
                         <i class="fa-light fa-lightbulb text-amber-500 text-xs mt-0.5 shrink-0"></i>
                         <span><strong>Tips Cepat:</strong> Cek baris item yang kuantitasnya lebih dari 1 (misal 2x atau 3x). Jika angka di ujung kolom adalah harga satuan per barang/item, pilih <em>Harga Satuan</em>. Jika angka di ujung kolom adalah total belanja untuk item tersebut, pilih <em>Harga Total</em>.</span>
                     </div>
@@ -196,13 +199,13 @@
                     <label for="receiptFileInput" class="w-full flex flex-col items-center justify-center p-4 border-2 border-dashed border-emerald-300 hover:border-emerald-500 rounded-xl bg-white hover:bg-emerald-50/30 cursor-pointer transition-colors text-center group">
                         <i class="fa-light fa-cloud-arrow-up text-2xl text-emerald-700 mb-1 transition-transform group-hover:-translate-y-0.5"></i>
                         <span class="text-xs font-bold text-zinc-800">Pilih / Foto Struk Belanja</span>
-                        <span class="text-[10px] text-zinc-400 mt-0.5">JPG, PNG, atau Screenshot GoFood/Grab/Shopee</span>
+                        <span class="text-[11px] text-zinc-400 mt-0.5">JPG, PNG, atau Screenshot GoFood/Grab/Shopee</span>
                         <input type="file" id="receiptFileInput" name="receipt_images[]" multiple accept="image/*" class="hidden">
                     </label>
                 </div>
 
                 <!-- AI Processing Progress State -->
-                <div id="aiLoadingIndicator" class="hidden p-3 rounded-xl bg-emerald-800 text-white flex items-center justify-center gap-3 shadow-sm">
+                <div id="aiLoadingIndicator" class="hidden p-3 rounded-xl bg-emerald-800 text-white flex items-center justify-center gap-3 shadow-xs">
                     <div class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
                     <span class="text-xs font-semibold" id="aiLoadingText">Menganalisis gambar struk via AI Vision...</span>
                 </div>
@@ -292,7 +295,7 @@
                     </div>
                     <div class="pt-2 border-t border-zinc-200 flex justify-between items-center gap-2 text-sm font-bold text-zinc-900">
                         <span class="break-words">Grand Total Struk:</span>
-                        <span id="summaryGrandTotal" class="text-base text-emerald-800 font-black tabular-nums flex-shrink-0 whitespace-nowrap text-right">Rp 0</span>
+                        <span id="summaryGrandTotal" class="text-base text-emerald-800 font-extrabold tabular-nums flex-shrink-0 whitespace-nowrap text-right">Rp 0</span>
                     </div>
                 </div>
             </div>
@@ -301,7 +304,7 @@
         <!-- ==========================================
              3. QRIS PENERIMA PEMBAYARAN (Database-Backed)
              ========================================== -->
-        <div class="card-solid rounded-2xl p-5 sm:p-6 bg-white border border-zinc-200/90 shadow-sm space-y-4">
+        <div class="card-solid rounded-2xl p-5 sm:p-6 space-y-4">
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                     <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/60 flex items-center justify-center text-xs font-bold shadow-2xs">
@@ -323,7 +326,7 @@
                         <div class="flex-1 space-y-2">
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-bold text-zinc-900">Gunakan QRIS Tersimpan di Akun</span>
-                                <span class="text-[10px] font-semibold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-md">Database</span>
+                                <span class="text-[11px] font-semibold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-lg">Database</span>
                             </div>
 
                             <!-- Selector dropdown if multiple saved QRIS -->
@@ -361,7 +364,7 @@
 
                             <!-- Checkbox save to user profile -->
                             <label class="flex items-center gap-2 cursor-pointer select-none pt-1">
-                                <input type="checkbox" name="save_new_qris" value="1" checked class="w-4 h-4 rounded border-zinc-300 text-emerald-800 focus:ring-emerald-700 cursor-pointer accent-emerald-800">
+                                <input type="checkbox" name="save_new_qris" value="1" checked class="w-4 h-4 rounded-lg border-zinc-300 text-emerald-800 focus:ring-emerald-700 cursor-pointer accent-emerald-800">
                                 <span class="text-xs text-zinc-600">Simpan QRIS ini ke profil akun saya untuk tagihan berikutnya</span>
                             </label>
                         </div>
@@ -379,7 +382,7 @@
         <!-- ==========================================
              4. REKENING BANK & E-WALLET ALTERNATIF
              ========================================== -->
-        <div class="card-solid rounded-2xl p-5 sm:p-6 bg-white border border-zinc-200/90 shadow-sm space-y-4">
+        <div class="card-solid rounded-2xl p-5 sm:p-6 space-y-4">
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                     <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/60 flex items-center justify-center text-xs font-bold shadow-2xs">
@@ -393,7 +396,7 @@
 
                 <!-- Enable Bank Switch -->
                 <label class="flex items-center gap-2 cursor-pointer select-none">
-                    <input type="checkbox" id="toggleEnableBank" name="enable_bank" value="1" {{ ($savedBanks->count() > 0 || old('enable_bank')) ? 'checked' : '' }} class="w-4 h-4 rounded border-zinc-300 text-emerald-800 focus:ring-emerald-700 cursor-pointer accent-emerald-800">
+                    <input type="checkbox" id="toggleEnableBank" name="enable_bank" value="1" {{ ($savedBanks->count() > 0 || old('enable_bank')) ? 'checked' : '' }} class="w-4 h-4 rounded-lg border-zinc-300 text-emerald-800 focus:ring-emerald-700 cursor-pointer accent-emerald-800">
                     <span class="text-xs font-bold text-zinc-700">Aktifkan</span>
                 </label>
             </div>
@@ -419,14 +422,14 @@
                                         <div class="flex items-center gap-1.5 flex-wrap">
                                             <span class="font-bold text-zinc-900">{{ $bank->bank_name }}</span>
                                             @if($bank->is_default)
-                                                <span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                                    <i class="fa-light fa-star text-[8px]"></i>
+                                                <span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                                    <i class="fa-light fa-star text-[11px]"></i>
                                                     <span>Utama</span>
                                                 </span>
                                             @endif
                                         </div>
                                         <div class="text-zinc-600 tabular-nums font-mono font-medium mt-0.5">{{ $bank->account_number }}</div>
-                                        <div class="text-[10px] text-zinc-400 mt-0.5">a.n {{ $bank->account_holder }}</div>
+                                        <div class="text-[11px] text-zinc-400 mt-0.5">a.n {{ $bank->account_holder }}</div>
                                     </div>
                                 </label>
                             @endforeach
@@ -454,17 +457,17 @@
         <!-- ==========================================
              5. STICKY FLOATING BOTTOM BAR (Mobile First)
              ========================================== -->
-        <div class="fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-zinc-200/90 py-3 px-4 sm:px-6 shadow-lg">
+        <div class="fixed bottom-0 inset-x-0 lg:left-[var(--sidebar-w)] z-40 bg-white/95 backdrop-blur-md border-t border-zinc-200 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] px-4 sm:px-6 shadow-xl">
             <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
                 <div>
-                    <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">Target Patungan</span>
+                    <span class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">Target Patungan</span>
                     <div class="flex items-baseline gap-1.5">
-                        <span id="floatingGrandTotal" class="text-lg sm:text-xl font-black text-emerald-900 tabular-nums">Rp 0</span>
+                        <span id="floatingGrandTotal" class="text-lg sm:text-xl font-extrabold text-emerald-900 tabular-nums">Rp 0</span>
                         <span id="floatingItemCount" class="text-[11px] text-zinc-500 font-medium">(0 item)</span>
                     </div>
                 </div>
 
-                <button type="button" id="btnSubmitBill" class="touch-target px-5 sm:px-6 py-2.5 rounded-xl btn-primary font-bold text-xs sm:text-sm shadow-md inline-flex items-center gap-2 transition-all cursor-pointer">
+                <button type="button" id="btnSubmitBill" class="touch-target px-5 sm:px-6 py-2.5 rounded-xl btn-primary font-bold text-xs sm:text-sm shadow-xs inline-flex items-center gap-2 transition-all cursor-pointer">
                     <span>Buat Link Patungan</span>
                     <i class="fa-light fa-arrow-right text-xs"></i>
                 </button>
@@ -477,8 +480,8 @@
 <!-- ==========================================
      MODAL: KONFIRMASI & PERIKSA ULANG TAGIHAN
      ========================================== -->
-<div id="confirmSubmitModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 hidden overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="confirmSubmitModalTitle">
-    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-zinc-200 relative animate-in fade-in zoom-in-95 duration-200 max-h-[88vh] flex flex-col overflow-hidden my-auto">
+<div id="confirmSubmitModal" class="modal-backdrop fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 hidden overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="confirmSubmitModalTitle">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-xl border border-zinc-200 relative animate-in fade-in zoom-in-95 duration-200 max-h-[88vh] flex flex-col overflow-hidden my-auto">
         <!-- Modal Header (Fixed at top) -->
         <div class="p-5 sm:p-6 pb-3 border-b border-zinc-100 shrink-0 relative text-center space-y-1.5">
             <!-- Close Button -->
@@ -515,8 +518,8 @@
             </div>
 
             <!-- Bill Snapshot Box -->
-            <div class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200/90 space-y-2 text-xs">
-                <div class="flex items-center justify-between gap-2 border-b border-zinc-200/70 pb-2">
+            <div class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-2 text-xs">
+                <div class="flex items-center justify-between gap-2 border-b border-zinc-200 pb-2">
                     <span class="text-zinc-500 font-medium break-words">Nama Acara:</span>
                     <span id="confirmModalEventTitle" class="font-bold text-zinc-900 break-words max-w-[210px] text-right">-</span>
                 </div>
@@ -549,9 +552,9 @@
                 <div class="pt-2 border-t border-zinc-200 flex items-center justify-between gap-2">
                     <div class="min-w-0">
                         <span class="font-bold text-zinc-900 block leading-tight break-words">Total Tagihan:</span>
-                        <span id="confirmModalPaymentInfo" class="text-[10px] text-zinc-400 font-normal break-words block">QRIS • Bank</span>
+                        <span id="confirmModalPaymentInfo" class="text-[11px] text-zinc-400 font-normal break-words block">QRIS • Bank</span>
                     </div>
-                    <span id="confirmModalGrandTotal" class="text-base font-black text-emerald-800 tabular-nums flex-shrink-0 whitespace-nowrap text-right">Rp 0</span>
+                    <span id="confirmModalGrandTotal" class="text-base font-extrabold text-emerald-800 tabular-nums flex-shrink-0 whitespace-nowrap text-right">Rp 0</span>
                 </div>
             </div>
         </div>
@@ -563,7 +566,7 @@
                     <i class="fa-light fa-pen-to-square text-zinc-400 text-xs"></i>
                     <span>Cek Kembali</span>
                 </button>
-                <button type="button" id="btnConfirmSubmitBill" class="touch-target py-2.5 px-3 rounded-xl btn-primary font-bold text-xs shadow-md flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                <button type="button" id="btnConfirmSubmitBill" class="touch-target py-2.5 px-3 rounded-xl btn-primary font-bold text-xs shadow-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer">
                     <span>Ya, Buat Link</span>
                     <i class="fa-light fa-arrow-right text-xs"></i>
                 </button>
@@ -634,7 +637,7 @@ document.addEventListener('DOMContentLoaded', function () {
         const id = itemCounter++;
         const row = document.createElement('div');
         row.id = `item-row-${id}`;
-        row.className = 'item-card p-3 rounded-xl bg-white border border-zinc-200/90 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 transition-all';
+        row.className = 'item-card p-3 rounded-xl bg-white border border-zinc-200 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 transition-all';
         row.innerHTML = `
             <div class="flex-1 w-full sm:w-auto">
                 <input type="text" name="items[${id}][name]" value="${name}" required placeholder="Nama pesanan / item" class="item-name touch-target w-full px-3 py-2 text-xs sm:text-sm bg-zinc-50/70 border border-zinc-200 rounded-lg focus:outline-none focus:border-emerald-700 focus:bg-white text-zinc-900 font-medium placeholder:text-zinc-400 transition-colors">
@@ -647,12 +650,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
                 <!-- Stepper Quantity -->
                 <div class="inline-flex items-center rounded-lg border border-zinc-200 bg-zinc-50 p-0.5">
-                    <button type="button" class="stepper-btn btn-qty-minus w-7 h-7 flex items-center justify-center text-zinc-600 hover:text-zinc-900 hover:bg-white rounded-md text-xs font-bold transition-colors">
-                        <i class="fa-light fa-minus text-[10px]"></i>
+                    <button type="button" class="stepper-btn btn-qty-minus w-7 h-7 flex items-center justify-center text-zinc-600 hover:text-zinc-900 hover:bg-white rounded-lg text-xs font-bold transition-colors">
+                        <i class="fa-light fa-minus text-[11px]"></i>
                     </button>
                     <input type="number" name="items[${id}][qty]" value="${qty}" min="1" class="item-qty w-9 text-center bg-transparent text-xs font-bold text-zinc-900 tabular-nums focus:outline-none" readonly>
-                    <button type="button" class="stepper-btn btn-qty-plus w-7 h-7 flex items-center justify-center text-zinc-600 hover:text-zinc-900 hover:bg-white rounded-md text-xs font-bold transition-colors">
-                        <i class="fa-light fa-plus text-[10px]"></i>
+                    <button type="button" class="stepper-btn btn-qty-plus w-7 h-7 flex items-center justify-center text-zinc-600 hover:text-zinc-900 hover:bg-white rounded-lg text-xs font-bold transition-colors">
+                        <i class="fa-light fa-plus text-[11px]"></i>
                     </button>
                 </div>
 
@@ -818,7 +821,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function addBankRow() {
         const id = bankCounter++;
         const row = document.createElement('div');
-        row.className = 'p-3 rounded-xl bg-zinc-50 border border-zinc-200/90 space-y-2 relative';
+        row.className = 'p-3 rounded-xl bg-zinc-50 border border-zinc-200 space-y-2 relative';
         row.innerHTML = `
             <div class="flex items-center justify-between">
                 <span class="text-[11px] font-bold text-zinc-700">Rekening Baru #${id + 1}</span>
@@ -832,7 +835,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 <input type="text" name="new_banks[${id}][account_holder]" placeholder="Atas Nama" class="px-2.5 py-1.5 text-xs bg-white border border-zinc-300 rounded-lg focus:outline-none focus:border-emerald-700 text-zinc-900">
             </div>
             <label class="flex items-center gap-2 cursor-pointer select-none pt-0.5">
-                <input type="checkbox" name="new_banks[${id}][save_to_profile]" value="1" checked class="w-3.5 h-3.5 rounded border-zinc-300 text-emerald-800 focus:ring-emerald-700 cursor-pointer accent-emerald-800">
+                <input type="checkbox" name="new_banks[${id}][save_to_profile]" value="1" checked class="w-3.5 h-3.5 rounded-lg border-zinc-300 text-emerald-800 focus:ring-emerald-700 cursor-pointer accent-emerald-800">
                 <span class="text-[11px] text-zinc-500">Simpan ke profil akun saya</span>
             </label>
         `;

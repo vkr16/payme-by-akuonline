@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Account\AccountController;
 use App\Http\Controllers\Account\PasswordController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Auth\AuthController;
@@ -49,6 +50,9 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Akun
+    Route::get('/account', [AccountController::class, 'show'])->name('account.show');
 
     // Ubah Kata Sandi
     Route::get('/account/password', [PasswordController::class, 'edit'])->name('account.password.edit');
