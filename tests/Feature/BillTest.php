@@ -1416,4 +1416,25 @@ class BillTest extends TestCase
             Storage::disk('public')->assertMissing($path);
         }
     }
+
+    public function test_creation_page_uses_shared_payout_fields_and_summary(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/bills/create')
+            ->assertOk()
+            ->assertSee('id="createSummaryPanel"', false)
+            ->assertSee('data-submit-bill', false)
+            ->assertSee('QRIS Penerima Pembayaran')
+            ->assertSee('Transfer Bank & E-Wallet');
+    }
+
+    public function test_failed_bill_creation_shows_errors_and_keeps_input(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->from('/bills/create')
+            ->followingRedirects()
+            ->post('/bills', ['title' => '', 'qris_choice' => 'none', 'discount' => 7000])
+            ->assertSee('role="alert"', false)
+            ->assertSee('has-error', false)
+            ->assertSee('value="7000"', false);
+    }
 }

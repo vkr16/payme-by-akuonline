@@ -145,7 +145,7 @@ document.addEventListener('pointerdown', (e) => {
     handle.addEventListener('pointercancel', up);
 });
 
-window.PayMeShell = { openSheet, closeSheet };
+window.PayMeShell = { openSheet, closeSheet, startProgress };
 
 // ---- Desktop sidebar collapse (persisted) ----
 document.addEventListener('click', (e) => {
