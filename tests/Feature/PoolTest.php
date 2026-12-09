@@ -338,4 +338,24 @@ class PoolTest extends TestCase
 
         $this->actingAs($pool->user)->get('/dashboard')->assertOk()->assertSee('Arisan Kantor');
     }
+
+    public function test_create_page_has_summary_rail_and_shared_payout_fields(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/pools/create')
+            ->assertOk()
+            ->assertSee('id="createSummaryPanel"', false)
+            ->assertSee('QRIS Penerima Pembayaran')
+            ->assertSee('Transfer Bank & E-Wallet');
+    }
+
+    public function test_failed_pool_creation_shows_inline_errors_and_keeps_input(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->from('/pools/create')
+            ->followingRedirects()
+            ->post('/pools', ['title' => '', 'mode' => 'fixed', 'qris_choice' => 'none'])
+            ->assertSee('role="alert"', false)
+            ->assertSee('has-error', false)
+            ->assertSee('value="fixed" checked', false);
+    }
 }

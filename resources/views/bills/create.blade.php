@@ -3,7 +3,6 @@
 @section('title', 'Buat Patungan Baru - PayMe')
 @section('page_title', 'Buat Patungan')
 @section('back', route('dashboard'))
-@section('hide_tabbar', true)
 @section('meta_description', 'Buat tagihan patungan baru, scan struk dengan AI Vision atau input pesanan manual dengan pembagian proporsional yang adil.')
 
 @section('styles')
@@ -20,64 +19,44 @@
 @endsection
 
 @section('content')
-<div class="max-w-3xl mx-auto pb-28">
+<div class="stagger max-w-6xl mx-auto space-y-5 pb-28 xl:pb-12">
 
-    <!-- Top Navigation Breadcrumb -->
-    <div class="mb-4 hidden lg:block">
+    <div class="hidden lg:block">
         <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500 hover:text-emerald-800 transition-colors">
             <i class="fa-light fa-arrow-left text-xs"></i>
             <span>Kembali ke Dashboard</span>
         </a>
+        <h1 class="mt-2 text-2xl font-extrabold text-zinc-900 tracking-tight">Buat Patungan</h1>
+        <p class="mt-1 text-sm text-zinc-500">Scan struk dengan AI atau input manual, lalu bagikan link ke teman.</p>
     </div>
 
-    <!-- Main Form -->
-    <form action="{{ route('bills.store') }}" method="POST" enctype="multipart/form-data" id="createBillForm" data-manual-loading="true" class="space-y-5">
+    <x-form.errors />
+
+    <form action="{{ route('bills.store') }}" method="POST" enctype="multipart/form-data" id="createBillForm" data-manual-loading="true" class="space-y-5 xl:space-y-0 xl:grid xl:grid-cols-[minmax(0,1fr)_21rem] xl:gap-6 xl:items-start">
         @csrf
 
-        <!-- ==========================================
-             1. INFORMASI PATUNGAN (Header Ringkas)
-             ========================================== -->
-        <div class="card-solid rounded-2xl p-5 sm:p-6 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                    <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/60 flex items-center justify-center text-xs font-bold shadow-2xs">
-                        1
+        <div class="space-y-5 min-w-0">
+
+            <x-form.section step="1" title="Informasi Patungan">
+                <x-slot:action>
+                    <span class="inline-flex items-center gap-1.5 max-w-[10rem] px-2.5 py-1 rounded-full text-[11px] font-medium bg-zinc-100 text-zinc-700 border border-zinc-200/60">
+                        <i class="fa-light fa-user-circle text-emerald-700"></i>
+                        <span class="truncate">Host: <strong class="text-zinc-900">{{ $user->name }}</strong></span>
                     </span>
-                    <h2 class="text-sm sm:text-base font-bold text-zinc-900">Informasi Patungan</h2>
+                </x-slot:action>
+                <div>
+                    <label for="title" class="form-label">Nama Acara / Pesanan <span class="text-rose-500">*</span></label>
+                    <div class="relative">
+                        <span class="form-prefix"><i class="fa-light fa-utensils"></i></span>
+                        <input type="text" id="title" name="title" value="{{ old('title') }}" required placeholder="Contoh: Makan Siang Bebek Sinjay, Kopi Sore Tim" class="form-input has-prefix @error('title') has-error @enderror">
+                    </div>
+                    @error('title')
+                        <p class="form-error"><i class="fa-light fa-circle-exclamation"></i><span>{{ $message }}</span></p>
+                    @enderror
                 </div>
-                <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-zinc-100 text-zinc-700 border border-zinc-200/60">
-                    <i class="fa-light fa-user-circle text-emerald-700"></i>
-                    <span>Host: <strong class="text-zinc-900">{{ $user->name }}</strong></span>
-                </div>
-            </div>
+            </x-form.section>
 
-            <div>
-                <label for="title" class="block text-xs font-bold text-zinc-700 mb-1.5">
-                    Nama Acara / Pesanan <span class="text-rose-500">*</span>
-                </label>
-                <div class="relative flex items-center">
-                    <span class="absolute left-3.5 text-zinc-400 pointer-events-none text-xs">
-                        <i class="fa-light fa-utensils"></i>
-                    </span>
-                    <input type="text" id="title" name="title" value="{{ old('title') }}" required placeholder="Contoh: Makan Siang Bebek Sinjay, Kopi Sore Tim" class="touch-target w-full pl-9 pr-3.5 py-2.5 text-xs sm:text-sm bg-white border @error('title') border-rose-400 focus:border-rose-500 @else border-zinc-300 focus:border-emerald-700 @enderror rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700/10 text-zinc-900 placeholder:text-zinc-400 transition-colors font-medium">
-                </div>
-                @error('title')
-                    <p class="text-[11px] text-rose-600 font-medium mt-1">{{ $message }}</p>
-                @enderror
-            </div>
-        </div>
-
-        <!-- ==========================================
-             2. RINCIAN PESANAN & STRUK (Core Items)
-             ========================================== -->
-        <div class="card-solid rounded-2xl p-5 sm:p-6 space-y-4">
-            <div class="flex items-center gap-2">
-                <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/60 flex items-center justify-center text-xs font-bold shadow-2xs">
-                    2
-                </span>
-                <h2 class="text-sm sm:text-base font-bold text-zinc-900">Daftar Pesanan & Biaya</h2>
-            </div>
-
+            <x-form.section step="2" title="Daftar Pesanan & Biaya">
             <!-- AI OCR Dropzone Area -->
             <div id="aiSection" class="p-4 rounded-xl bg-emerald-50/40 border border-emerald-200/70 space-y-3">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -214,267 +193,96 @@
                 <div id="aiAlert" class="hidden p-3 rounded-xl text-xs font-medium"></div>
             </div>
 
-            <!-- Items List Container -->
-            <div class="space-y-2.5">
-                <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-zinc-700 uppercase tracking-wider">Item Tagihan</span>
-                    <button type="button" id="btnAddItem" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200/60 transition-colors">
-                        <i class="fa-light fa-plus text-[11px]"></i>
-                        <span>Tambah Item</span>
-                    </button>
-                </div>
-
-                <!-- Dynamic Item Rows -->
-                <div id="itemsContainer" class="space-y-2">
-                    <!-- Populated by JavaScript or Default Row -->
-                </div>
-
-                <!-- Empty items placeholder -->
-                <div id="emptyItemsState" class="hidden text-center py-6 border border-dashed border-zinc-300 rounded-xl text-zinc-400 text-xs">
-                    <i class="fa-light fa-cart-shopping text-xl mb-1 block text-zinc-300"></i>
-                    <span>Belum ada item tagihan. Klik <strong>Tambah Item</strong> atau <strong>Pindai Struk</strong>.</span>
-                </div>
-            </div>
-
-            <!-- Biaya Tambahan & Diskon (Proporsional Allocation Breakdown) -->
-            <div class="pt-3 border-t border-zinc-100 space-y-3">
-                <span class="text-xs font-bold text-zinc-700 uppercase tracking-wider block">Biaya Tambahan & Diskon</span>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <!-- 1. Diskon / Promo -->
-                    <div class="space-y-1">
-                        <label for="inputDiscount" class="block text-[11px] font-semibold text-emerald-800">
-                            Diskon / Voucher Promo
-                        </label>
-                        <div class="relative flex items-center">
-                            <span class="absolute left-3 text-emerald-600 font-bold text-xs">-Rp</span>
-                            <input type="number" id="inputDiscount" name="discount" min="0" step="any" value="{{ old('discount', 0) }}" placeholder="0" class="touch-target w-full pl-10 pr-3 py-2 text-xs sm:text-sm bg-emerald-50/40 border border-emerald-300 rounded-xl focus:outline-none focus:border-emerald-700 text-emerald-950 font-bold tabular-nums">
-                        </div>
-                    </div>
-
-                    <!-- 2. Ongkos Kirim -->
-                    <div class="space-y-1">
-                        <label for="inputDeliveryFee" class="block text-[11px] font-semibold text-zinc-700">
-                            Ongkos Kirim (Delivery)
-                        </label>
-                        <div class="relative flex items-center">
-                            <span class="absolute left-3 text-zinc-400 text-xs">Rp</span>
-                            <input type="number" id="inputDeliveryFee" name="delivery_fee" min="0" step="any" value="{{ old('delivery_fee', 0) }}" placeholder="0" class="touch-target w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-white border border-zinc-300 rounded-xl focus:outline-none focus:border-emerald-700 text-zinc-900 font-medium tabular-nums">
-                        </div>
-                    </div>
-
-                    <!-- 3. Biaya Layanan / Tambahan lainnya -->
-                    <div class="space-y-1">
-                        <label for="inputServiceFee" class="block text-[11px] font-semibold text-zinc-700">
-                            Biaya Layanan / Lainnya
-                        </label>
-                        <div class="relative flex items-center">
-                            <span class="absolute left-3 text-zinc-400 text-xs">Rp</span>
-                            <input type="number" id="inputServiceFee" name="service_fee" min="0" step="any" value="{{ old('service_fee', 0) }}" placeholder="0" class="touch-target w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-white border border-zinc-300 rounded-xl focus:outline-none focus:border-emerald-700 text-zinc-900 font-medium tabular-nums">
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Financial Summary Box -->
-                <div class="p-3.5 rounded-xl bg-zinc-50 border border-zinc-200/80 space-y-1.5 text-xs">
-                    <div class="flex justify-between items-center gap-2 text-zinc-600">
-                        <span class="break-words">Subtotal Item:</span>
-                        <span id="summarySubtotal" class="font-bold text-zinc-900 tabular-nums flex-shrink-0 whitespace-nowrap text-right">Rp 0</span>
-                    </div>
-                    <div class="flex justify-between items-center gap-2 text-zinc-600" id="rowSummaryDelivery">
-                        <span class="break-words">Ongkos Kirim:</span>
-                        <span id="summaryDelivery" class="font-medium text-zinc-900 tabular-nums flex-shrink-0 whitespace-nowrap text-right">Rp 0</span>
-                    </div>
-                    <div class="flex justify-between items-center gap-2 text-zinc-600" id="rowSummaryService">
-                        <span class="break-words">Biaya Layanan:</span>
-                        <span id="summaryService" class="font-medium text-zinc-900 tabular-nums flex-shrink-0 whitespace-nowrap text-right">Rp 0</span>
-                    </div>
-                    <div class="flex justify-between items-center gap-2 text-emerald-700" id="rowSummaryDiscount">
-                        <span class="break-words">Potongan Diskon:</span>
-                        <span id="summaryDiscount" class="font-bold tabular-nums flex-shrink-0 whitespace-nowrap text-right">-Rp 0</span>
-                    </div>
-                    <div class="pt-2 border-t border-zinc-200 flex justify-between items-center gap-2 text-sm font-bold text-zinc-900">
-                        <span class="break-words">Grand Total Struk:</span>
-                        <span id="summaryGrandTotal" class="text-base text-emerald-800 font-extrabold tabular-nums flex-shrink-0 whitespace-nowrap text-right">Rp 0</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- ==========================================
-             3. QRIS PENERIMA PEMBAYARAN (Database-Backed)
-             ========================================== -->
-        <div class="card-solid rounded-2xl p-5 sm:p-6 space-y-4">
-            <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                    <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/60 flex items-center justify-center text-xs font-bold shadow-2xs">
-                        3
-                    </span>
-                    <div>
-                        <h2 class="text-sm sm:text-base font-bold text-zinc-900">QRIS Penerima Pembayaran</h2>
-                        <p class="text-[11px] text-zinc-400">Untuk konversi QRIS dinamis ber-nominal otomatis</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Choice Options: Saved / New / None -->
-            <div class="space-y-3">
-                @if($savedQris->count() > 0)
-                    <!-- Option A: Use Saved QRIS from Database -->
-                    <label class="flex items-start gap-3 p-3.5 rounded-xl border border-zinc-200 hover:border-emerald-600 bg-white cursor-pointer transition-all has-[:checked]:border-emerald-800 has-[:checked]:bg-emerald-50/30">
-                        <input type="radio" name="qris_choice" value="saved" checked class="mt-0.5 text-emerald-800 focus:ring-emerald-700 cursor-pointer accent-emerald-800">
-                        <div class="flex-1 space-y-2">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold text-zinc-900">Gunakan QRIS Tersimpan di Akun</span>
-                                <span class="text-[11px] font-semibold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-lg">Database</span>
-                            </div>
-
-                            <!-- Selector dropdown if multiple saved QRIS -->
-                            <select name="saved_qris_id" id="savedQrisSelect" class="w-full text-xs bg-white border border-zinc-300 rounded-lg px-3 py-2 text-zinc-800 focus:outline-none focus:border-emerald-700 font-medium">
-                                @foreach($savedQris as $qris)
-                                    <option value="{{ $qris->id }}" {{ $qris->is_default ? 'selected' : '' }}>
-                                        {{ $qris->merchant_name ?: 'Merchant QRIS' }} ({{ $qris->merchant_city ?: 'Indonesia' }}) {{ $qris->is_default ? '— [Default]' : '' }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </label>
-                @endif
-
-                <!-- Option B: Upload New QRIS -->
-                <label class="flex items-start gap-3 p-3.5 rounded-xl border border-zinc-200 hover:border-emerald-600 bg-white cursor-pointer transition-all has-[:checked]:border-emerald-800 has-[:checked]:bg-emerald-50/30">
-                    <input type="radio" name="qris_choice" value="new" {{ $savedQris->count() === 0 ? 'checked' : '' }} class="mt-0.5 text-emerald-800 focus:ring-emerald-700 cursor-pointer accent-emerald-800">
-                    <div class="flex-1 space-y-2">
-                        <span class="text-xs font-bold text-zinc-900 block">Upload Gambar QRIS Statis Baru</span>
-
-                        <!-- Container for new QRIS upload -->
-                        <div id="newQrisContainer" class="space-y-2.5 pt-1 {{ $savedQris->count() > 0 ? 'hidden' : '' }}">
-                            <div class="flex flex-col sm:flex-row items-center gap-3">
-                                <label for="qrisFileInput" class="w-full flex items-center justify-center gap-2 p-3 border border-dashed border-zinc-300 hover:border-emerald-600 rounded-xl bg-zinc-50 hover:bg-emerald-50/20 cursor-pointer text-xs font-semibold text-zinc-700 transition-colors">
-                                    <i class="fa-light fa-qrcode text-emerald-700 text-sm"></i>
-                                    <span>Pilih File QRIS Statis</span>
-                                    <input type="file" id="qrisFileInput" name="new_qris_image" accept="image/*" class="hidden">
-                                </label>
-                            </div>
-
-                            <input type="hidden" id="newQrisPayload" name="new_qris_payload" value="{{ old('new_qris_payload') }}">
-
-                            <!-- Live QR status feedback -->
-                            <div id="qrisDetectStatus" class="hidden p-2.5 rounded-lg text-xs flex items-center gap-2"></div>
-
-                            <!-- Checkbox save to user profile -->
-                            <label class="flex items-center gap-2 cursor-pointer select-none pt-1">
-                                <input type="checkbox" name="save_new_qris" value="1" checked class="w-4 h-4 rounded-lg border-zinc-300 text-emerald-800 focus:ring-emerald-700 cursor-pointer accent-emerald-800">
-                                <span class="text-xs text-zinc-600">Simpan QRIS ini ke profil akun saya untuk tagihan berikutnya</span>
-                            </label>
-                        </div>
-                    </div>
-                </label>
-
-                <!-- Option C: None -->
-                <label class="flex items-center gap-3 p-3 rounded-xl border border-zinc-200 hover:border-zinc-300 bg-white cursor-pointer transition-all has-[:checked]:border-zinc-400">
-                    <input type="radio" name="qris_choice" value="none" class="text-emerald-800 focus:ring-emerald-700 cursor-pointer accent-emerald-800">
-                    <span class="text-xs font-semibold text-zinc-600">Tanpa QRIS (Hanya Transfer Bank / E-Wallet)</span>
-                </label>
-            </div>
-        </div>
-
-        <!-- ==========================================
-             4. REKENING BANK & E-WALLET ALTERNATIF
-             ========================================== -->
-        <div class="card-solid rounded-2xl p-5 sm:p-6 space-y-4">
-            <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                    <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200/60 flex items-center justify-center text-xs font-bold shadow-2xs">
-                        4
-                    </span>
-                    <div>
-                        <h2 class="text-sm sm:text-base font-bold text-zinc-900">Transfer Bank & E-Wallet</h2>
-                        <p class="text-[11px] text-zinc-400">Alternatif transfer selain QRIS</p>
-                    </div>
-                </div>
-
-                <!-- Enable Bank Switch -->
-                <label class="flex items-center gap-2 cursor-pointer select-none">
-                    <input type="checkbox" id="toggleEnableBank" name="enable_bank" value="1" {{ ($savedBanks->count() > 0 || old('enable_bank')) ? 'checked' : '' }} class="w-4 h-4 rounded-lg border-zinc-300 text-emerald-800 focus:ring-emerald-700 cursor-pointer accent-emerald-800">
-                    <span class="text-xs font-bold text-zinc-700">Aktifkan</span>
-                </label>
-            </div>
-
-            <div id="bankSectionContainer" class="space-y-3 {{ ($savedBanks->count() > 0 || old('enable_bank')) ? '' : 'hidden' }}">
-                <!-- Saved Banks Checklist from DB -->
-                @if($savedBanks->count() > 0)
-                    <div class="space-y-2">
-                        <span class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider block">Rekening Tersimpan di Akun</span>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            @php
-                                $hasDefault = $savedBanks->contains('is_default', true);
-                            @endphp
-                            @foreach($savedBanks as $bank)
-                                @php
-                                    $shouldCheck = old('selected_bank_ids')
-                                        ? in_array($bank->id, old('selected_bank_ids', []))
-                                        : ($hasDefault ? $bank->is_default : true);
-                                @endphp
-                                <label class="flex items-start gap-2.5 p-3 rounded-xl border border-zinc-200 hover:border-emerald-600 bg-zinc-50/50 cursor-pointer transition-all has-[:checked]:border-emerald-800 has-[:checked]:bg-emerald-50/30">
-                                    <input type="checkbox" name="selected_bank_ids[]" value="{{ $bank->id }}" {{ $shouldCheck ? 'checked' : '' }} class="mt-0.5 text-emerald-800 focus:ring-emerald-700 cursor-pointer accent-emerald-800">
-                                    <div class="text-xs leading-tight flex-1">
-                                        <div class="flex items-center gap-1.5 flex-wrap">
-                                            <span class="font-bold text-zinc-900">{{ $bank->bank_name }}</span>
-                                            @if($bank->is_default)
-                                                <span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                                    <i class="fa-light fa-star text-[11px]"></i>
-                                                    <span>Utama</span>
-                                                </span>
-                                            @endif
-                                        </div>
-                                        <div class="text-zinc-600 tabular-nums font-mono font-medium mt-0.5">{{ $bank->account_number }}</div>
-                                        <div class="text-[11px] text-zinc-400 mt-0.5">a.n {{ $bank->account_holder }}</div>
-                                    </div>
-                                </label>
-                            @endforeach
-                        </div>
-                    </div>
-                @endif
-
-                <!-- Dynamic New Bank Inputs -->
-                <div class="space-y-2 pt-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Tambah Rekening Baru</span>
-                        <button type="button" id="btnAddBankRow" class="text-xs font-bold text-emerald-800 hover:text-emerald-950 inline-flex items-center gap-1">
-                            <i class="fa-light fa-plus text-xs"></i>
-                            <span>Tambah Baris</span>
+                <!-- Items List Container -->
+                <div class="space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-zinc-700 uppercase tracking-wider">Item Tagihan</span>
+                        <button type="button" id="btnAddItem" class="touch-target inline-flex items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200/60 transition-colors">
+                            <i class="fa-light fa-plus text-[11px]"></i>
+                            <span>Tambah Item</span>
                         </button>
                     </div>
 
-                    <div id="newBanksList" class="space-y-2.5">
-                        <!-- Dynamic new bank rows will be injected here -->
-                    </div>
-                </div>
-            </div>
-        </div>
+                    <div id="itemsContainer" class="space-y-2"></div>
 
-        <!-- ==========================================
-             5. STICKY FLOATING BOTTOM BAR (Mobile First)
-             ========================================== -->
-        <div class="fixed bottom-0 inset-x-0 lg:left-[var(--sidebar-w)] z-40 bg-white/95 backdrop-blur-md border-t border-zinc-200 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] px-4 sm:px-6 shadow-xl">
-            <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
-                <div>
-                    <span class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">Target Patungan</span>
-                    <div class="flex items-baseline gap-1.5">
-                        <span id="floatingGrandTotal" class="text-lg sm:text-xl font-extrabold text-emerald-900 tabular-nums">Rp 0</span>
-                        <span id="floatingItemCount" class="text-[11px] text-zinc-500 font-medium">(0 item)</span>
+                    <div id="emptyItemsState" class="hidden text-center py-6 border border-dashed border-zinc-300 rounded-xl text-zinc-500 text-xs">
+                        <i class="fa-light fa-cart-shopping text-xl mb-1 block text-zinc-400"></i>
+                        <span>Belum ada item tagihan. Klik <strong>Tambah Item</strong> atau <strong>Pindai Struk</strong>.</span>
                     </div>
                 </div>
 
-                <button type="button" id="btnSubmitBill" class="touch-target px-5 sm:px-6 py-2.5 rounded-xl btn-primary font-bold text-xs sm:text-sm shadow-xs inline-flex items-center gap-2 transition-all cursor-pointer">
-                    <span>Buat Link Patungan</span>
-                    <i class="fa-light fa-arrow-right text-xs"></i>
-                </button>
-            </div>
+                <!-- Biaya Tambahan & Diskon -->
+                <div class="pt-4 border-t border-zinc-100 space-y-3">
+                    <span class="text-xs font-bold text-zinc-700 uppercase tracking-wider block">Biaya Tambahan & Diskon</span>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label for="inputDiscount" class="form-label !text-emerald-800">Diskon / Voucher Promo</label>
+                            <div class="relative">
+                                <span class="form-prefix !text-emerald-700 font-bold">-Rp</span>
+                                <input type="number" inputmode="decimal" id="inputDiscount" name="discount" min="0" step="any" value="{{ old('discount', 0) }}" placeholder="0" class="form-input has-prefix pl-11 tabular-nums font-bold bg-emerald-50/40 border-emerald-300 text-emerald-950">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="inputDeliveryFee" class="form-label">Ongkos Kirim</label>
+                            <div class="relative">
+                                <span class="form-prefix">Rp</span>
+                                <input type="number" inputmode="decimal" id="inputDeliveryFee" name="delivery_fee" min="0" step="any" value="{{ old('delivery_fee', 0) }}" placeholder="0" class="form-input has-prefix tabular-nums">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="inputServiceFee" class="form-label">Biaya Layanan / Lainnya</label>
+                            <div class="relative">
+                                <span class="form-prefix">Rp</span>
+                                <input type="number" inputmode="decimal" id="inputServiceFee" name="service_fee" min="0" step="any" value="{{ old('service_fee', 0) }}" placeholder="0" class="form-input has-prefix tabular-nums">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="xl:hidden">
+                        @include('bills.partials.create-summary')
+                    </div>
+                </div>
+            </x-form.section>
+
+            @include('partials.payout-fields', ['qrisStep' => 3, 'bankStep' => 4])
         </div>
 
+        <!-- Summary rail (xl and up) -->
+        <aside id="createSummaryPanel" class="hidden xl:block card-solid rounded-2xl p-5 space-y-4 xl:self-start xl:sticky xl:top-24" aria-label="Ringkasan patungan">
+            <h2 class="text-sm font-bold text-zinc-900 flex items-center gap-2">
+                <i class="fa-light fa-receipt text-emerald-700"></i>
+                <span>Ringkasan</span>
+            </h2>
+            <div class="space-y-1">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Acara</p>
+                <p data-sum="title" class="text-sm font-bold text-zinc-900 break-words">-</p>
+                <p class="text-xs text-zinc-500"><span data-sum="count">(0 item)</span> &bull; <span data-sum="payment">-</span></p>
+            </div>
+            @include('bills.partials.create-summary')
+            <button type="button" data-submit-bill class="touch-target w-full px-5 py-2.5 rounded-xl btn-primary font-bold text-sm shadow-xs inline-flex items-center justify-center gap-2 transition-all">
+                <span>Buat Link Patungan</span>
+                <i class="fa-light fa-arrow-right text-xs"></i>
+            </button>
+        </aside>
     </form>
+</div>
+
+<!-- Action bar (below xl) -->
+<div class="create-bar">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+        <div class="min-w-0">
+            <span class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider block">Target Patungan</span>
+            <div class="flex items-baseline gap-1.5">
+                <span data-sum="grand" class="text-lg sm:text-xl font-extrabold text-emerald-900 tabular-nums">Rp 0</span>
+                <span data-sum="count" class="text-[11px] text-zinc-500 font-medium">(0 item)</span>
+            </div>
+        </div>
+        <button type="button" data-submit-bill class="touch-target shrink-0 px-5 sm:px-6 py-2.5 rounded-xl btn-primary font-bold text-sm shadow-xs inline-flex items-center gap-2 transition-all">
+            <span>Buat Link Patungan</span>
+            <i class="fa-light fa-arrow-right text-xs"></i>
+        </button>
+    </div>
 </div>
 
 <!-- ==========================================
@@ -579,41 +387,23 @@
 @endsection
 
 @push('scripts')
-<script src="{{ asset('vendor/jsqr/jsQR.min.js') }}"></script>
+@include('partials.payout-scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     let itemCounter = 0;
-    let bankCounter = 0;
 
+    const createBillForm = document.getElementById('createBillForm');
     const itemsContainer = document.getElementById('itemsContainer');
     const emptyItemsState = document.getElementById('emptyItemsState');
     const btnAddItem = document.getElementById('btnAddItem');
+    const titleInput = document.getElementById('title');
 
     const inputDiscount = document.getElementById('inputDiscount');
     const inputDeliveryFee = document.getElementById('inputDeliveryFee');
     const inputServiceFee = document.getElementById('inputServiceFee');
 
-    const summarySubtotal = document.getElementById('summarySubtotal');
-    const summaryDelivery = document.getElementById('summaryDelivery');
-    const summaryService = document.getElementById('summaryService');
-    const summaryDiscount = document.getElementById('summaryDiscount');
-    const summaryGrandTotal = document.getElementById('summaryGrandTotal');
-    const floatingGrandTotal = document.getElementById('floatingGrandTotal');
-    const floatingItemCount = document.getElementById('floatingItemCount');
-
-
-    // QRIS Elements
-    const qrisChoiceRadios = document.querySelectorAll('input[name="qris_choice"]');
-    const newQrisContainer = document.getElementById('newQrisContainer');
-    const qrisFileInput = document.getElementById('qrisFileInput');
-    const newQrisPayload = document.getElementById('newQrisPayload');
-    const qrisDetectStatus = document.getElementById('qrisDetectStatus');
-
-    // Bank Elements
     const toggleEnableBank = document.getElementById('toggleEnableBank');
-    const bankSectionContainer = document.getElementById('bankSectionContainer');
-    const btnAddBankRow = document.getElementById('btnAddBankRow');
-    const newBanksList = document.getElementById('newBanksList');
+    const submitButtons = document.querySelectorAll('[data-submit-bill]');
 
     // AI Elements
     const receiptFileInput = document.getElementById('receiptFileInput');
@@ -626,229 +416,132 @@ document.addEventListener('DOMContentLoaded', function () {
     const formatDetailBox = document.getElementById('formatDetailBox');
     const activeFormatHintText = document.getElementById('activeFormatHintText');
 
-    // Helper currency formatter
     function formatRupiah(number) {
         return 'Rp ' + (new Intl.NumberFormat('id-ID').format(Math.round(number || 0)));
     }
 
-    // Add Item Row
-    function addItemRow(name = '', qty = 1, price = 0) {
-        const id = itemCounter++;
-        const row = document.createElement('div');
-        row.id = `item-row-${id}`;
-        row.className = 'item-card p-3 rounded-xl bg-white border border-zinc-200 shadow-2xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 transition-all';
-        row.innerHTML = `
-            <div class="flex-1 w-full sm:w-auto">
-                <input type="text" name="items[${id}][name]" value="${name}" required placeholder="Nama pesanan / item" class="item-name touch-target w-full px-3 py-2 text-xs sm:text-sm bg-zinc-50/70 border border-zinc-200 rounded-lg focus:outline-none focus:border-emerald-700 focus:bg-white text-zinc-900 font-medium placeholder:text-zinc-400 transition-colors">
-            </div>
-            <div class="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto">
-                <div class="relative flex items-center w-28 sm:w-32">
-                    <span class="absolute left-2.5 text-zinc-400 text-xs">Rp</span>
-                    <input type="number" name="items[${id}][price]" value="${price}" min="0" step="any" required placeholder="0" class="item-price touch-target w-full pl-7 pr-2.5 py-2 text-xs sm:text-sm bg-zinc-50/70 border border-zinc-200 rounded-lg focus:outline-none focus:border-emerald-700 focus:bg-white text-zinc-900 font-bold tabular-nums text-right transition-colors">
-                </div>
-
-                <!-- Stepper Quantity -->
-                <div class="inline-flex items-center rounded-lg border border-zinc-200 bg-zinc-50 p-0.5">
-                    <button type="button" class="stepper-btn btn-qty-minus w-7 h-7 flex items-center justify-center text-zinc-600 hover:text-zinc-900 hover:bg-white rounded-lg text-xs font-bold transition-colors">
-                        <i class="fa-light fa-minus text-[11px]"></i>
-                    </button>
-                    <input type="number" name="items[${id}][qty]" value="${qty}" min="1" class="item-qty w-9 text-center bg-transparent text-xs font-bold text-zinc-900 tabular-nums focus:outline-none" readonly>
-                    <button type="button" class="stepper-btn btn-qty-plus w-7 h-7 flex items-center justify-center text-zinc-600 hover:text-zinc-900 hover:bg-white rounded-lg text-xs font-bold transition-colors">
-                        <i class="fa-light fa-plus text-[11px]"></i>
-                    </button>
-                </div>
-
-                <!-- Delete Item Button -->
-                <button type="button" class="btn-delete-item touch-target w-8 h-8 flex items-center justify-center text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors" title="Hapus Item">
-                    <i class="fa-light fa-trash-can text-xs"></i>
-                </button>
-            </div>
-        `;
-
-        itemsContainer.appendChild(row);
-        checkEmptyState();
-        calculateTotals();
-
-        // Event listeners for this row
-        const btnMinus = row.querySelector('.btn-qty-minus');
-        const btnPlus = row.querySelector('.btn-qty-plus');
-        const qtyInput = row.querySelector('.item-qty');
-        const priceInput = row.querySelector('.item-price');
-        const btnDelete = row.querySelector('.btn-delete-item');
-
-        btnMinus.addEventListener('click', function () {
-            let current = parseInt(qtyInput.value) || 1;
-            if (current > 1) {
-                qtyInput.value = current - 1;
-                calculateTotals();
-            }
-        });
-
-        btnPlus.addEventListener('click', function () {
-            let current = parseInt(qtyInput.value) || 1;
-            qtyInput.value = current + 1;
-            calculateTotals();
-        });
-
-        priceInput.addEventListener('input', calculateTotals);
-
-        btnDelete.addEventListener('click', function () {
-            row.remove();
-            checkEmptyState();
-            calculateTotals();
+    // Every [data-sum="key"] (in-flow box, side rail, action bar) shows the same live value.
+    function setSum(key, text) {
+        document.querySelectorAll('[data-sum="' + key + '"]').forEach(function (node) {
+            node.textContent = text;
         });
     }
 
-    function checkEmptyState() {
-        const rows = itemsContainer.querySelectorAll('.item-card');
-        if (rows.length === 0) {
-            emptyItemsState.classList.remove('hidden');
-        } else {
-            emptyItemsState.classList.add('hidden');
-        }
-    }
-
-    function calculateTotals() {
+    function readTotals() {
         let subtotal = 0;
-        let totalItems = 0;
-
+        let totalQty = 0;
         const rows = itemsContainer.querySelectorAll('.item-card');
-        rows.forEach(row => {
+
+        rows.forEach(function (row) {
             const price = parseFloat(row.querySelector('.item-price').value) || 0;
             const qty = parseInt(row.querySelector('.item-qty').value) || 1;
-            subtotal += (price * qty);
-            totalItems += qty;
+            subtotal += price * qty;
+            totalQty += qty;
         });
 
         const discount = parseFloat(inputDiscount.value) || 0;
         const delivery = parseFloat(inputDeliveryFee.value) || 0;
         const service = parseFloat(inputServiceFee.value) || 0;
 
-        const grandTotal = Math.max(0, subtotal + delivery + service - discount);
-
-        summarySubtotal.textContent = formatRupiah(subtotal);
-        summaryDelivery.textContent = formatRupiah(delivery);
-        summaryService.textContent = formatRupiah(service);
-        summaryDiscount.textContent = '-' + formatRupiah(discount);
-        summaryGrandTotal.textContent = formatRupiah(grandTotal);
-
-        floatingGrandTotal.textContent = formatRupiah(grandTotal);
-        floatingItemCount.textContent = `(${totalItems} item)`;
+        return {
+            subtotal, totalQty, discount, delivery, service,
+            itemCount: rows.length,
+            grandTotal: Math.max(0, subtotal + delivery + service - discount),
+        };
     }
 
-    // Bind fee/discount changes
-    inputDiscount.addEventListener('input', calculateTotals);
-    inputDeliveryFee.addEventListener('input', calculateTotals);
-    inputServiceFee.addEventListener('input', calculateTotals);
+    function paymentLabel() {
+        const qris = createBillForm.querySelector('input[name="qris_choice"]:checked');
+        const qrisType = qris ? qris.value : 'none';
+        const parts = [qrisType === 'saved' ? 'QRIS Akun' : qrisType === 'new' ? 'QRIS Baru' : 'Tanpa QRIS'];
+        parts.push(toggleEnableBank && toggleEnableBank.checked ? 'Transfer Bank Aktif' : 'Bank Nonaktif');
+        return parts.join(' • ');
+    }
 
-    // Add manual item button
+    function calculateTotals() {
+        const t = readTotals();
+        setSum('subtotal', formatRupiah(t.subtotal));
+        setSum('delivery', formatRupiah(t.delivery));
+        setSum('service', formatRupiah(t.service));
+        setSum('discount', '-' + formatRupiah(t.discount));
+        setSum('grand', formatRupiah(t.grandTotal));
+        setSum('count', '(' + t.totalQty + ' item)');
+        setSum('title', titleInput.value.trim() || '-');
+        setSum('payment', paymentLabel());
+    }
+
+    // Any field change (typing, QRIS choice, bank toggle) refreshes the summary.
+    createBillForm.addEventListener('input', calculateTotals);
+    createBillForm.addEventListener('change', calculateTotals);
+
+    function checkEmptyState() {
+        emptyItemsState.classList.toggle('hidden', itemsContainer.querySelectorAll('.item-card').length > 0);
+    }
+
+    function addItemRow(name = '', qty = 1, price = 0) {
+        const id = itemCounter++;
+        const row = document.createElement('div');
+        row.id = `item-row-${id}`;
+        row.className = 'item-card p-3 rounded-xl bg-white border border-zinc-200 shadow-2xs space-y-2.5 sm:space-y-0 sm:flex sm:items-center sm:gap-2.5 transition-all';
+        row.innerHTML = `
+            <div class="sm:flex-1 min-w-0">
+                <input type="text" name="items[${id}][name]" required placeholder="Nama pesanan / item" aria-label="Nama pesanan" class="item-name form-input">
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="relative flex-1 sm:w-32 sm:flex-none">
+                    <span class="form-prefix">Rp</span>
+                    <input type="number" inputmode="decimal" name="items[${id}][price]" min="0" step="any" required placeholder="0" aria-label="Harga" class="item-price form-input has-prefix text-right font-bold tabular-nums">
+                </div>
+
+                <div class="inline-flex items-center rounded-xl border border-zinc-200 bg-zinc-50 p-0.5">
+                    <button type="button" class="stepper-btn btn-qty-minus w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center text-zinc-600 hover:text-zinc-900 hover:bg-white rounded-lg text-xs font-bold transition-colors" aria-label="Kurangi jumlah">
+                        <i class="fa-light fa-minus text-[11px]"></i>
+                    </button>
+                    <input type="number" name="items[${id}][qty]" min="1" aria-label="Jumlah" class="item-qty w-9 text-center bg-transparent text-sm font-bold text-zinc-900 tabular-nums focus:outline-none" readonly>
+                    <button type="button" class="stepper-btn btn-qty-plus w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center text-zinc-600 hover:text-zinc-900 hover:bg-white rounded-lg text-xs font-bold transition-colors" aria-label="Tambah jumlah">
+                        <i class="fa-light fa-plus text-[11px]"></i>
+                    </button>
+                </div>
+
+                <button type="button" class="btn-delete-item touch-target shrink-0 flex items-center justify-center text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors" title="Hapus Item" aria-label="Hapus item">
+                    <i class="fa-light fa-trash-can text-xs"></i>
+                </button>
+            </div>
+        `;
+
+        // Values go through properties, never markup: receipt text from the AI may contain quotes or tags.
+        row.querySelector('.item-name').value = name;
+        row.querySelector('.item-price').value = price;
+        const qtyInput = row.querySelector('.item-qty');
+        qtyInput.value = qty;
+
+        itemsContainer.appendChild(row);
+        checkEmptyState();
+        calculateTotals();
+
+        row.querySelector('.btn-qty-minus').addEventListener('click', function () {
+            const current = parseInt(qtyInput.value) || 1;
+            if (current > 1) {
+                qtyInput.value = current - 1;
+                calculateTotals();
+            }
+        });
+
+        row.querySelector('.btn-qty-plus').addEventListener('click', function () {
+            qtyInput.value = (parseInt(qtyInput.value) || 1) + 1;
+            calculateTotals();
+        });
+
+        row.querySelector('.btn-delete-item').addEventListener('click', function () {
+            row.remove();
+            checkEmptyState();
+            calculateTotals();
+        });
+    }
+
     btnAddItem.addEventListener('click', function () {
         addItemRow('', 1, 0);
     });
-
-
-    // QRIS Choice Radio toggle
-    qrisChoiceRadios.forEach(radio => {
-        radio.addEventListener('change', function () {
-            if (this.value === 'new') {
-                newQrisContainer.classList.remove('hidden');
-            } else {
-                newQrisContainer.classList.add('hidden');
-            }
-        });
-    });
-
-    // Client-side QR Code Decoder via jsQR
-    if (qrisFileInput) {
-        qrisFileInput.addEventListener('change', function (e) {
-            const file = e.target.files[0];
-            if (!file) return;
-
-            qrisDetectStatus.className = 'p-2.5 rounded-lg text-xs flex items-center gap-2 bg-zinc-100 text-zinc-700';
-            qrisDetectStatus.innerHTML = '<div class="w-3 h-3 border-2 border-zinc-400 border-t-zinc-800 rounded-full animate-spin"></div><span>Membaca QRIS statis...</span>';
-            qrisDetectStatus.classList.remove('hidden');
-
-            const reader = new FileReader();
-            reader.onload = function (event) {
-                const img = new Image();
-                img.onload = function () {
-                    const canvas = document.getElementById('qrCanvas');
-                    const ctx = canvas.getContext('2d');
-                    canvas.width = img.width;
-                    canvas.height = img.height;
-                    ctx.drawImage(img, 0, 0, img.width, img.height);
-
-                    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                    const code = jsQR(imageData.data, imageData.width, imageData.height);
-
-                    if (code && code.data) {
-                        const payload = code.data.trim();
-                        // Validate EMVCo tags (000201 and 5802ID or 5303360)
-                        if (payload.startsWith('000201') && (payload.includes('5802ID') || payload.includes('5303360'))) {
-                            newQrisPayload.value = payload;
-                            qrisDetectStatus.className = 'p-2.5 rounded-lg text-xs flex items-center gap-2 bg-emerald-50 text-emerald-800 border border-emerald-200';
-                            qrisDetectStatus.innerHTML = '<i class="fa-light fa-circle-check text-emerald-600 text-sm"></i><span>QRIS Statis Valid terdeteksi!</span>';
-                        } else {
-                            newQrisPayload.value = '';
-                            qrisDetectStatus.className = 'p-2.5 rounded-lg text-xs flex items-center gap-2 bg-amber-50 text-amber-900 border border-amber-200';
-                            qrisDetectStatus.innerHTML = '<i class="fa-light fa-circle-exclamation text-amber-600 text-sm"></i><span>QR Code terdeteksi namun bukan standar QRIS EMVCo.</span>';
-                        }
-                    } else {
-                        newQrisPayload.value = '';
-                        qrisDetectStatus.className = 'p-2.5 rounded-lg text-xs flex items-center gap-2 bg-rose-50 text-rose-800 border border-rose-200';
-                        qrisDetectStatus.innerHTML = '<i class="fa-light fa-circle-xmark text-rose-600 text-sm"></i><span>Gagal membaca QR Code dari gambar ini. Pastikan gambar jelas dan tidak buram.</span>';
-                    }
-                };
-                img.src = event.target.result;
-            };
-            reader.readAsDataURL(file);
-        });
-    }
-
-    // Toggle Bank Options
-    if (toggleEnableBank) {
-        toggleEnableBank.addEventListener('change', function () {
-            if (this.checked) {
-                bankSectionContainer.classList.remove('hidden');
-            } else {
-                bankSectionContainer.classList.add('hidden');
-            }
-        });
-    }
-
-    // Add Dynamic Bank Row
-    function addBankRow() {
-        const id = bankCounter++;
-        const row = document.createElement('div');
-        row.className = 'p-3 rounded-xl bg-zinc-50 border border-zinc-200 space-y-2 relative';
-        row.innerHTML = `
-            <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold text-zinc-700">Rekening Baru #${id + 1}</span>
-                <button type="button" class="btn-remove-bank text-zinc-400 hover:text-rose-600 text-xs">
-                    <i class="fa-light fa-trash-can"></i>
-                </button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <input type="text" name="new_banks[${id}][bank_name]" placeholder="Bank / E-Wallet (BCA, GoPay)" class="px-2.5 py-1.5 text-xs bg-white border border-zinc-300 rounded-lg focus:outline-none focus:border-emerald-700 text-zinc-900">
-                <input type="text" name="new_banks[${id}][account_number]" placeholder="Nomor Rekening / HP" class="px-2.5 py-1.5 text-xs bg-white border border-zinc-300 rounded-lg focus:outline-none focus:border-emerald-700 text-zinc-900 font-medium tabular-nums">
-                <input type="text" name="new_banks[${id}][account_holder]" placeholder="Atas Nama" class="px-2.5 py-1.5 text-xs bg-white border border-zinc-300 rounded-lg focus:outline-none focus:border-emerald-700 text-zinc-900">
-            </div>
-            <label class="flex items-center gap-2 cursor-pointer select-none pt-0.5">
-                <input type="checkbox" name="new_banks[${id}][save_to_profile]" value="1" checked class="w-3.5 h-3.5 rounded-lg border-zinc-300 text-emerald-800 focus:ring-emerald-700 cursor-pointer accent-emerald-800">
-                <span class="text-[11px] text-zinc-500">Simpan ke profil akun saya</span>
-            </label>
-        `;
-
-        newBanksList.appendChild(row);
-
-        row.querySelector('.btn-remove-bank').addEventListener('click', function () {
-            row.remove();
-        });
-    }
-
-    if (btnAddBankRow) {
-        btnAddBankRow.addEventListener('click', addBankRow);
-    }
 
     // Format Explanation & Dynamic Hint Handler
     function updateFormatHint() {
@@ -887,7 +580,7 @@ document.addEventListener('DOMContentLoaded', function () {
             aiLoadingText.textContent = `Menganalisis ${files.length} gambar struk via AI Vision...`;
 
             const formData = new FormData();
-            files.forEach(file => {
+            files.forEach(function (file) {
                 formData.append('receipt_images[]', file);
             });
             formData.append('receipt_price_type', receiptPriceType.value);
@@ -906,23 +599,19 @@ document.addEventListener('DOMContentLoaded', function () {
                 aiLoadingIndicator.classList.add('hidden');
 
                 if (data.success) {
-                    // Populate Items
                     itemsContainer.innerHTML = '';
                     if (data.items && data.items.length > 0) {
-                        data.items.forEach(item => {
+                        data.items.forEach(function (item) {
                             addItemRow(item.name, item.qty, item.price);
                         });
                     } else {
                         addItemRow('', 1, 0);
                     }
 
-                    // Populate Fees & Discount
                     if (data.discount > 0) inputDiscount.value = data.discount;
                     if (data.delivery_fee > 0) inputDeliveryFee.value = data.delivery_fee;
                     if (data.service_fee > 0) inputServiceFee.value = data.service_fee;
 
-                    // Set Title if empty
-                    const titleInput = document.getElementById('title');
                     if (!titleInput.value && data.merchant_name && data.merchant_name !== 'Toko / Restoran') {
                         titleInput.value = 'Makan di ' + data.merchant_name;
                     }
@@ -933,12 +622,12 @@ document.addEventListener('DOMContentLoaded', function () {
                     aiAlert.innerHTML = `<i class="fa-light fa-circle-check text-emerald-600 mr-1"></i> Struk berhasil dianalisis! Ditemukan <strong>${data.items.length} item</strong> pesanan.`;
                 } else {
                     aiAlert.className = 'p-3 rounded-xl text-xs font-medium bg-rose-50 text-rose-900 border border-rose-200 block';
-                    aiAlert.innerHTML = `<i class="fa-light fa-circle-exclamation text-rose-600 mr-1"></i> ${data.error || 'Gagal memproses gambar struk.'}`;
+                    aiAlert.textContent = data.error || 'Gagal memproses gambar struk.';
                 }
             } catch (err) {
                 aiLoadingIndicator.classList.add('hidden');
                 aiAlert.className = 'p-3 rounded-xl text-xs font-medium bg-rose-50 text-rose-900 border border-rose-200 block';
-                aiAlert.innerHTML = '<i class="fa-light fa-triangle-exclamation text-rose-600 mr-1"></i> Terjadi kesalahan jaringan saat memproses struk.';
+                aiAlert.textContent = 'Terjadi kesalahan jaringan saat memproses struk.';
             }
         });
     }
@@ -951,105 +640,29 @@ document.addEventListener('DOMContentLoaded', function () {
     const btnCancelConfirmModal = document.getElementById('btnCancelConfirmModal');
     const btnConfirmSubmitBill = document.getElementById('btnConfirmSubmitBill');
 
+    function setText(id, text) {
+        const node = document.getElementById(id);
+        if (node) node.textContent = text;
+    }
+
+    function setRow(rowId, valueId, amount, prefix = '') {
+        const row = document.getElementById(rowId);
+        if (!row) return;
+        row.classList.toggle('hidden', !(amount > 0));
+        if (amount > 0) setText(valueId, prefix + formatRupiah(amount));
+    }
+
     function populateConfirmModal() {
-        const titleInput = document.getElementById('title');
-        const confirmTitle = document.getElementById('confirmModalEventTitle');
-        if (confirmTitle) {
-            confirmTitle.textContent = titleInput.value.trim() || 'Tanpa Judul Acara';
-        }
+        const t = readTotals();
 
-        const rows = itemsContainer.querySelectorAll('.item-card');
-        let subtotal = 0;
-        let totalItemsQty = 0;
-        const itemCount = rows.length;
-
-        rows.forEach(row => {
-            const price = parseFloat(row.querySelector('.item-price').value) || 0;
-            const qty = parseInt(row.querySelector('.item-qty').value) || 1;
-            subtotal += (price * qty);
-            totalItemsQty += qty;
-        });
-
-        const discount = parseFloat(inputDiscount.value) || 0;
-        const delivery = parseFloat(inputDeliveryFee.value) || 0;
-        const service = parseFloat(inputServiceFee.value) || 0;
-        const grandTotal = Math.max(0, subtotal + delivery + service - discount);
-
-        const confirmItemCount = document.getElementById('confirmModalItemCount');
-        if (confirmItemCount) {
-            confirmItemCount.textContent = `${itemCount} jenis (${totalItemsQty} item)`;
-        }
-
-        const confirmSubtotal = document.getElementById('confirmModalSubtotal');
-        if (confirmSubtotal) {
-            confirmSubtotal.textContent = formatRupiah(subtotal);
-        }
-
-        const confirmGrandTotal = document.getElementById('confirmModalGrandTotal');
-        if (confirmGrandTotal) {
-            confirmGrandTotal.textContent = formatRupiah(grandTotal);
-        }
-
-        // Delivery fee row
-        const confirmDeliveryRow = document.getElementById('confirmModalDeliveryRow');
-        const confirmDelivery = document.getElementById('confirmModalDelivery');
-        if (confirmDeliveryRow && confirmDelivery) {
-            if (delivery > 0) {
-                confirmDeliveryRow.classList.remove('hidden');
-                confirmDelivery.textContent = formatRupiah(delivery);
-            } else {
-                confirmDeliveryRow.classList.add('hidden');
-            }
-        }
-
-        // Service fee row
-        const confirmServiceRow = document.getElementById('confirmModalServiceRow');
-        const confirmService = document.getElementById('confirmModalService');
-        if (confirmServiceRow && confirmService) {
-            if (service > 0) {
-                confirmServiceRow.classList.remove('hidden');
-                confirmService.textContent = formatRupiah(service);
-            } else {
-                confirmServiceRow.classList.add('hidden');
-            }
-        }
-
-        // Discount row
-        const confirmDiscountRow = document.getElementById('confirmModalDiscountRow');
-        const confirmDiscount = document.getElementById('confirmModalDiscount');
-        if (confirmDiscountRow && confirmDiscount) {
-            if (discount > 0) {
-                confirmDiscountRow.classList.remove('hidden');
-                confirmDiscount.textContent = '-' + formatRupiah(discount);
-            } else {
-                confirmDiscountRow.classList.add('hidden');
-            }
-        }
-
-        // Payment info preview
-        const confirmPaymentInfo = document.getElementById('confirmModalPaymentInfo');
-        if (confirmPaymentInfo) {
-            const selectedQris = document.querySelector('input[name="qris_choice"]:checked');
-            const qrisType = selectedQris ? selectedQris.value : 'none';
-            const isBankEnabled = toggleEnableBank && toggleEnableBank.checked;
-
-            let paymentTexts = [];
-            if (qrisType === 'saved') {
-                paymentTexts.push('QRIS Akun');
-            } else if (qrisType === 'new') {
-                paymentTexts.push('QRIS Baru');
-            } else {
-                paymentTexts.push('Tanpa QRIS');
-            }
-
-            if (isBankEnabled) {
-                paymentTexts.push('Transfer Bank Aktif');
-            } else {
-                paymentTexts.push('Bank Nonaktif');
-            }
-
-            confirmPaymentInfo.textContent = paymentTexts.join(' • ');
-        }
+        setText('confirmModalEventTitle', titleInput.value.trim() || 'Tanpa Judul Acara');
+        setText('confirmModalItemCount', `${t.itemCount} jenis (${t.totalQty} item)`);
+        setText('confirmModalSubtotal', formatRupiah(t.subtotal));
+        setText('confirmModalGrandTotal', formatRupiah(t.grandTotal));
+        setRow('confirmModalDeliveryRow', 'confirmModalDelivery', t.delivery);
+        setRow('confirmModalServiceRow', 'confirmModalService', t.service);
+        setRow('confirmModalDiscountRow', 'confirmModalDiscount', t.discount, '-');
+        setText('confirmModalPaymentInfo', paymentLabel());
     }
 
     function openConfirmModal() {
@@ -1058,121 +671,89 @@ document.addEventListener('DOMContentLoaded', function () {
             btnConfirmSubmitBill.disabled = false;
             btnConfirmSubmitBill.classList.remove('opacity-50', 'pointer-events-none');
         }
-        if (window.Notiflix && typeof Notiflix.Loading !== 'undefined') {
-            Notiflix.Loading.remove();
-        }
-        if (confirmSubmitModal) {
-            confirmSubmitModal.classList.remove('hidden');
-            document.body.classList.add('overflow-hidden');
-        }
+        confirmSubmitModal.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
     }
 
     function closeConfirmModal() {
-        if (confirmSubmitModal) {
-            confirmSubmitModal.classList.add('hidden');
-            document.body.classList.remove('overflow-hidden');
-        }
+        confirmSubmitModal.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
     }
 
-    if (btnCloseConfirmModal) {
-        btnCloseConfirmModal.addEventListener('click', closeConfirmModal);
-    }
-    if (btnCancelConfirmModal) {
-        btnCancelConfirmModal.addEventListener('click', closeConfirmModal);
-    }
-    if (confirmSubmitModal) {
-        confirmSubmitModal.addEventListener('click', function (e) {
-            if (e.target === confirmSubmitModal) {
-                closeConfirmModal();
-            }
-        });
-    }
+    btnCloseConfirmModal.addEventListener('click', closeConfirmModal);
+    btnCancelConfirmModal.addEventListener('click', closeConfirmModal);
+    confirmSubmitModal.addEventListener('click', function (e) {
+        if (e.target === confirmSubmitModal) closeConfirmModal();
+    });
 
     document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && confirmSubmitModal && !confirmSubmitModal.classList.contains('hidden')) {
+        if (e.key === 'Escape' && !confirmSubmitModal.classList.contains('hidden')) {
             closeConfirmModal();
         }
     });
 
-    // Validation & Open Confirmation Trigger
     function handleValidateAndOpenConfirm() {
-        // 1. Browser HTML5 validation
         if (!createBillForm.checkValidity()) {
             createBillForm.reportValidity();
             return;
         }
 
-        // 2. Minimum items validation
-        const rows = itemsContainer.querySelectorAll('.item-card');
-        if (rows.length === 0) {
-            if (window.Notiflix) {
-                Notiflix.Notify.failure('Tambahkan minimal 1 item menu pesanan.');
-            } else {
-                alert('Tambahkan minimal 1 item menu pesanan.');
-            }
+        if (itemsContainer.querySelectorAll('.item-card').length === 0) {
+            window.PayUI.toast.error('Tambahkan minimal 1 item menu pesanan.');
             return;
         }
 
-        // 3. Open confirmation popup (without triggering any loading)
         openConfirmModal();
     }
 
-    // Connect bottom floating bar button
-    const btnSubmitBill = document.getElementById('btnSubmitBill');
-    if (btnSubmitBill) {
-        btnSubmitBill.addEventListener('click', function (e) {
+    // Spinner in the CTA + top progress bar (no blocking overlay), matching the rest of the shell.
+    function setSubmitting(busy) {
+        submitButtons.forEach(function (btn) {
+            btn.disabled = busy;
+            btn.classList.toggle('opacity-70', busy);
+            if (busy) {
+                btn.dataset.busy = '1';
+            } else {
+                delete btn.dataset.busy;
+            }
+            const icon = btn.querySelector('i');
+            if (icon) icon.className = busy ? 'fa-light fa-spinner-third fa-spin text-xs' : 'fa-light fa-arrow-right text-xs';
+        });
+        if (busy && window.PayMeShell) window.PayMeShell.startProgress();
+    }
+
+    submitButtons.forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
             e.preventDefault();
             handleValidateAndOpenConfirm();
         });
-    }
+    });
 
-    // Form Submit Interception & Loading Feedback
+    // Enter key / native submit goes through the same confirmation first.
     let isConfirmed = false;
-    const createBillForm = document.getElementById('createBillForm');
+    createBillForm.addEventListener('submit', function (e) {
+        if (!isConfirmed) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            handleValidateAndOpenConfirm();
+        }
+    });
 
-    if (createBillForm) {
-        createBillForm.addEventListener('submit', function (e) {
-            if (!isConfirmed) {
-                e.preventDefault();
-                e.stopPropagation();
-                if (typeof e.stopImmediatePropagation === 'function') {
-                    e.stopImmediatePropagation();
-                }
-                handleValidateAndOpenConfirm();
-                return false;
-            }
+    btnConfirmSubmitBill.addEventListener('click', function () {
+        isConfirmed = true;
+        btnConfirmSubmitBill.disabled = true;
+        btnConfirmSubmitBill.classList.add('opacity-50', 'pointer-events-none');
+        closeConfirmModal();
+        setSubmitting(true);
+        createBillForm.submit();
+    });
 
-            // Once confirmed, apply loading state
-            if (btnSubmitBill) {
-                btnSubmitBill.disabled = true;
-                btnSubmitBill.classList.add('opacity-50', 'pointer-events-none');
-            }
-            if (window.Notiflix) {
-                Notiflix.Loading.pulse('Menyimpan & menyiapkan tagihan patungan...');
-            }
-        });
-    }
-
-    if (btnConfirmSubmitBill) {
-        btnConfirmSubmitBill.addEventListener('click', function () {
-            isConfirmed = true;
-            btnConfirmSubmitBill.disabled = true;
-            btnConfirmSubmitBill.classList.add('opacity-50', 'pointer-events-none');
-            closeConfirmModal();
-
-            if (btnSubmitBill) {
-                btnSubmitBill.disabled = true;
-                btnSubmitBill.classList.add('opacity-50', 'pointer-events-none');
-            }
-            if (window.Notiflix) {
-                Notiflix.Loading.pulse('Menyimpan & menyiapkan tagihan patungan...');
-            }
-
-            if (createBillForm) {
-                createBillForm.submit();
-            }
-        });
-    }
+    // Back/forward cache restores the page as it was: make the form usable again.
+    window.addEventListener('pageshow', function (e) {
+        if (!e.persisted) return;
+        isConfirmed = false;
+        setSubmitting(false);
+    });
 
     // Initialize with 1 empty item row by default
     addItemRow('', 1, 0);
