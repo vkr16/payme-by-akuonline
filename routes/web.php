@@ -86,6 +86,7 @@ Route::middleware(['auth', 'verified.new'])->group(function () {
     Route::post('/p/{slug}/close', [PoolController::class, 'close'])->name('pools.close');
     Route::post('/p/{slug}/contributions/batch-confirm', [PoolController::class, 'batchConfirm'])->name('pools.contributions.batch_confirm');
     Route::post('/p/{slug}/contributions/{id}/confirm', [PoolController::class, 'confirm'])->name('pools.contributions.confirm');
+    Route::post('/p/{slug}/contributions/{id}/unconfirm', [PoolController::class, 'unconfirm'])->name('pools.contributions.unconfirm');
     Route::delete('/p/{slug}/contributions/{id}/reject', [PoolController::class, 'reject'])->name('pools.contributions.reject');
 
     // Manajemen Metode Pembayaran (QRIS & Rekening Bank)

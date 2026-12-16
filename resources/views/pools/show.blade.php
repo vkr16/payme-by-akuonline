@@ -284,9 +284,14 @@
             <span>Yang Sudah Bayar ({{ $confirmed->count() }})</span>
         </h2>
         @forelse($confirmed as $c)
-            <div class="flex items-center justify-between py-2 border-t border-zinc-100 first:border-t-0 text-xs">
+            <div @if($isHost) data-row data-name="{{ $c->payer_name }}" data-amount-label="{{ $fmt($c->amount) }}" @endif class="flex items-center justify-between gap-2 py-2 border-t border-zinc-100 first:border-t-0 text-xs">
                 <span class="font-semibold text-zinc-800">{{ $isHost ? $c->payer_name : $c->public_name }} @if($isHost && $c->is_anonymous)<span class="inline-flex items-center gap-1 px-1.5 rounded-md text-[11px] font-semibold bg-zinc-100 text-zinc-500 border border-zinc-200 align-middle" title="Namamu disembunyikan dari peserta lain"><i class="fa-light fa-user-secret text-[11px]"></i>Anonim</span>@endif</span>
-                <span class="font-bold text-emerald-900 tabular-nums">{{ $fmt($c->amount) }}</span>
+                <span class="flex items-center gap-2">
+                    <span class="font-bold text-emerald-900 tabular-nums">{{ $fmt($c->amount) }}</span>
+                    @if($isHost)
+                        <button type="button" data-unconfirm="{{ $c->id }}" class="touch-target w-8 h-8 rounded-lg bg-zinc-100 hover:bg-amber-50 text-zinc-400 hover:text-amber-700 border border-zinc-200 cursor-pointer" title="Batalkan konfirmasi"><i class="fa-light fa-rotate-left text-xs"></i></button>
+                    @endif
+                </span>
             </div>
         @empty
             <p class="text-xs text-zinc-500">Belum ada pembayaran yang dikonfirmasi.</p>
@@ -442,7 +447,7 @@
 
     // ---------- Delegated events ----------
     document.addEventListener('click', async function (e) {
-        const t = e.target.closest('button, a, [data-confirm], [data-reject]');
+        const t = e.target.closest('button, a, [data-confirm], [data-reject], [data-unconfirm]');
         if (!t) {
             if (e.target === batchModal) closeBatch();
             return;
@@ -527,6 +532,16 @@
                 okText: 'Ya, Konfirmasi', cancelText: 'Batal',
             });
             if (yes) run('Mengonfirmasi pembayaran...', () => post(`/p/${slug}/contributions/${t.dataset.confirm}/confirm`), 'Gagal mengonfirmasi.');
+            return;
+        }
+        if (t.dataset.unconfirm) {
+            const row = t.closest('[data-row]');
+            const yes = await ask({
+                title: 'Batalkan Konfirmasi?',
+                message: `Pembayaran dari ${row.dataset.name} (${row.dataset.amountLabel}) akan dikembalikan ke status menunggu konfirmasi dan tidak dihitung ke total.`,
+                okText: 'Ya, Batalkan', cancelText: 'Kembali', danger: true,
+            });
+            if (yes) run('Membatalkan konfirmasi...', () => post(`/p/${slug}/contributions/${t.dataset.unconfirm}/unconfirm`), 'Gagal membatalkan konfirmasi.');
             return;
         }
         if (t.dataset.reject) {

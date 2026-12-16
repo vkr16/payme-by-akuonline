@@ -268,6 +268,34 @@ class PoolTest extends TestCase
         $this->assertSame('confirmed', $c->fresh()->status);
     }
 
+    public function test_host_can_unconfirm_and_pool_reopens_when_below_target(): void
+    {
+        $pool = Pool::factory()->create(['target_amount' => 50000, 'auto_close' => true]);
+        $c = PoolContribution::create(['pool_id' => $pool->id, 'payer_name' => 'Budi', 'amount' => 50000, 'status' => 'pending']);
+
+        $this->actingAs($pool->user)->postJson("/p/{$pool->slug}/contributions/{$c->id}/confirm")->assertOk();
+        $this->assertSame('closed', $pool->fresh()->status);
+
+        $this->postJson("/p/{$pool->slug}/contributions/{$c->id}/unconfirm")
+            ->assertOk()->assertJsonPath('summary.status', 'active')->assertJsonPath('summary.confirmed_total', 0);
+
+        $this->assertSame('pending', $c->fresh()->status);
+        $this->assertNull($c->fresh()->confirmed_at);
+        $this->assertSame('active', $pool->fresh()->status);
+    }
+
+    public function test_only_host_can_unconfirm_and_only_confirmed_contributions(): void
+    {
+        $pool = Pool::factory()->create();
+        $confirmed = PoolContribution::create(['pool_id' => $pool->id, 'payer_name' => 'A', 'amount' => 10000, 'status' => 'confirmed', 'confirmed_at' => now()]);
+        $pending = PoolContribution::create(['pool_id' => $pool->id, 'payer_name' => 'B', 'amount' => 10000, 'status' => 'pending']);
+
+        $this->postJson("/p/{$pool->slug}/contributions/{$confirmed->id}/unconfirm")->assertUnauthorized();
+        $this->actingAs(User::factory()->create())->postJson("/p/{$pool->slug}/contributions/{$confirmed->id}/unconfirm")->assertNotFound();
+        $this->actingAs($pool->user)->postJson("/p/{$pool->slug}/contributions/{$pending->id}/unconfirm")->assertNotFound();
+        $this->assertSame('confirmed', $confirmed->fresh()->status);
+    }
+
     public function test_pool_auto_closes_when_target_reached_on_confirm(): void
     {
         $pool = Pool::factory()->create(['target_amount' => 50000]);
