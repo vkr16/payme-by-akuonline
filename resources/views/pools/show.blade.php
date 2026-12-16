@@ -145,8 +145,14 @@
 
             <div id="stepForm" class="space-y-3">
                 <div>
-                    <label for="payerName" class="block text-xs font-bold text-zinc-700 mb-1.5">Nama kamu <span class="text-rose-500">*</span></label>
-                    <input type="text" id="payerName" maxlength="100" placeholder="Agar host mengenali transfermu" class="{{ $field }}">
+                    <label for="realName" class="block text-xs font-bold text-zinc-700 mb-1.5">Nama pembayar <span class="text-rose-500">*</span></label>
+                    <input type="text" id="realName" maxlength="100" autocomplete="name" placeholder="Nama aslimu" class="{{ $field }}">
+                    <p class="mt-1 text-[11px] text-zinc-500">Hanya host yang bisa melihat nama ini, supaya transfermu mudah dikenali.</p>
+                </div>
+
+                <div id="aliasWrap">
+                    <label for="payerName" class="block text-xs font-bold text-zinc-700 mb-1.5">Alias <span class="text-zinc-400 font-medium">(tampil di publik)</span></label>
+                    <input type="text" id="payerName" maxlength="100" placeholder="Boleh diganti sesukamu" class="{{ $field }}">
                 </div>
 
                 @if($pool->isFixed())
@@ -168,7 +174,7 @@
 
                 <label class="flex items-center gap-2 cursor-pointer select-none">
                     <input type="checkbox" id="isAnonymous" class="w-4 h-4 rounded-lg border-zinc-300 cursor-pointer accent-emerald-800">
-                    <span class="text-xs text-zinc-600">Sembunyikan nama saya dari peserta lain</span>
+                    <span class="text-xs text-zinc-600">Sembunyikan namaku dari peserta lain (tampil sebagai Anonim)</span>
                 </label>
 
                 <p id="formError" class="hidden text-xs font-medium text-rose-600"></p>
@@ -261,9 +267,9 @@
             </div>
 
             @forelse($pending as $c)
-                <div data-row data-name="{{ $c->payer_name }}" data-amount-label="{{ $fmt($c->amount) }}" class="flex items-center justify-between gap-3 py-2.5 border-t border-zinc-100 first:border-t-0">
+                <div data-row data-name="{{ $c->host_name }}" data-amount-label="{{ $fmt($c->amount) }}" class="flex items-center justify-between gap-3 py-2.5 border-t border-zinc-100 first:border-t-0">
                     <div class="text-xs">
-                        <div class="font-bold text-zinc-900">{{ $c->payer_name }} @if($c->is_anonymous)<span class="inline-flex items-center gap-1 px-1.5 rounded-md text-[11px] font-semibold bg-zinc-100 text-zinc-500 border border-zinc-200 align-middle" title="Namamu disembunyikan dari peserta lain"><i class="fa-light fa-user-secret text-[11px]"></i>Anonim</span>@endif</div>
+                        <div class="font-bold text-zinc-900">{{ $c->host_name }}@if($c->real_name && $c->real_name !== $c->payer_name) <span class="font-medium text-zinc-500">&middot; alias {{ $c->payer_name }}</span>@endif @if($c->is_anonymous)<span class="inline-flex items-center gap-1 px-1.5 rounded-md text-[11px] font-semibold bg-zinc-100 text-zinc-500 border border-zinc-200 align-middle" title="Namamu disembunyikan dari peserta lain"><i class="fa-light fa-user-secret text-[11px]"></i>Anonim</span>@endif</div>
                         <div class="text-zinc-500 tabular-nums">{{ $fmt($c->amount) }} &bull; {{ $c->created_at->locale('id')->diffForHumans() }}</div>
                     </div>
                     <div class="flex items-center gap-1.5">
@@ -284,8 +290,8 @@
             <span>Yang Sudah Bayar ({{ $confirmed->count() }})</span>
         </h2>
         @forelse($confirmed as $c)
-            <div @if($isHost) data-row data-name="{{ $c->payer_name }}" data-amount-label="{{ $fmt($c->amount) }}" @endif class="flex items-center justify-between gap-2 py-2 border-t border-zinc-100 first:border-t-0 text-xs">
-                <span class="font-semibold text-zinc-800">{{ $isHost ? $c->payer_name : $c->public_name }} @if($isHost && $c->is_anonymous)<span class="inline-flex items-center gap-1 px-1.5 rounded-md text-[11px] font-semibold bg-zinc-100 text-zinc-500 border border-zinc-200 align-middle" title="Namamu disembunyikan dari peserta lain"><i class="fa-light fa-user-secret text-[11px]"></i>Anonim</span>@endif</span>
+            <div @if($isHost) data-row data-name="{{ $c->host_name }}" data-amount-label="{{ $fmt($c->amount) }}" @endif class="flex items-center justify-between gap-2 py-2 border-t border-zinc-100 first:border-t-0 text-xs">
+                <span class="font-semibold text-zinc-800">@if($isHost){{ $c->host_name }}@if($c->real_name && $c->real_name !== $c->payer_name) <span class="font-medium text-zinc-500">&middot; alias {{ $c->payer_name }}</span>@endif @else{{ $c->public_name }}@endif @if($isHost && $c->is_anonymous)<span class="inline-flex items-center gap-1 px-1.5 rounded-md text-[11px] font-semibold bg-zinc-100 text-zinc-500 border border-zinc-200 align-middle" title="Namamu disembunyikan dari peserta lain"><i class="fa-light fa-user-secret text-[11px]"></i>Anonim</span>@endif</span>
                 <span class="flex items-center gap-2">
                     <span class="font-bold text-emerald-900 tabular-nums">{{ $fmt($c->amount) }}</span>
                     @if($isHost)
@@ -331,7 +337,7 @@
                         <label class="flex items-center gap-3 px-3.5 py-3 cursor-pointer hover:bg-zinc-50">
                             <input type="checkbox" class="pool-batch-item rounded-lg h-4 w-4 border-zinc-300 cursor-pointer accent-emerald-800" value="{{ $c->id }}" data-amount="{{ (float) $c->amount }}" checked>
                             <span class="flex-1 min-w-0 text-xs">
-                                <span class="font-bold text-zinc-900 block truncate">{{ $c->payer_name }} @if($c->is_anonymous)<span class="inline-flex items-center gap-1 px-1.5 rounded-md text-[11px] font-semibold bg-zinc-100 text-zinc-500 border border-zinc-200 align-middle" title="Namamu disembunyikan dari peserta lain"><i class="fa-light fa-user-secret text-[11px]"></i>Anonim</span>@endif</span>
+                                <span class="font-bold text-zinc-900 block truncate">{{ $c->host_name }} @if($c->is_anonymous)<span class="inline-flex items-center gap-1 px-1.5 rounded-md text-[11px] font-semibold bg-zinc-100 text-zinc-500 border border-zinc-200 align-middle" title="Namamu disembunyikan dari peserta lain"><i class="fa-light fa-user-secret text-[11px]"></i>Anonim</span>@endif</span>
                                 <span class="text-[11px] text-zinc-500">{{ $c->created_at->locale('id')->diffForHumans() }}</span>
                             </span>
                             <span class="text-xs font-bold text-zinc-900 tabular-nums">{{ $fmt($c->amount) }}</span>
@@ -366,6 +372,19 @@
 (function () {
     const slug = @json($pool->slug);
     const isFixed = @json($pool->isFixed());
+    // Alias mirrors "Nama pembayar" until the user customises it; anonymous hides the alias field.
+    (() => {
+        const realEl = document.getElementById('realName');
+        const aliasEl = document.getElementById('payerName');
+        const aliasWrap = document.getElementById('aliasWrap');
+        const anonEl = document.getElementById('isAnonymous');
+        if (!realEl || !aliasEl || !anonEl) return;
+        let aliasEdited = false;
+        realEl.addEventListener('input', () => { if (!aliasEdited) aliasEl.value = realEl.value; });
+        aliasEl.addEventListener('input', () => { aliasEdited = aliasEl.value.trim() !== '' && aliasEl.value !== realEl.value; });
+        anonEl.addEventListener('change', () => { aliasWrap.classList.toggle('hidden', anonEl.checked); });
+    })();
+
     const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
     const $ = (id) => document.getElementById(id);
     const rupiah = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
@@ -456,7 +475,7 @@
         // Participant flow
         if (t.id === 'btnProceed') {
             showError('');
-            if (!$('payerName').value.trim()) { showError('Nama kamu wajib diisi.'); return; }
+            if ($('realName').value.trim().length < 2) { showError('Nama pembayar wajib diisi.'); return; }
             const { ok, data } = await post(`/p/${slug}/calculate`, { amount: currentAmount() });
             if (!ok) { showError(data.message || 'Nominal tidak valid.'); return; }
             $('payTotal').textContent = rupiah(data.total_payable);
@@ -478,7 +497,8 @@
         if (t.id === 'btnPaid') {
             t.disabled = true;
             const { ok, data } = await post(`/p/${slug}/contribute`, {
-                payer_name: $('payerName').value.trim(),
+                real_name: $('realName').value.trim(),
+                payer_name: $('isAnonymous').checked ? '' : $('payerName').value.trim(),
                 amount: currentAmount(),
                 is_anonymous: $('isAnonymous').checked,
             });
@@ -495,6 +515,14 @@
             return;
         }
         if (t.id === 'btnAgain') {
+            // Start a fresh contribution: clear every field (events reset the alias autofill and anonymous toggle).
+            ['realName', 'payerName', 'payAmount'].forEach(id => {
+                const el = $(id);
+                if (el) { el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); }
+            });
+            const anon = $('isAnonymous');
+            if (anon.checked) { anon.checked = false; anon.dispatchEvent(new Event('change', { bubbles: true })); }
+            showError('');
             $('stepDone').classList.add('hidden');
             $('stepForm').classList.remove('hidden');
             return;

@@ -267,7 +267,7 @@ class BillController extends Controller
 
         $claimsDetailData = [];
         foreach ($bill->claims as $claim) {
-            $claimsDetailData[$claim->id] = $claim->toDetailArray();
+            $claimsDetailData[$claim->id] = $claim->toDetailArray($isHost);
         }
 
         return view('bills.show', [
@@ -356,18 +356,22 @@ class BillController extends Controller
         $bill = Bill::with(['items.claimItems.claim'])->where('slug', $slug)->firstOrFail();
 
         $validated = $request->validate([
-            'payer_name' => ['required', 'string', 'max:100'],
+            'real_name' => ['required', 'string', 'min:2', 'max:100'],
+            'payer_name' => ['nullable', 'string', 'max:100'],
             'payment_method' => ['nullable', 'string', 'max:50'],
             'actual_amount' => ['nullable', 'numeric', 'min:0'],
             'round_up' => ['nullable', 'boolean'],
             'items' => ['required', 'array', 'min:1'],
             'items.*' => ['required', 'integer', 'min:1'],
         ], [
-            'payer_name.required' => 'Nama kamu wajib diisi agar host dapat mengenali transfermu.',
+            'real_name.required' => 'Nama pembayar wajib diisi agar host dapat mengenali transfermu.',
+            'real_name.min' => 'Nama pembayar minimal 2 karakter.',
             'items.required' => 'Pilih minimal satu menu pesanan yang ingin kamu bayar.',
         ]);
 
-        $payerName = trim($validated['payer_name']);
+        $realName = trim($validated['real_name']);
+        // Public alias: falls back to the real name when left empty.
+        $payerName = trim($validated['payer_name'] ?? '') ?: $realName;
         $paymentMethod = $validated['payment_method'] ?? 'qris';
         $selectedItems = $validated['items'];
         $roundUp = (bool) ($validated['round_up'] ?? false);
@@ -380,7 +384,7 @@ class BillController extends Controller
         if ($existingClaim) {
             return response()->json([
                 'success' => false,
-                'message' => "Nama \"{$payerName}\" sudah terdaftar dalam klaim tagihan ini. Gunakan nama lain atau tambahkan pembeda (contoh: {$payerName} 2).",
+                'message' => "Alias \"{$payerName}\" sudah terdaftar dalam klaim tagihan ini. Gunakan alias lain atau tambahkan pembeda (contoh: {$payerName} 2).",
             ], 422);
         }
 
@@ -439,10 +443,11 @@ class BillController extends Controller
         $billAmount = (float) min($totalPaid, $exactPaid);
         $tipAmount = (float) max(0, round($totalPaid - $billAmount, 2));
 
-        return DB::transaction(function () use ($bill, $payerName, $totalPaid, $billAmount, $tipAmount, $paymentMethod, $validItemsToClaim) {
+        return DB::transaction(function () use ($bill, $payerName, $realName, $totalPaid, $billAmount, $tipAmount, $paymentMethod, $validItemsToClaim) {
             $claim = BillClaim::create([
                 'bill_id' => $bill->id,
                 'payer_name' => $payerName,
+                'real_name' => $realName,
                 'amount' => $totalPaid,
                 'bill_amount' => $billAmount,
                 'tip_amount' => $tipAmount,
@@ -549,7 +554,7 @@ class BillController extends Controller
 
         $bill->refresh();
         $bill->load(['items.claimItems.claim', 'claims']);
-        $message = "Pembayaran dari {$claim->payer_name} (Rp ".number_format($claim->amount, 0, ',', '.').') telah dikonfirmasi!';
+        $message = "Pembayaran dari {$claim->host_name} (Rp ".number_format($claim->amount, 0, ',', '.').') telah dikonfirmasi!';
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([
@@ -572,7 +577,7 @@ class BillController extends Controller
         $bill = Bill::where('slug', $slug)->where('user_id', Auth::id())->firstOrFail();
         $claim = $bill->claims()->where('id', $claimId)->firstOrFail();
 
-        $payerName = $claim->payer_name;
+        $payerName = $claim->host_name;
         $claimIdDeleted = $claim->id;
         $claim->delete();
 

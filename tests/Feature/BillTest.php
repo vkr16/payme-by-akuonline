@@ -256,6 +256,7 @@ class BillTest extends TestCase
 
         $response = $this->postJson('/b/'.$bill->slug.'/claim', [
             'payer_name' => 'Budi Santoso',
+            'real_name' => 'Budi Santoso',
             'payment_method' => 'qris',
             'items' => [
                 $item->id => 1,
@@ -312,6 +313,7 @@ class BillTest extends TestCase
         // First claim
         $firstResponse = $this->postJson("/b/{$bill->slug}/claim", [
             'payer_name' => 'Ferry S',
+            'real_name' => 'Ferry S',
             'payment_method' => 'qris',
             'items' => [
                 $item->id => 1,
@@ -322,6 +324,7 @@ class BillTest extends TestCase
         // Duplicate claim with same name (case-insensitive & trimmed) is rejected
         $dupResponse = $this->postJson("/b/{$bill->slug}/claim", [
             'payer_name' => '  ferry s  ',
+            'real_name' => '  ferry s  ',
             'payment_method' => 'qris',
             'items' => [
                 $item->id => 1,
@@ -629,6 +632,7 @@ class BillTest extends TestCase
 
         $response = $this->postJson("/b/{$bill->slug}/claim", [
             'payer_name' => 'Doni',
+            'real_name' => 'Doni',
             'payment_method' => 'BCA',
             'actual_amount' => 75000,
             'items' => [
@@ -686,6 +690,7 @@ class BillTest extends TestCase
 
         $response = $this->postJson("/b/{$bill->slug}/claim", [
             'payer_name' => 'Fani',
+            'real_name' => 'Fani',
             'payment_method' => 'Cash',
             'actual_amount' => 40000, // Less than 50000
             'items' => [
@@ -727,6 +732,7 @@ class BillTest extends TestCase
         // Participant 1 pays 75,000 (50,000 bill + 25,000 tip)
         $this->postJson("/b/{$bill->slug}/claim", [
             'payer_name' => 'Kawan 1',
+            'real_name' => 'Kawan 1',
             'payment_method' => 'Mandiri',
             'actual_amount' => 75000,
             'items' => [
@@ -957,6 +963,7 @@ class BillTest extends TestCase
         // Submit claim
         $claimResponse = $this->postJson('/b/'.$bill->slug.'/claim', [
             'payer_name' => 'Alice',
+            'real_name' => 'Alice',
             'payment_method' => 'qris',
             'round_up' => false,
             'items' => [$item1->id => 1],
@@ -1021,6 +1028,7 @@ class BillTest extends TestCase
         // Submit claim with round_up = true
         $claimResponse = $this->postJson('/b/'.$bill->slug.'/claim', [
             'payer_name' => 'Bob',
+            'real_name' => 'Bob',
             'payment_method' => 'qris',
             'round_up' => true,
             'items' => [$item1->id => 1],
@@ -1084,18 +1092,21 @@ class BillTest extends TestCase
         // Ceil payment per person = 18,667 (with 0.33 tip)
         $this->postJson('/b/'.$bill->slug.'/claim', [
             'payer_name' => 'Person 1',
+            'real_name' => 'Person 1',
             'payment_method' => 'qris',
             'items' => [$item1->id => 1],
         ])->assertStatus(200);
 
         $this->postJson('/b/'.$bill->slug.'/claim', [
             'payer_name' => 'Person 2',
+            'real_name' => 'Person 2',
             'payment_method' => 'qris',
             'items' => [$item2->id => 1],
         ])->assertStatus(200);
 
         $this->postJson('/b/'.$bill->slug.'/claim', [
             'payer_name' => 'Person 3',
+            'real_name' => 'Person 3',
             'payment_method' => 'qris',
             'items' => [$item3->id => 1],
         ])->assertStatus(200);
@@ -1165,6 +1176,7 @@ class BillTest extends TestCase
         // Submit claim
         $claimResponse = $this->postJson('/b/'.$bill->slug.'/claim', [
             'payer_name' => 'Budi User Scenario',
+            'real_name' => 'Budi User Scenario',
             'payment_method' => 'qris',
             'round_up' => false,
             'items' => [$item1->id => 1],
@@ -1220,18 +1232,21 @@ class BillTest extends TestCase
 
         $this->postJson('/b/'.$bill->slug.'/claim', [
             'payer_name' => 'Kawan 1',
+            'real_name' => 'Kawan 1',
             'payment_method' => 'qris',
             'items' => [$item1->id => 1],
         ])->assertStatus(200);
 
         $this->postJson('/b/'.$bill->slug.'/claim', [
             'payer_name' => 'Kawan 2',
+            'real_name' => 'Kawan 2',
             'payment_method' => 'qris',
             'items' => [$item2->id => 1],
         ])->assertStatus(200);
 
         $this->postJson('/b/'.$bill->slug.'/claim', [
             'payer_name' => 'Kawan 3',
+            'real_name' => 'Kawan 3',
             'payment_method' => 'qris',
             'items' => [$item3->id => 1],
         ])->assertStatus(200);
@@ -1436,5 +1451,41 @@ class BillTest extends TestCase
             ->assertSee('role="alert"', false)
             ->assertSee('has-error', false)
             ->assertSee('value="7000"', false);
+    }
+
+    public function test_claim_stores_real_name_and_alias_and_hides_real_name_from_public(): void
+    {
+        $host = User::factory()->create();
+        $bill = Bill::factory()->create(['user_id' => $host->id]);
+        $item = BillItem::factory()->create(['bill_id' => $bill->id, 'qty' => 2, 'price' => 15000]);
+
+        $this->postJson('/b/'.$bill->slug.'/claim', [
+            'real_name' => 'Budi Santoso',
+            'payer_name' => 'Sultan Warteg',
+            'payment_method' => 'qris',
+            'items' => [$item->id => 1],
+        ])->assertOk();
+
+        $claim = BillClaim::first();
+        $this->assertSame('Budi Santoso', $claim->real_name);
+        $this->assertSame('Sultan Warteg', $claim->payer_name);
+
+        $this->actingAs($host)->get(route('bills.show', $bill->slug))->assertSee('Budi Santoso');
+
+        $this->app['auth']->forgetGuards();
+        $this->get(route('bills.show', $bill->slug))
+            ->assertSee('Sultan Warteg')->assertDontSee('Budi Santoso');
+    }
+
+    public function test_claim_requires_real_name_and_alias_falls_back_to_it(): void
+    {
+        $bill = Bill::factory()->create();
+        $item = BillItem::factory()->create(['bill_id' => $bill->id, 'qty' => 2, 'price' => 15000]);
+
+        $this->postJson('/b/'.$bill->slug.'/claim', ['payer_name' => 'Alias Saja', 'items' => [$item->id => 1]])
+            ->assertStatus(422)->assertJsonValidationErrors('real_name');
+
+        $this->postJson('/b/'.$bill->slug.'/claim', ['real_name' => 'Siti', 'items' => [$item->id => 1]])->assertOk();
+        $this->assertSame('Siti', BillClaim::first()->payer_name);
     }
 }

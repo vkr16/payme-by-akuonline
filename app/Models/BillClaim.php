@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable([
     'bill_id',
     'payer_name',
+    'real_name',
     'amount',
     'bill_amount',
     'tip_amount',
@@ -127,6 +128,14 @@ class BillClaim extends Model
     }
 
     /**
+     * Name for the host/admin: the real name when known, otherwise the alias.
+     */
+    public function getHostNameAttribute(): string
+    {
+        return $this->real_name ?: $this->payer_name;
+    }
+
+    /**
      * Check if claim is confirmed by host.
      */
     public function isConfirmed(): bool
@@ -144,10 +153,11 @@ class BillClaim extends Model
 
     /**
      * Get structured detail array for frontend modal popup and WhatsApp summaries.
+     * The real name is only included for the host (the array is embedded in the public page).
      *
      * @return array<string, mixed>
      */
-    public function toDetailArray(): array
+    public function toDetailArray(bool $forHost = false): array
     {
         $bill = $this->bill;
         $items = [];
@@ -185,6 +195,7 @@ class BillClaim extends Model
         return [
             'id' => $this->id,
             'payer_name' => $this->payer_name,
+            'real_name' => $forHost ? $this->real_name : null,
             'amount' => $amountPaid,
             'bill_amount' => $billAmount,
             'tip_amount' => $tipAmount,

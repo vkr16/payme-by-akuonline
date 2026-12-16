@@ -101,15 +101,21 @@ class PoolController extends Controller
         $this->normalizeAmounts($request, ['amount']);
 
         $validated = $request->validate([
-            'payer_name' => ['required', 'string', 'max:100'],
+            'real_name' => ['required', 'string', 'min:2', 'max:100'],
+            'payer_name' => ['nullable', 'string', 'max:100'],
             'amount' => ['nullable', 'numeric'],
             'payment_method' => ['nullable', 'string', 'in:qris,bank'],
             'is_anonymous' => ['nullable', 'boolean'],
         ], [
-            'payer_name.required' => 'Nama kamu wajib diisi agar host dapat mengenali transfermu.',
+            'real_name.required' => 'Nama pembayar wajib diisi agar host dapat mengenali transfermu.',
+            'real_name.min' => 'Nama pembayar minimal 2 karakter.',
         ]);
 
-        return DB::transaction(function () use ($slug, $validated, $request) {
+        $realName = trim($validated['real_name']);
+        // Public alias: falls back to the real name when left empty.
+        $alias = trim($validated['payer_name'] ?? '') ?: $realName;
+
+        return DB::transaction(function () use ($slug, $validated, $request, $realName, $alias) {
             // Lock the pool row so concurrent submissions see consistent status.
             $pool = Pool::where('slug', $slug)->lockForUpdate()->firstOrFail();
             $pool->load('contributions');
@@ -130,7 +136,8 @@ class PoolController extends Controller
             $method = $validated['payment_method'] ?? 'qris';
 
             $contribution = $pool->contributions()->create([
-                'payer_name' => trim($validated['payer_name']),
+                'payer_name' => $alias,
+                'real_name' => $realName,
                 'amount' => $amount,
                 'payment_method' => $method,
                 'is_anonymous' => $request->boolean('is_anonymous'),
@@ -178,7 +185,7 @@ class PoolController extends Controller
 
         $contribution->update(['status' => 'confirmed', 'confirmed_at' => now()]);
 
-        return $this->respondAfterReview($pool, 'Pembayaran dari '.$contribution->payer_name.' dikonfirmasi.');
+        return $this->respondAfterReview($pool, 'Pembayaran dari '.$contribution->host_name.' dikonfirmasi.');
     }
 
     /**
@@ -197,7 +204,7 @@ class PoolController extends Controller
         $contribution->update(['status' => 'pending', 'confirmed_at' => null]);
         $pool->load('contributions');
 
-        $message = 'Konfirmasi dari '.$contribution->payer_name.' dibatalkan.';
+        $message = 'Konfirmasi dari '.$contribution->host_name.' dibatalkan.';
         if ($closedByTarget && ! $pool->hasReachedTarget() && ! $pool->isExpired()) {
             $pool->update(['status' => 'active']);
             $message .= ' Kumpul dana dibuka kembali karena target belum tercapai.';
@@ -229,7 +236,7 @@ class PoolController extends Controller
         $contribution = $pool->contributions()->findOrFail($contributionId);
         $contribution->delete();
 
-        return $this->respondAfterReview($pool, 'Klaim dari '.$contribution->payer_name.' ditolak.');
+        return $this->respondAfterReview($pool, 'Klaim dari '.$contribution->host_name.' ditolak.');
     }
 
     public function close(Request $request, string $slug): RedirectResponse|JsonResponse

@@ -14,7 +14,7 @@ class PoolTest extends TestCase
 
     private function contribute(Pool $pool, array $data = [])
     {
-        return $this->postJson("/p/{$pool->slug}/contribute", array_merge(['payer_name' => 'Budi'], $data));
+        return $this->postJson("/p/{$pool->slug}/contribute", array_merge(['real_name' => 'Budi', 'payer_name' => 'Budi'], $data));
     }
 
     public function test_guest_cannot_open_create_page(): void
@@ -385,5 +385,41 @@ class PoolTest extends TestCase
             ->assertSee('role="alert"', false)
             ->assertSee('has-error', false)
             ->assertSee('value="fixed" checked', false);
+    }
+
+    public function test_contribution_stores_real_name_and_alias_and_requires_real_name(): void
+    {
+        $pool = Pool::factory()->create();
+
+        $this->contribute($pool, ['amount' => 25000, 'real_name' => 'Budi Santoso', 'payer_name' => 'Sultan Warteg'])->assertOk();
+        $c = PoolContribution::first();
+        $this->assertSame('Budi Santoso', $c->real_name);
+        $this->assertSame('Sultan Warteg', $c->payer_name);
+
+        $this->postJson("/p/{$pool->slug}/contribute", ['payer_name' => 'Cuma Alias'])
+            ->assertStatus(422)->assertJsonValidationErrors('real_name');
+    }
+
+    public function test_empty_alias_falls_back_to_real_name(): void
+    {
+        $pool = Pool::factory()->create();
+
+        $this->contribute($pool, ['amount' => 25000, 'real_name' => 'Siti Aminah', 'payer_name' => ''])->assertOk();
+
+        $this->assertSame('Siti Aminah', PoolContribution::first()->payer_name);
+    }
+
+    public function test_host_sees_real_name_and_public_only_sees_alias(): void
+    {
+        $host = User::factory()->create();
+        $pool = Pool::factory()->create(['user_id' => $host->id]);
+        PoolContribution::create(['pool_id' => $pool->id, 'payer_name' => 'Sultan Warteg', 'real_name' => 'Budi Santoso', 'amount' => 20000, 'status' => 'confirmed', 'confirmed_at' => now()]);
+
+        $this->actingAs($host)->get(route('pools.show', $pool->slug))
+            ->assertSee('Budi Santoso')->assertSee('Sultan Warteg');
+
+        $this->app['auth']->forgetGuards();
+        $this->get(route('pools.show', $pool->slug))
+            ->assertSee('Sultan Warteg')->assertDontSee('Budi Santoso');
     }
 }
