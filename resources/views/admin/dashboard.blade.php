@@ -201,7 +201,10 @@
                     @forelse($recentClaims as $claim)
                         <tr class="hover:bg-zinc-50/70 transition-colors">
                             <td class="py-3.5 px-4 font-bold text-zinc-900">
-                                {{ $claim->payer_name }}
+                                {{ $claim->host_name }}
+                                @if($claim->real_name && $claim->real_name !== $claim->payer_name)
+                                    <span class="block text-[11px] font-medium text-zinc-500">alias {{ $claim->payer_name }}</span>
+                                @endif
                             </td>
                             <td class="py-3.5 px-4">
                                 @if($claim->bill)

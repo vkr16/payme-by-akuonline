@@ -370,7 +370,7 @@
                      data-claim-id="{{ $claim->id }}"
                      role="button"
                      tabindex="0"
-                     title="Klik untuk melihat rincian pembayaran {{ $claim->payer_name }}">
+                     title="Klik untuk melihat rincian pembayaran {{ $isHost ? $claim->host_name : $claim->payer_name }}">
 
                     <!-- Top Row: Name & Amount -->
                     <div class="flex items-center justify-between gap-3">
@@ -378,7 +378,7 @@
                             <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-900 font-extrabold text-xs flex items-center justify-center flex-shrink-0">
                                 {{ strtoupper(substr(trim($claim->payer_name), 0, 1)) }}
                             </div>
-                            <span class="font-bold text-zinc-900 text-sm truncate">{{ $claim->payer_name }}</span>
+                            <span class="font-bold text-zinc-900 text-sm truncate">{{ $isHost ? $claim->host_name : $claim->payer_name }}@if($isHost && $claim->real_name && $claim->real_name !== $claim->payer_name) <span class="font-medium text-zinc-500 text-xs">&middot; alias {{ $claim->payer_name }}</span>@endif</span>
                         </div>
 
                         <div class="flex items-center gap-2 flex-shrink-0">
@@ -453,7 +453,7 @@
                                     <button type="button"
                                             class="btn-confirm-claim touch-target px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-xs shadow-2xs inline-flex items-center gap-1.5 transition-all cursor-pointer"
                                             data-claim-id="{{ $claim->id }}"
-                                            data-name="{{ $claim->payer_name }}"
+                                            data-name="{{ $claim->host_name }}"
                                             data-amount="Rp {{ number_format($claim->amount, 0, ',', '.') }}">
                                         <i class="fa-light fa-check text-xs"></i>
                                         <span>Konfirmasi Dana Masuk</span>
@@ -463,7 +463,7 @@
                                 <button type="button"
                                         class="btn-reject-claim touch-target p-1.5 px-2.5 rounded-lg text-zinc-400 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer text-xs font-semibold inline-flex items-center gap-1"
                                         data-claim-id="{{ $claim->id }}"
-                                        data-name="{{ $claim->payer_name }}"
+                                        data-name="{{ $claim->host_name }}"
                                         title="Tolak / Hapus Klaim">
                                     <i class="fa-light fa-trash-can text-xs"></i>
                                     <span class="hidden sm:inline">Tolak</span>
@@ -699,10 +699,20 @@
 
             <!-- Payer Name -->
             <div class="space-y-1">
-                <label for="claimPayerName" class="block text-xs font-bold text-zinc-700">
-                    Nama Kamu <span class="text-rose-500">*</span>
+                <label for="claimRealName" class="block text-xs font-bold text-zinc-700">
+                    Nama Pembayar <span class="text-rose-500">*</span>
                 </label>
-                <input type="text" id="claimPayerName" required placeholder="Contoh: Budi Prasetyo" class="touch-target w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-zinc-300 rounded-xl focus:outline-none focus:border-emerald-700 text-zinc-900 font-medium">
+                <input type="text" id="claimRealName" required maxlength="100" autocomplete="name" placeholder="Contoh: Budi Prasetyo" class="touch-target w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-zinc-300 rounded-xl focus:outline-none focus:border-emerald-700 text-zinc-900 font-medium">
+                <p class="text-[11px] text-zinc-500">Hanya host yang bisa melihat nama ini, supaya transfermu mudah dikenali.</p>
+                <p id="claimRealNameWarn" class="hidden mt-1.5 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-medium text-amber-900"><i class="fa-light fa-triangle-exclamation text-amber-600 mr-1"></i><span>Pastikan nama aslimu dapat dikenali oleh host agar konfirmasi transaksi lebih mudah. Kalau sudah benar, kirim lagi untuk melanjutkan.</span></p>
+            </div>
+
+            <!-- Alias (public) -->
+            <div class="space-y-1">
+                <label for="claimPayerName" class="block text-xs font-bold text-zinc-700">
+                    Alias <span class="text-zinc-400 font-medium">(tampil di publik)</span>
+                </label>
+                <input type="text" id="claimPayerName" maxlength="100" placeholder="Boleh diganti sesukamu" class="touch-target w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-zinc-300 rounded-xl focus:outline-none focus:border-emerald-700 text-zinc-900 font-medium">
             </div>
 
             <!-- Payment Method -->
@@ -1198,6 +1208,41 @@ document.addEventListener('DOMContentLoaded', function () {
     const btnCancelClaimModal = document.getElementById('btnCancelClaimModal');
     const claimPaymentForm = document.getElementById('claimPaymentForm');
     const claimPayerName = document.getElementById('claimPayerName');
+    const claimRealName = document.getElementById('claimRealName');
+
+    // Alias mirrors "Nama Pembayar" until the user customises it.
+    let claimAliasEdited = false;
+    claimRealName.addEventListener('input', () => { if (!claimAliasEdited) claimPayerName.value = claimRealName.value; });
+    claimPayerName.addEventListener('input', () => { claimAliasEdited = claimPayerName.value.trim() !== '' && claimPayerName.value !== claimRealName.value; });
+
+    // Awareness only: on submit, warn once when the name looks like a nickname; a second tap proceeds.
+    let claimWarnedName = null;
+    async function claimNameNeedsWarning(name) {
+        const warn = document.getElementById('claimRealNameWarn');
+        if (claimWarnedName === name) return false;
+        try {
+            // Never keep the payer waiting: give up after 8s and let the submit continue.
+            const ctrl = new AbortController();
+            const abortTimer = setTimeout(() => ctrl.abort(), 8000);
+            const res = await fetch('/name-check', {
+                signal: ctrl.signal,
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '' },
+                body: JSON.stringify({ name }),
+            });
+            clearTimeout(abortTimer);
+            const data = await res.json();
+            if (data.plausible === false) {
+                claimWarnedName = name;
+                warn.classList.remove('hidden');
+                return true;
+            }
+        } catch (e) { /* awareness only; ignore failures */ }
+        warn.classList.add('hidden');
+        return false;
+    }
+    document.getElementById('claimRealName').addEventListener('input', () => document.getElementById('claimRealNameWarn').classList.add('hidden'));
+
     const claimPaymentMethod = document.getElementById('claimPaymentMethod');
     const claimAmountPreview = document.getElementById('claimAmountPreview');
     const claimModalAlert = document.getElementById('claimModalAlert');
@@ -2396,16 +2441,17 @@ document.addEventListener('DOMContentLoaded', function () {
         if (isClaimSubmitting) return;
 
         const selected = getSelectedItems();
-        const name = claimPayerName.value.trim();
+        const realName = claimRealName.value.trim();
+        const name = claimPayerName.value.trim() || realName;
         const method = claimPaymentMethod.value;
 
-        if (!name) {
+        if (realName.length < 2) {
             if (window.Notiflix) {
-                Notiflix.Notify.warning('Silakan isi nama kamu terlebih dahulu.');
+                Notiflix.Notify.warning('Silakan isi nama pembayar terlebih dahulu.');
             } else {
-                alert('Silakan isi nama kamu.');
+                alert('Silakan isi nama pembayar.');
             }
-            claimPayerName.focus();
+            claimRealName.focus();
             return;
         }
 
@@ -2415,7 +2461,7 @@ document.addEventListener('DOMContentLoaded', function () {
         );
 
         if (isNameDuplicate) {
-            const errorMsg = `Nama "${name}" sudah terdaftar dalam klaim tagihan ini. Gunakan nama lain atau tambahkan pembeda (contoh: ${name} 2).`;
+            const errorMsg = `Alias "${name}" sudah terdaftar dalam klaim tagihan ini. Gunakan alias lain atau tambahkan pembeda (contoh: ${name} 2).`;
             if (window.Notiflix) {
                 Notiflix.Notify.warning(errorMsg);
             } else {
@@ -2451,6 +2497,21 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         }
 
+        // AI awareness check (non-blocking after the first warning), with a loading state on the button.
+        isClaimSubmitting = true;
+        btnSubmitClaim.disabled = true;
+        btnSubmitClaim.classList.add('opacity-50', 'pointer-events-none');
+        btnSubmitClaim.innerHTML = '<div class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div><span>Memeriksa nama...</span>';
+        const nameWarned = await claimNameNeedsWarning(realName);
+        isClaimSubmitting = false;
+        btnSubmitClaim.disabled = false;
+        btnSubmitClaim.classList.remove('opacity-50', 'pointer-events-none');
+        btnSubmitClaim.innerHTML = '<span>Kirim Klaim Pembayaran</span><i class="fa-light fa-arrow-right text-xs"></i>';
+        if (nameWarned) {
+            claimRealName.focus();
+            return;
+        }
+
         isClaimSubmitting = true;
         btnSubmitClaim.disabled = true;
         btnSubmitClaim.classList.add('opacity-50', 'pointer-events-none');
@@ -2469,6 +2530,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     'Accept': 'application/json',
                 },
                 body: JSON.stringify({
+                    real_name: realName,
                     payer_name: name,
                     payment_method: method,
                     items: selected,
@@ -2851,7 +2913,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         ${initial}
                     </div>
                     <div class="min-w-0">
-                        <span class="font-bold text-zinc-900 text-xs sm:text-sm block truncate">${claim.payer_name}</span>
+                        <span class="font-bold text-zinc-900 text-xs sm:text-sm block truncate">${escapeHtml(claim.real_name || claim.payer_name)}${claim.real_name && claim.real_name !== claim.payer_name ? ` <span class="font-medium text-zinc-500">&middot; alias ${escapeHtml(claim.payer_name)}</span>` : ''}</span>
                         <div class="mt-0.5">${methodBadge}</div>
                     </div>
                 </div>
@@ -3174,7 +3236,7 @@ document.addEventListener('DOMContentLoaded', function () {
         // Payer Initial & Name
         const initial = (data.payer_name || 'U').trim().charAt(0).toUpperCase();
         document.getElementById('detailPayerInitial').innerText = initial;
-        document.getElementById('detailPayerName').innerText = data.payer_name;
+        document.getElementById('detailPayerName').innerText = (data.real_name && data.real_name !== data.payer_name) ? `${data.real_name} (alias: ${data.payer_name})` : data.payer_name;
         document.getElementById('detailTimestamp').innerText = `${data.created_at_formatted} (${data.created_at_relative})`;
 
         // Status Badge
@@ -3284,7 +3346,7 @@ document.addEventListener('DOMContentLoaded', function () {
             const c = activeClaimData;
             let text = `*Rincian Pembayaran PayMe*\n`;
             text += `Tagihan: {{ $bill->title }}\n`;
-            text += `Nama: ${c.payer_name}\n`;
+            text += `Nama: ${c.real_name || c.payer_name}\n`;
             text += `Status: ${c.status === 'confirmed' ? 'Lunas Terkonfirmasi ✅' : 'Menunggu Konfirmasi ⏳'}\n`;
             text += `Metode: ${c.payment_method.toUpperCase()}\n`;
             text += `Waktu: ${c.created_at_formatted}\n\n`;

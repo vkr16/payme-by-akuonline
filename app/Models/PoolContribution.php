@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['pool_id', 'payer_name', 'amount', 'payment_method', 'is_anonymous', 'status', 'confirmed_at'])]
+#[Fillable(['pool_id', 'payer_name', 'real_name', 'amount', 'payment_method', 'is_anonymous', 'status', 'confirmed_at'])]
 class PoolContribution extends Model
 {
     use HasFactory;
@@ -27,7 +27,15 @@ class PoolContribution extends Model
     }
 
     /**
-     * Name shown to other participants (anonymous contributors are masked).
+     * Name for the host: the real name when known, otherwise the alias.
+     */
+    public function getHostNameAttribute(): string
+    {
+        return $this->real_name ?: $this->payer_name;
+    }
+
+    /**
+     * Name shown to other participants: the alias (`payer_name`), masked when anonymous.
      */
     public function getPublicNameAttribute(): string
     {
