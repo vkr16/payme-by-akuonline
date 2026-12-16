@@ -181,6 +181,31 @@ class PoolController extends Controller
         return $this->respondAfterReview($pool, 'Pembayaran dari '.$contribution->payer_name.' dikonfirmasi.');
     }
 
+    /**
+     * Host revokes a confirmation: the contribution goes back to "pending".
+     */
+    public function unconfirm(string $slug, int $contributionId): JsonResponse
+    {
+        $pool = $this->ownedPool($slug);
+        $pool->load('contributions');
+        $contribution = $pool->contributions->where('status', 'confirmed')->firstWhere('id', $contributionId);
+        abort_if($contribution === null, 404);
+
+        // Remember if the pool was auto-closed by hitting its target, so it can reopen.
+        $closedByTarget = $pool->status === 'closed' && $pool->auto_close && $pool->hasReachedTarget();
+
+        $contribution->update(['status' => 'pending', 'confirmed_at' => null]);
+        $pool->load('contributions');
+
+        $message = 'Konfirmasi dari '.$contribution->payer_name.' dibatalkan.';
+        if ($closedByTarget && ! $pool->hasReachedTarget() && ! $pool->isExpired()) {
+            $pool->update(['status' => 'active']);
+            $message .= ' Kumpul dana dibuka kembali karena target belum tercapai.';
+        }
+
+        return $this->summaryResponse($pool, $message);
+    }
+
     public function batchConfirm(Request $request, string $slug): JsonResponse
     {
         $pool = $this->ownedPool($slug);
@@ -260,6 +285,11 @@ class PoolController extends Controller
             $message .= ' Target tercapai, kumpul dana ditutup otomatis.';
         }
 
+        return $this->summaryResponse($pool, $message);
+    }
+
+    private function summaryResponse(Pool $pool, string $message): JsonResponse
+    {
         return response()->json([
             'success' => true,
             'message' => $message,
