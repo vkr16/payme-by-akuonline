@@ -148,6 +148,7 @@
                     <label for="realName" class="block text-xs font-bold text-zinc-700 mb-1.5">Nama pembayar <span class="text-rose-500">*</span></label>
                     <input type="text" id="realName" maxlength="100" autocomplete="name" placeholder="Nama aslimu" class="{{ $field }}">
                     <p class="mt-1 text-[11px] text-zinc-500">Hanya host yang bisa melihat nama ini, supaya transfermu mudah dikenali.</p>
+                    <p id="realNameWarn" class="hidden mt-1.5 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-medium text-amber-900"><i class="fa-light fa-triangle-exclamation text-amber-600 mr-1"></i><span>Pastikan nama aslimu dapat dikenali oleh host agar konfirmasi transaksi lebih mudah. Kalau sudah benar, kirim lagi untuk melanjutkan.</span></p>
                 </div>
 
                 <div id="aliasWrap">
@@ -385,6 +386,34 @@
         anonEl.addEventListener('change', () => { aliasWrap.classList.toggle('hidden', anonEl.checked); });
     })();
 
+    // Awareness only: on submit, warn once when the name looks like a nickname; a second tap proceeds.
+    let warnedName = null;
+    async function nameNeedsWarning(name) {
+        const warn = document.getElementById('realNameWarn');
+        if (warnedName === name) return false;
+        try {
+            // Never keep the payer waiting: give up after 8s and let the submit continue.
+            const ctrl = new AbortController();
+            const abortTimer = setTimeout(() => ctrl.abort(), 8000);
+            const res = await fetch('/name-check', {
+                signal: ctrl.signal,
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '' },
+                body: JSON.stringify({ name }),
+            });
+            clearTimeout(abortTimer);
+            const data = await res.json();
+            if (data.plausible === false) {
+                warnedName = name;
+                warn.classList.remove('hidden');
+                return true;
+            }
+        } catch (e) { /* awareness only; ignore failures */ }
+        warn.classList.add('hidden');
+        return false;
+    }
+    document.getElementById('realName').addEventListener('input', () => document.getElementById('realNameWarn').classList.add('hidden'));
+
     const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
     const $ = (id) => document.getElementById(id);
     const rupiah = (n) => 'Rp ' + Math.round(n).toLocaleString('id-ID');
@@ -476,6 +505,13 @@
         if (t.id === 'btnProceed') {
             showError('');
             if ($('realName').value.trim().length < 2) { showError('Nama pembayar wajib diisi.'); return; }
+            const proceedHtml = t.innerHTML;
+            t.disabled = true;
+            t.innerHTML = '<div class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div><span>Memeriksa nama...</span>';
+            const needsWarning = await nameNeedsWarning($('realName').value.trim());
+            t.disabled = false;
+            t.innerHTML = proceedHtml;
+            if (needsWarning) { $('realName').focus(); return; }
             const { ok, data } = await post(`/p/${slug}/calculate`, { amount: currentAmount() });
             if (!ok) { showError(data.message || 'Nominal tidak valid.'); return; }
             $('payTotal').textContent = rupiah(data.total_payable);

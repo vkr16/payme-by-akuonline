@@ -704,6 +704,7 @@
                 </label>
                 <input type="text" id="claimRealName" required maxlength="100" autocomplete="name" placeholder="Contoh: Budi Prasetyo" class="touch-target w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-zinc-300 rounded-xl focus:outline-none focus:border-emerald-700 text-zinc-900 font-medium">
                 <p class="text-[11px] text-zinc-500">Hanya host yang bisa melihat nama ini, supaya transfermu mudah dikenali.</p>
+                <p id="claimRealNameWarn" class="hidden mt-1.5 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-medium text-amber-900"><i class="fa-light fa-triangle-exclamation text-amber-600 mr-1"></i><span>Pastikan nama aslimu dapat dikenali oleh host agar konfirmasi transaksi lebih mudah. Kalau sudah benar, kirim lagi untuk melanjutkan.</span></p>
             </div>
 
             <!-- Alias (public) -->
@@ -1213,6 +1214,35 @@ document.addEventListener('DOMContentLoaded', function () {
     let claimAliasEdited = false;
     claimRealName.addEventListener('input', () => { if (!claimAliasEdited) claimPayerName.value = claimRealName.value; });
     claimPayerName.addEventListener('input', () => { claimAliasEdited = claimPayerName.value.trim() !== '' && claimPayerName.value !== claimRealName.value; });
+
+    // Awareness only: on submit, warn once when the name looks like a nickname; a second tap proceeds.
+    let claimWarnedName = null;
+    async function claimNameNeedsWarning(name) {
+        const warn = document.getElementById('claimRealNameWarn');
+        if (claimWarnedName === name) return false;
+        try {
+            // Never keep the payer waiting: give up after 8s and let the submit continue.
+            const ctrl = new AbortController();
+            const abortTimer = setTimeout(() => ctrl.abort(), 8000);
+            const res = await fetch('/name-check', {
+                signal: ctrl.signal,
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '' },
+                body: JSON.stringify({ name }),
+            });
+            clearTimeout(abortTimer);
+            const data = await res.json();
+            if (data.plausible === false) {
+                claimWarnedName = name;
+                warn.classList.remove('hidden');
+                return true;
+            }
+        } catch (e) { /* awareness only; ignore failures */ }
+        warn.classList.add('hidden');
+        return false;
+    }
+    document.getElementById('claimRealName').addEventListener('input', () => document.getElementById('claimRealNameWarn').classList.add('hidden'));
+
     const claimPaymentMethod = document.getElementById('claimPaymentMethod');
     const claimAmountPreview = document.getElementById('claimAmountPreview');
     const claimModalAlert = document.getElementById('claimModalAlert');
@@ -2465,6 +2495,21 @@ document.addEventListener('DOMContentLoaded', function () {
                 claimCustomAmount.focus();
                 return;
             }
+        }
+
+        // AI awareness check (non-blocking after the first warning), with a loading state on the button.
+        isClaimSubmitting = true;
+        btnSubmitClaim.disabled = true;
+        btnSubmitClaim.classList.add('opacity-50', 'pointer-events-none');
+        btnSubmitClaim.innerHTML = '<div class="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"></div><span>Memeriksa nama...</span>';
+        const nameWarned = await claimNameNeedsWarning(realName);
+        isClaimSubmitting = false;
+        btnSubmitClaim.disabled = false;
+        btnSubmitClaim.classList.remove('opacity-50', 'pointer-events-none');
+        btnSubmitClaim.innerHTML = '<span>Kirim Klaim Pembayaran</span><i class="fa-light fa-arrow-right text-xs"></i>';
+        if (nameWarned) {
+            claimRealName.focus();
+            return;
         }
 
         isClaimSubmitting = true;

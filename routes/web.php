@@ -11,6 +11,7 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\BillController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InstantQrController;
+use App\Http\Controllers\NameCheckController;
 use App\Http\Controllers\PaymentMethodController;
 use App\Http\Controllers\PoolController;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +24,8 @@ Route::get('/', function () {
 Route::get('/design-guide', function () {
     return view('design-guide');
 })->name('design.guide');
+
+Route::post('/name-check', NameCheckController::class)->name('name.check')->middleware('throttle:30,1');
 
 // Public Bill & Payment Interaction Routes
 Route::get('/b/{slug}', [BillController::class, 'show'])->name('bills.show');
