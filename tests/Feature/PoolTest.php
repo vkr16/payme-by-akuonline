@@ -6,6 +6,7 @@ use App\Models\Pool;
 use App\Models\PoolContribution;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\TestCase;
 
 class PoolTest extends TestCase
@@ -421,5 +422,35 @@ class PoolTest extends TestCase
         $this->app['auth']->forgetGuards();
         $this->get(route('pools.show', $pool->slug))
             ->assertSee('Sultan Warteg')->assertDontSee('Budi Santoso');
+    }
+
+    public function test_host_sees_claim_time_in_wib_on_pending_contributions(): void
+    {
+        $host = User::factory()->create();
+        $pool = Pool::factory()->create(['user_id' => $host->id]);
+        Carbon::setTestNow('2026-12-10 07:30:00'); // UTC
+        PoolContribution::create(['pool_id' => $pool->id, 'payer_name' => 'Budi', 'amount' => 20000, 'status' => 'pending']);
+        Carbon::setTestNow('2026-12-10 08:00:00');
+
+        $this->actingAs($host)->get(route('pools.show', $pool->slug))
+            ->assertSee('10 Des, 14:30 WIB', false);
+
+        Carbon::setTestNow();
+    }
+
+    public function test_claim_time_on_confirmed_contributions_is_host_only(): void
+    {
+        $host = User::factory()->create();
+        $pool = Pool::factory()->create(['user_id' => $host->id]);
+        Carbon::setTestNow('2026-12-10 07:30:00');
+        PoolContribution::create(['pool_id' => $pool->id, 'payer_name' => 'Budi', 'amount' => 20000, 'status' => 'confirmed', 'confirmed_at' => '2026-12-10 08:05:00']);
+
+        $this->actingAs($host)->get(route('pools.show', $pool->slug))
+            ->assertSee('10 Des, 14:30 WIB', false)->assertSee('dikonfirmasi 10 Des, 15:05 WIB', false);
+
+        $this->app['auth']->forgetGuards();
+        $this->get(route('pools.show', $pool->slug))->assertDontSee('14:30 WIB', false);
+
+        Carbon::setTestNow();
     }
 }

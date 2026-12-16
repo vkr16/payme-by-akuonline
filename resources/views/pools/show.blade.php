@@ -8,6 +8,8 @@
 @section('content')
 @php
     $fmt = fn ($n) => 'Rp '.number_format((float) $n, 0, ',', '.');
+    // Exact claim time in WIB so the host knows roughly when to check the mutation.
+    $claimTime = fn ($d) => $d->copy()->timezone('Asia/Jakarta')->locale('id')->translatedFormat('j M, H:i').' WIB';
     $confirmed = $pool->contributions->where('status', 'confirmed')->sortByDesc('confirmed_at');
     $pending = $pool->contributions->where('status', 'pending')->sortBy('created_at');
     $progress = $pool->progress_percentage;
@@ -271,7 +273,7 @@
                 <div data-row data-name="{{ $c->host_name }}" data-amount-label="{{ $fmt($c->amount) }}" class="flex items-center justify-between gap-3 py-2.5 border-t border-zinc-100 first:border-t-0">
                     <div class="text-xs">
                         <div class="font-bold text-zinc-900">{{ $c->host_name }}@if($c->real_name && $c->real_name !== $c->payer_name) <span class="font-medium text-zinc-500">&middot; alias {{ $c->payer_name }}</span>@endif @if($c->is_anonymous)<span class="inline-flex items-center gap-1 px-1.5 rounded-md text-[11px] font-semibold bg-zinc-100 text-zinc-500 border border-zinc-200 align-middle" title="Namamu disembunyikan dari peserta lain"><i class="fa-light fa-user-secret text-[11px]"></i>Anonim</span>@endif</div>
-                        <div class="text-zinc-500 tabular-nums">{{ $fmt($c->amount) }} &bull; {{ $c->created_at->locale('id')->diffForHumans() }}</div>
+                        <div class="text-zinc-500 tabular-nums">{{ $fmt($c->amount) }} &bull; <span class="font-semibold text-zinc-700">{{ $claimTime($c->created_at) }}</span> <span class="text-zinc-400">({{ $c->created_at->locale('id')->diffForHumans() }})</span></div>
                     </div>
                     <div class="flex items-center gap-1.5">
                         <button type="button" data-confirm="{{ $c->id }}" class="touch-target px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold cursor-pointer">Konfirmasi</button>
@@ -292,7 +294,10 @@
         </h2>
         @forelse($confirmed as $c)
             <div @if($isHost) data-row data-name="{{ $c->host_name }}" data-amount-label="{{ $fmt($c->amount) }}" @endif class="flex items-center justify-between gap-2 py-2 border-t border-zinc-100 first:border-t-0 text-xs">
-                <span class="font-semibold text-zinc-800">@if($isHost){{ $c->host_name }}@if($c->real_name && $c->real_name !== $c->payer_name) <span class="font-medium text-zinc-500">&middot; alias {{ $c->payer_name }}</span>@endif @else{{ $c->public_name }}@endif @if($isHost && $c->is_anonymous)<span class="inline-flex items-center gap-1 px-1.5 rounded-md text-[11px] font-semibold bg-zinc-100 text-zinc-500 border border-zinc-200 align-middle" title="Namamu disembunyikan dari peserta lain"><i class="fa-light fa-user-secret text-[11px]"></i>Anonim</span>@endif</span>
+                <div class="min-w-0">
+                    <span class="font-semibold text-zinc-800">@if($isHost){{ $c->host_name }}@if($c->real_name && $c->real_name !== $c->payer_name) <span class="font-medium text-zinc-500">&middot; alias {{ $c->payer_name }}</span>@endif @else{{ $c->public_name }}@endif @if($isHost && $c->is_anonymous)<span class="inline-flex items-center gap-1 px-1.5 rounded-md text-[11px] font-semibold bg-zinc-100 text-zinc-500 border border-zinc-200 align-middle" title="Namamu disembunyikan dari peserta lain"><i class="fa-light fa-user-secret text-[11px]"></i>Anonim</span>@endif</span>
+                    @if($isHost)<div class="text-[11px] text-zinc-500 tabular-nums">Klaim <span class="font-semibold text-zinc-700">{{ $claimTime($c->created_at) }}</span>@if($c->confirmed_at) &bull; dikonfirmasi {{ $claimTime($c->confirmed_at) }}@endif</div>@endif
+                </div>
                 <span class="flex items-center gap-2">
                     <span class="font-bold text-emerald-900 tabular-nums">{{ $fmt($c->amount) }}</span>
                     @if($isHost)
@@ -339,7 +344,7 @@
                             <input type="checkbox" class="pool-batch-item rounded-lg h-4 w-4 border-zinc-300 cursor-pointer accent-emerald-800" value="{{ $c->id }}" data-amount="{{ (float) $c->amount }}" checked>
                             <span class="flex-1 min-w-0 text-xs">
                                 <span class="font-bold text-zinc-900 block truncate">{{ $c->host_name }} @if($c->is_anonymous)<span class="inline-flex items-center gap-1 px-1.5 rounded-md text-[11px] font-semibold bg-zinc-100 text-zinc-500 border border-zinc-200 align-middle" title="Namamu disembunyikan dari peserta lain"><i class="fa-light fa-user-secret text-[11px]"></i>Anonim</span>@endif</span>
-                                <span class="text-[11px] text-zinc-500">{{ $c->created_at->locale('id')->diffForHumans() }}</span>
+                                <span class="text-[11px] text-zinc-500"><span class="font-semibold text-zinc-700">{{ $claimTime($c->created_at) }}</span> ({{ $c->created_at->locale('id')->diffForHumans() }})</span>
                             </span>
                             <span class="text-xs font-bold text-zinc-900 tabular-nums">{{ $fmt($c->amount) }}</span>
                         </label>
