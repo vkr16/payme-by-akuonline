@@ -352,7 +352,8 @@ class Bill extends Model
         $urls = [];
         foreach ($this->getReceiptImagePaths() as $path) {
             if ($path && Storage::disk('public')->exists($path)) {
-                $urls[] = Storage::disk('public')->url($path);
+                // asset() follows the current request host/scheme, unlike the APP_URL-based disk url().
+                $urls[] = asset('storage/'.ltrim($path, '/'));
             }
         }
 
