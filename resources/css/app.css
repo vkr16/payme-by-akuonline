@@ -684,6 +684,8 @@ body[data-shell] .shell-main {
     flex-direction: column;
     gap: 1rem;
 }
+/* Children must scroll with the body, never shrink: overflow-hidden boxes would collapse to a line. */
+.modal-body > * { flex-shrink: 0; }
 .modal-foot {
     flex-shrink: 0;
     display: flex;
