@@ -4,6 +4,8 @@
 @section('page_title', 'QR Instant')
 @section('meta_description', 'Generate QRIS Dinamis Instan dengan nominal terkunci tanpa buat tagihan.')
 
+@section('has_mobile_heading', '1')
+
 @section('content')
 <div class="space-y-6 max-w-5xl mx-auto pb-16">
 
@@ -26,7 +28,7 @@
                 <div>
                     <h1 class="text-xl sm:text-2xl font-extrabold text-zinc-900 tracking-tight flex items-center gap-2">
                         <span>QR Instant</span>
-                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-800">
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-800">
                             <span>New</span>
                         </span>
                     </h1>
@@ -54,7 +56,7 @@
             <div>
                 <h2 class="text-lg font-bold text-zinc-900">Unggah QRIS Pertamamu</h2>
                 <p class="text-xs sm:text-sm text-zinc-500 mt-1 leading-relaxed">
-                    Untuk menggunakan fitur QR Instant, unggah gambar QRIS statis merchant Anda (GoPay, ShopeePay, BCA, dll). QRIS akan otomatis tersimpan di akun Anda sehingga untuk transaksi berikutnya langsung instan tanpa upload lagi!
+                    Untuk menggunakan fitur QR Instant, unggah gambar QRIS statis merchant kamu (GoPay, ShopeePay, BCA, dll). QRIS akan otomatis tersimpan di akunmu sehingga untuk transaksi berikutnya langsung instan tanpa upload lagi!
                 </p>
             </div>
 
@@ -63,19 +65,19 @@
                 @csrf
                 <div>
                     <label class="block text-xs font-bold text-zinc-700 mb-1.5">
-                        Pilih Gambar QRIS Statis Merchant Anda
+                        Pilih Gambar QRIS Statis Merchant Kamu
                     </label>
                     <label class="relative flex flex-col items-center justify-center p-6 rounded-xl border-2 border-dashed border-zinc-300 hover:border-emerald-600 bg-zinc-50/50 hover:bg-emerald-50/20 cursor-pointer transition-all">
                         <i class="fa-light fa-cloud-arrow-up text-2xl text-zinc-400 mb-2"></i>
                         <span class="text-xs font-semibold text-zinc-700">Klik untuk pilih gambar QRIS</span>
-                        <span class="text-[11px] text-zinc-400 mt-0.5">JPG, PNG, atau WebP (maks. 10MB)</span>
+                        <span class="text-xs text-zinc-500 mt-0.5">JPG, PNG, atau WebP (maks. 10MB)</span>
                         <input type="file" id="onboardFileInput" accept="image/*" class="sr-only">
                     </label>
                     <div id="onboardDetectStatus" class="hidden mt-2 p-2.5 rounded-lg text-xs"></div>
                 </div>
 
                 <div class="pt-2">
-                    <label class="block text-xs font-bold text-zinc-700 mb-1.5">
+                    <label for="onboardPayload" class="block text-xs font-bold text-zinc-700 mb-1.5">
                         Kode QRIS (Auto-detected dari gambar atau paste manual)
                     </label>
                     <textarea id="onboardPayload" name="payload" rows="2" placeholder="00020101021126..." class="w-full text-xs font-mono p-3 rounded-xl border border-zinc-300 focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 bg-zinc-50/50 focus:bg-white resize-none"></textarea>
@@ -83,11 +85,11 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-zinc-700 mb-1">Nama Merchant</label>
+                        <label for="onboardMerchantName" class="block text-xs font-bold text-zinc-700 mb-1">Nama Merchant</label>
                         <input type="text" id="onboardMerchantName" name="merchant_name" placeholder="cth: Kopi Senja" class="w-full text-xs p-2.5 rounded-xl border border-zinc-300 focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-zinc-700 mb-1">Kota Merchant</label>
+                        <label for="onboardMerchantCity" class="block text-xs font-bold text-zinc-700 mb-1">Kota Merchant</label>
                         <input type="text" id="onboardMerchantCity" name="merchant_city" placeholder="cth: Jakarta Selatan" class="w-full text-xs p-2.5 rounded-xl border border-zinc-300 focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700">
                     </div>
                 </div>
@@ -108,12 +110,12 @@
                 <!-- 1. Pilihan QRIS Aktif -->
                 <div class="card-solid rounded-2xl p-5 space-y-3">
                     <div class="flex items-center justify-between">
-                        <label class="text-xs font-bold text-zinc-700 flex items-center gap-1.5 uppercase tracking-wider">
+                        <label class="text-xs font-bold text-zinc-700 flex items-center gap-1.5">
                             <i class="fa-light fa-store text-emerald-700"></i>
                             <span>Tujuan Pembayaran (QRIS Aktif)</span>
                         </label>
                         @if($qrisList->count() > 1)
-                            <span class="text-[11px] text-zinc-400 font-medium">Klik untuk ganti</span>
+                            <span class="text-xs text-zinc-500 font-medium">Klik untuk ganti</span>
                         @endif
                     </div>
 
@@ -130,7 +132,7 @@
                                     <i class="fa-light {{ $qris->id === ($defaultQris?->id ?? null) ? 'fa-circle-check text-emerald-700' : 'fa-circle text-zinc-300' }} text-xs"></i>
                                     <div>
                                         <div class="font-bold leading-tight">{{ $qris->merchant_name ?: $user->name }}</div>
-                                        <div class="text-[11px] text-zinc-400 leading-tight">{{ $qris->merchant_city ?: 'Indonesia' }}</div>
+                                        <div class="text-xs text-zinc-500 leading-tight">{{ $qris->merchant_city ?: 'Indonesia' }}</div>
                                     </div>
                                 </button>
                             @endforeach
@@ -147,8 +149,8 @@
                                     <div class="text-xs text-zinc-500" id="currentMerchantCityDisplay">{{ ($defaultQris?->merchant_city ?: 'Indonesia') . ' • Host: ' . $user->name }}</div>
                                 </div>
                             </div>
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200/60">
-                                <i class="fa-light fa-check text-[11px]"></i> Default
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200/60">
+                                <i class="fa-light fa-check text-xs"></i> Default
                             </span>
                         </div>
                     @endif
@@ -158,16 +160,16 @@
                 <div class="card-solid rounded-2xl p-5 sm:p-6 space-y-4">
                     <div>
                         <div class="flex items-center justify-between mb-2">
-                            <label for="amountInput" class="text-xs font-bold text-zinc-700 uppercase tracking-wider flex items-center gap-1.5">
+                            <label for="amountInput" class="text-xs font-bold text-zinc-700 flex items-center gap-1.5">
                                 <i class="fa-light fa-money-bill-wave text-emerald-700"></i>
                                 <span>Nominal Pembayaran</span>
                             </label>
-                            <span class="text-[11px] text-zinc-400">Nominal pas terkunci di QR</span>
+                            <span class="text-xs text-zinc-500">Nominal pas terkunci di QR</span>
                         </div>
 
                         <!-- Big Input with Rp prefix -->
                         <div class="relative rounded-2xl border-2 border-emerald-800/40 focus-within:border-emerald-800 focus-within:ring-2 focus-within:ring-emerald-800/20 bg-zinc-50/30 transition-all">
-                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-lg sm:text-xl font-extrabold text-zinc-400 select-none">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-lg sm:text-xl font-extrabold text-zinc-500 select-none">
                                 Rp
                             </span>
                             <input type="text"
@@ -186,7 +188,7 @@
                                 <i class="fa-light fa-comment-dots text-zinc-400"></i>
                                 <span>Keterangan / Catatan (Opsional)</span>
                             </span>
-                            <span class="text-[11px] text-zinc-400 font-normal">Maks. 50 karakter</span>
+                            <span class="text-xs text-zinc-500 font-normal">Maks. 50 karakter</span>
                         </label>
                         <input type="text"
                             id="noteInput"
@@ -201,8 +203,8 @@
                     <i class="fa-light fa-shield-check text-emerald-700 text-base mt-0.5 flex-shrink-0"></i>
                     <div class="space-y-1">
                         <span class="font-bold block">Tanpa Tagihan & Tanpa Potongan</span>
-                        <p class="text-emerald-800/90 leading-relaxed text-[11px]">
-                            Fitur ini murni mengonversi QRIS statis menjadi QRIS dinamis ber-nominal pas secara instan. Uang langsung masuk 100% ke rekening Anda tanpa perantara dan tanpa potongan apapun.
+                        <p class="text-emerald-800/90 leading-relaxed text-xs">
+                            Fitur ini murni mengonversi QRIS statis menjadi QRIS dinamis ber-nominal pas secara instan. Uang langsung masuk 100% ke rekeningmu tanpa perantara dan tanpa potongan apapun.
                         </p>
                     </div>
                 </div>
@@ -222,8 +224,8 @@
                             </div>
                             <span class="text-xs font-bold tracking-tight">PayMe • QRIS DINAMIS</span>
                         </div>
-                        <span class="inline-flex items-center gap-1 text-[11px] text-emerald-200 font-medium">
-                            <i class="fa-light fa-lock text-[11px]"></i> Nominal Terkunci
+                        <span class="inline-flex items-center gap-1 text-xs text-emerald-200 font-medium">
+                            <i class="fa-light fa-lock text-xs"></i> Nominal Terkunci
                         </span>
                     </div>
 
@@ -232,13 +234,13 @@
 
                         <!-- Merchant Info & Note -->
                         <div class="space-y-1">
-                            <span class="text-[11px] font-bold text-zinc-400 tracking-wider uppercase block">Tujuan Pembayaran</span>
+                            <span class="text-xs font-bold text-zinc-500 tracking-wider uppercase block">Tujuan Pembayaran</span>
                             <h2 class="text-base font-extrabold text-zinc-900" id="cardMerchantName">{{ $defaultQris?->merchant_name ?: $user->name }}</h2>
                             <p class="text-xs text-zinc-500" id="cardMerchantCity">{{ ($defaultQris?->merchant_city ?: 'Indonesia') . ' • Host: ' . $user->name }}</p>
 
                             <div id="cardNoteContainer" class="hidden pt-1">
                                 <span id="cardNoteBadge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/60">
-                                    <i class="fa-light fa-tag text-[11px]"></i>
+                                    <i class="fa-light fa-tag text-xs"></i>
                                     <span id="cardNoteText"></span>
                                 </span>
                             </div>
@@ -249,7 +251,7 @@
                             <!-- Empty / Zero Amount Placeholder -->
                             <div id="qrEmptyPlaceholder" class="text-center p-4 space-y-2">
                                 <i class="fa-light fa-qrcode text-5xl text-zinc-300"></i>
-                                <p class="text-xs text-zinc-400 font-medium leading-relaxed">
+                                <p class="text-xs text-zinc-500 font-medium leading-relaxed">
                                     Ketik nominal di samping untuk memunculkan QRIS Dinamis
                                 </p>
                             </div>
@@ -260,11 +262,11 @@
 
                         <!-- Grand Total Display -->
                         <div class="space-y-1 pt-1">
-                            <span class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">Total yang Harus Dibayar</span>
+                            <span class="text-xs font-bold text-zinc-500 block">Total yang Harus Dibayar</span>
                             <div class="text-3xl font-extrabold text-emerald-800 tabular-nums" id="cardNominalDisplay">
                                 Rp 0
                             </div>
-                            <span class="text-[11px] text-zinc-400 block">
+                            <span class="text-xs text-zinc-500 block">
                                 Scan via BCA, Mandiri, BRI, GoPay, OVO, ShopeePay, DANA dll.
                             </span>
                         </div>
@@ -323,12 +325,14 @@
     <!-- Close Button Top Right -->
     <button type="button"
         id="btnCloseFullscreen"
+        aria-label="Tutup"
+        data-modal-close
         class="absolute top-4 right-4 touch-target w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xl transition-all cursor-pointer">
         <i class="fa-light fa-xmark"></i>
     </button>
 
     <!-- Modal Content Card -->
-    <div class="w-full max-w-sm bg-white rounded-2xl p-6 sm:p-8 text-center space-y-5 shadow-xl relative animate-in fade-in zoom-in-95 duration-200">
+    <div class="w-full max-w-sm bg-white rounded-2xl p-6 sm:p-8 text-center space-y-5 shadow-xl relative duration-200">
 
         <!-- Top Emerald Badge -->
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
@@ -352,9 +356,9 @@
 
         <!-- Giant Nominal Display -->
         <div class="space-y-1">
-            <span class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">Nominal Terkunci</span>
+            <span class="text-xs font-bold text-zinc-500 block">Nominal Terkunci</span>
             <div class="text-4xl font-extrabold text-emerald-800 tabular-nums" id="fsNominalDisplay">Rp 0</div>
-            <p class="text-xs text-zinc-400 pt-1">
+            <p class="text-xs text-zinc-500 pt-1">
                 Scan dengan QRIS scanner di aplikasi mobile banking atau e&dash;wallet anda.
             </p>
         </div>
@@ -479,7 +483,7 @@ document.addEventListener('DOMContentLoaded', function () {
             formData.append('is_default', '1');
 
             try {
-                if (window.Notiflix) Notiflix.Loading.pulse('Menyimpan QRIS Anda...');
+                if (window.Notiflix) Notiflix.Loading.pulse('Menyimpan QRIS kamu...');
                 const res = await fetch("{{ route('payment_methods.qris.store') }}", {
                     method: 'POST',
                     headers: {

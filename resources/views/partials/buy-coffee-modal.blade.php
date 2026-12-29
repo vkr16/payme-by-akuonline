@@ -5,7 +5,7 @@
     <div class="modal-panel is-narrow">
         <div class="modal-handle" aria-hidden="true"><span></span></div>
         <div class="modal-head">
-            <span class="text-xs font-bold text-zinc-400 uppercase tracking-wider">Dukung PayMe</span>
+            <span class="text-xs font-bold text-zinc-500">Dukung PayMe</span>
             <button type="button" onclick="window.closeBuyCoffeeModal()" class="modal-close" aria-label="Tutup modal">
                 <i class="fa-light fa-xmark text-sm"></i>
             </button>
@@ -28,11 +28,11 @@
         <div id="coffeeQrisCardArea" class="p-3.5 sm:p-4 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-3 text-center relative overflow-hidden">
             <!-- Merchant Detail -->
             <div class="space-y-0.5 border-b border-zinc-200/60 pb-2.5">
-                <div class="text-[11px] text-zinc-400 font-bold uppercase tracking-wider">QRIS</div>
+                <div class="text-xs text-zinc-500 font-bold">QRIS</div>
                 <div class="text-sm font-extrabold text-zinc-900 leading-tight">
                     AkuOnline IT Services
                 </div>
-                <div class="text-[11px] text-zinc-500 font-medium">
+                <div class="text-xs text-zinc-500 font-medium">
                     KOTA TANGERANG
                 </div>
             </div>
@@ -44,11 +44,11 @@
 
             <!-- Nominal Badge & Info -->
             <div class="pt-0.5 space-y-1">
-                <div class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-800 bg-emerald-100/70 px-2.5 py-0.5 rounded-full border border-emerald-200/70">
-                    <i class="fa-light fa-sparkles text-[11px]"></i>
+                <div class="inline-flex items-center gap-1 text-xs font-bold text-emerald-800 bg-emerald-100/70 px-2.5 py-0.5 rounded-full border border-emerald-200/70">
+                    <i class="fa-light fa-sparkles text-xs"></i>
                     Nominal Bebas
                 </div>
-                <p class="text-[11px] text-zinc-500 leading-relaxed">
+                <p class="text-xs text-zinc-500 leading-relaxed">
                     Scan via BCA, Mandiri, BRI, BNI, GoPay, OVO, ShopeePay, DANA, dll.
                 </p>
             </div>
@@ -198,7 +198,7 @@
                     ctx.font = `${9 * scale}px "Plus Jakarta Sans", sans-serif`;
                     ctx.fillText('Scan via BCA, Mandiri, BRI, GoPay, OVO, ShopeePay, DANA dll.', cardWidth / 2, amountY + (48 * scale));
                     ctx.fillStyle = '#059669';
-                    ctx.fillText('Terima kasih banyak atas apresiasi & dukunganmu! ❤️', cardWidth / 2, amountY + (63 * scale));
+                    ctx.fillText('Terima kasih banyak atas apresiasi & dukunganmu!', cardWidth / 2, amountY + (63 * scale));
 
                     // Outer Border
                     ctx.strokeStyle = '#E4E4E7';

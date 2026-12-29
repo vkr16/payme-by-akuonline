@@ -2,7 +2,7 @@
 
 @section('title', 'Kelola Rekening & QRIS - PayMe')
 @section('page_title', 'Rekening & QRIS')
-@section('meta_description', 'Kelola daftar QRIS statis dan rekening bank atau e-wallet Anda untuk tagihan patungan PayMe.')
+@section('meta_description', 'Kelola daftar QRIS statis dan rekening bank atau e-wallet kamu untuk tagihan patungan PayMe.')
 
 @section('styles')
 <style>
@@ -32,20 +32,20 @@
                     <span>Dashboard</span>
                 </a>
                 <span class="text-zinc-300">&bull;</span>
-                <span class="text-xs font-medium text-zinc-400">Metode Pembayaran</span>
+                <span class="text-xs font-medium text-zinc-500">Metode Pembayaran</span>
             </div>
             <h1 class="hidden lg:block text-xl sm:text-2xl font-extrabold text-zinc-900 tracking-tight">Rekening & QRIS Tersimpan</h1>
             <p class="text-xs sm:text-sm text-zinc-500">
-                Kelola rekening bank, e-wallet, dan QRIS statis untuk menerima pembayaran patungan dari teman-teman Anda.
+                Kelola rekening bank, e-wallet, dan QRIS statis untuk menerima pembayaran patungan dari teman-temanmu.
             </p>
         </div>
 
         <div class="flex items-center justify-end gap-2 shrink-0 self-end md:self-center">
-            <button type="button" onclick="openAddQrisModal()" class="tactile-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-white border border-zinc-300 hover:border-emerald-700 text-zinc-800 hover:text-emerald-800 shadow-2xs transition-all cursor-pointer">
+            <button type="button" onclick="openAddQrisModal()" class="min-h-11 min-w-11 justify-center inline-flex items-center tactile-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-white border border-zinc-300 hover:border-emerald-700 text-zinc-800 hover:text-emerald-800 shadow-2xs transition-all cursor-pointer">
                 <i class="fa-light fa-qrcode text-emerald-700 text-sm"></i>
                 <span>Tambah QRIS</span>
             </button>
-            <button type="button" onclick="openAddBankModal()" class="tactile-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl btn-primary shadow-xs transition-all cursor-pointer">
+            <button type="button" onclick="openAddBankModal()" class="min-h-11 min-w-11 justify-center inline-flex items-center tactile-btn inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl btn-primary shadow-xs transition-all cursor-pointer">
                 <i class="fa-light fa-plus text-xs"></i>
                 <span>Tambah Rekening</span>
             </button>
@@ -60,7 +60,7 @@
         <div class="text-xs leading-relaxed space-y-1">
             <span class="font-bold block text-emerald-900">Konversi QRIS Dinamis Otomatis</span>
             <p class="text-emerald-800/90">
-                QRIS statis Anda (BCA, GoPay, Nobu, ShopeePay, dll.) akan secara otomatis dikonversi oleh PayMe menjadi <strong>QRIS dinamis ber-nominal presisi</strong> saat teman Anda memilih item dan melakukan pembayaran.
+                QRIS statis kamu (BCA, GoPay, Nobu, ShopeePay, dll.) akan secara otomatis dikonversi oleh PayMe menjadi <strong>QRIS dinamis ber-nominal presisi</strong> saat temanmu memilih item dan melakukan pembayaran.
             </p>
         </div>
     </div>
@@ -79,11 +79,11 @@
                     </div>
                     <div>
                         <h2 class="text-sm sm:text-base font-bold text-zinc-900">QRIS Statis Saya</h2>
-                        <p class="text-[11px] text-zinc-400">{{ $qrisList->count() }} QRIS terdaftar</p>
+                        <p class="text-xs text-zinc-500">{{ $qrisList->count() }} QRIS terdaftar</p>
                     </div>
                 </div>
 
-                <button type="button" onclick="openAddQrisModal()" class="tactile-btn text-xs font-bold text-emerald-800 hover:text-emerald-900 px-2.5 py-1.5 rounded-lg bg-emerald-50/80 hover:bg-emerald-100/80 transition-colors">
+                <button type="button" onclick="openAddQrisModal()" class="min-h-11 min-w-11 justify-center inline-flex items-center tactile-btn text-xs font-bold text-emerald-800 hover:text-emerald-900 px-2.5 py-1.5 rounded-lg bg-emerald-50/80 hover:bg-emerald-100/80 transition-colors">
                     + Tambah
                 </button>
             </div>
@@ -99,14 +99,14 @@
                                             {{ $qris->merchant_name ?: 'Merchant QRIS' }}
                                         </span>
                                         @if($qris->is_default)
-                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200" id="default-badge-qris-{{ $qris->id }}">
-                                                <i class="fa-light fa-star text-[11px]"></i>
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200" id="default-badge-qris-{{ $qris->id }}">
+                                                <i class="fa-light fa-star text-xs"></i>
                                                 <span>QRIS Utama</span>
                                             </span>
                                         @endif
                                     </div>
                                     <p class="text-xs text-zinc-500 flex items-center gap-1.5">
-                                        <i class="fa-light fa-location-dot text-[11px] text-zinc-400"></i>
+                                        <i class="fa-light fa-location-dot text-xs text-zinc-400"></i>
                                         <span>{{ $qris->merchant_city ?: 'Indonesia' }}</span>
                                     </p>
                                 </div>
@@ -122,21 +122,21 @@
                                 <div>
                                     @if(!$qris->is_default)
                                         <button type="button" onclick="setDefaultQris({{ $qris->id }})" class="font-semibold text-emerald-800 hover:text-emerald-950 hover:underline flex items-center gap-1">
-                                            <i class="fa-light fa-check-circle text-[11px]"></i>
+                                            <i class="fa-light fa-check-circle text-xs"></i>
                                             <span>Jadikan Utama</span>
                                         </button>
                                     @else
-                                        <span class="text-[11px] text-zinc-400 italic">Default untuk bill baru</span>
+                                        <span class="text-xs text-zinc-500 italic">Default untuk patungan baru</span>
                                     @endif
                                 </div>
 
                                 <div class="flex items-center gap-3">
-                                    <button type="button" onclick="openEditQrisModal({{ json_encode($qris) }})" class="text-zinc-500 hover:text-zinc-900 font-medium transition-colors flex items-center gap-1">
-                                        <i class="fa-light fa-pen text-[11px]"></i>
+                                    <button type="button" onclick="openEditQrisModal({{ json_encode($qris) }})" class="text-zinc-500 hover:text-zinc-900 font-medium transition-colors flex items-center justify-center gap-1 min-h-11 min-w-11 px-1">
+                                        <i class="fa-light fa-pen text-xs"></i>
                                         <span>Edit</span>
                                     </button>
-                                    <button type="button" onclick="deleteQris({{ $qris->id }}, '{{ addslashes($qris->merchant_name) }}')" class="text-zinc-400 hover:text-rose-600 font-medium transition-colors flex items-center gap-1">
-                                        <i class="fa-light fa-trash-can text-[11px]"></i>
+                                    <button type="button" onclick="deleteQris({{ $qris->id }}, '{{ addslashes($qris->merchant_name) }}')" class="text-zinc-500 hover:text-rose-600 font-medium transition-colors flex items-center justify-center gap-1 min-h-11 min-w-11 px-1">
+                                        <i class="fa-light fa-trash-can text-xs"></i>
                                         <span>Hapus</span>
                                     </button>
                                 </div>
@@ -147,16 +147,16 @@
             @else
                 <!-- Empty State QRIS -->
                 <div class="py-10 px-4 text-center rounded-xl bg-zinc-50 border border-dashed border-zinc-200 space-y-3">
-                    <div class="w-12 h-12 rounded-2xl bg-zinc-100 text-zinc-400 flex items-center justify-center mx-auto text-xl">
+                    <div class="w-12 h-12 rounded-2xl bg-zinc-100 text-zinc-500 flex items-center justify-center mx-auto text-xl">
                         <i class="fa-light fa-qrcode"></i>
                     </div>
                     <div class="space-y-1">
                         <h3 class="text-xs sm:text-sm font-bold text-zinc-700">Belum Ada QRIS Tersimpan</h3>
-                        <p class="text-[11px] text-zinc-500 max-w-xs mx-auto">
-                            Unggah QRIS statis toko/usaha Anda sekali saja agar tidak perlu scan ulang setiap kali membuat tagihan patungan.
+                        <p class="text-xs text-zinc-500 max-w-xs mx-auto">
+                            Unggah QRIS statis toko/usahamu sekali saja agar tidak perlu scan ulang setiap kali membuat tagihan patungan.
                         </p>
                     </div>
-                    <button type="button" onclick="openAddQrisModal()" class="tactile-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg btn-primary shadow-xs">
+                    <button type="button" onclick="openAddQrisModal()" class="min-h-11 min-w-11 justify-center inline-flex items-center tactile-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg btn-primary shadow-xs">
                         <i class="fa-light fa-plus text-xs"></i>
                         <span>Unggah QRIS Pertama</span>
                     </button>
@@ -175,11 +175,11 @@
                     </div>
                     <div>
                         <h2 class="text-sm sm:text-base font-bold text-zinc-900">Rekening Bank & E-Wallet</h2>
-                        <p class="text-[11px] text-zinc-400">{{ $bankList->count() }} rekening terdaftar</p>
+                        <p class="text-xs text-zinc-500">{{ $bankList->count() }} rekening terdaftar</p>
                     </div>
                 </div>
 
-                <button type="button" onclick="openAddBankModal()" class="tactile-btn text-xs font-bold text-emerald-800 hover:text-emerald-900 px-2.5 py-1.5 rounded-lg bg-emerald-50/80 hover:bg-emerald-100/80 transition-colors">
+                <button type="button" onclick="openAddBankModal()" class="min-h-11 min-w-11 justify-center inline-flex items-center tactile-btn text-xs font-bold text-emerald-800 hover:text-emerald-900 px-2.5 py-1.5 rounded-lg bg-emerald-50/80 hover:bg-emerald-100/80 transition-colors">
                     + Tambah
                 </button>
             </div>
@@ -195,8 +195,8 @@
                                             {{ $bank->bank_name }}
                                         </span>
                                         @if($bank->is_default)
-                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200" id="default-badge-bank-{{ $bank->id }}">
-                                                <i class="fa-light fa-star text-[11px]"></i>
+                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200" id="default-badge-bank-{{ $bank->id }}">
+                                                <i class="fa-light fa-star text-xs"></i>
                                                 <span>Rekening Utama</span>
                                             </span>
                                         @endif
@@ -206,7 +206,7 @@
                                         <span class="font-mono text-sm sm:text-base font-bold text-zinc-900 tracking-wider tabular-nums">
                                             {{ $bank->account_number }}
                                         </span>
-                                        <button type="button" onclick="copyToClipboard('{{ $bank->account_number }}', 'Nomor rekening {{ $bank->bank_name }}')" class="text-zinc-400 hover:text-emerald-800 p-1 rounded-lg hover:bg-zinc-200/50 transition-colors cursor-pointer" title="Salin nomor rekening">
+                                        <button type="button" onclick="copyToClipboard('{{ $bank->account_number }}', 'Nomor rekening {{ $bank->bank_name }}')" class="min-h-11 min-w-11 justify-center inline-flex items-center text-zinc-500 hover:text-emerald-800 p-1 rounded-lg hover:bg-zinc-200/50 transition-colors cursor-pointer" title="Salin nomor rekening">
                                             <i class="fa-light fa-copy text-xs"></i>
                                         </button>
                                     </div>
@@ -222,21 +222,21 @@
                                 <div>
                                     @if(!$bank->is_default)
                                         <button type="button" onclick="setDefaultBank({{ $bank->id }})" class="font-semibold text-emerald-800 hover:text-emerald-950 hover:underline flex items-center gap-1 cursor-pointer">
-                                            <i class="fa-light fa-check-circle text-[11px]"></i>
+                                            <i class="fa-light fa-check-circle text-xs"></i>
                                             <span>Jadikan Utama</span>
                                         </button>
                                     @else
-                                        <span class="text-[11px] text-zinc-400 italic">Default untuk bill baru</span>
+                                        <span class="text-xs text-zinc-500 italic">Default untuk patungan baru</span>
                                     @endif
                                 </div>
 
                                 <div class="flex items-center gap-3">
-                                    <button type="button" onclick="openEditBankModal({{ json_encode($bank) }})" class="text-zinc-500 hover:text-zinc-900 font-medium transition-colors flex items-center gap-1 cursor-pointer">
-                                        <i class="fa-light fa-pen text-[11px]"></i>
+                                    <button type="button" onclick="openEditBankModal({{ json_encode($bank) }})" class="min-h-11 min-w-11 justify-center inline-flex items-center text-zinc-500 hover:text-zinc-900 font-medium transition-colors flex items-center gap-1 cursor-pointer">
+                                        <i class="fa-light fa-pen text-xs"></i>
                                         <span>Edit</span>
                                     </button>
-                                    <button type="button" onclick="deleteBank({{ $bank->id }}, '{{ addslashes($bank->bank_name) }} ({{ addslashes($bank->account_number) }})')" class="text-zinc-400 hover:text-rose-600 font-medium transition-colors flex items-center gap-1 cursor-pointer">
-                                        <i class="fa-light fa-trash-can text-[11px]"></i>
+                                    <button type="button" onclick="deleteBank({{ $bank->id }}, '{{ addslashes($bank->bank_name) }} ({{ addslashes($bank->account_number) }})')" class="min-h-11 min-w-11 justify-center inline-flex items-center text-zinc-500 hover:text-rose-600 font-medium transition-colors flex items-center gap-1 cursor-pointer">
+                                        <i class="fa-light fa-trash-can text-xs"></i>
                                         <span>Hapus</span>
                                     </button>
                                 </div>
@@ -247,16 +247,16 @@
             @else
                 <!-- Empty State Bank -->
                 <div class="py-10 px-4 text-center rounded-xl bg-zinc-50 border border-dashed border-zinc-200 space-y-3">
-                    <div class="w-12 h-12 rounded-2xl bg-zinc-100 text-zinc-400 flex items-center justify-center mx-auto text-xl">
+                    <div class="w-12 h-12 rounded-2xl bg-zinc-100 text-zinc-500 flex items-center justify-center mx-auto text-xl">
                         <i class="fa-light fa-building-columns"></i>
                     </div>
                     <div class="space-y-1">
                         <h3 class="text-xs sm:text-sm font-bold text-zinc-700">Belum Ada Rekening Tersimpan</h3>
-                        <p class="text-[11px] text-zinc-500 max-w-xs mx-auto">
-                            Simpan nomor rekening Bank atau e-wallet (BCA, Mandiri, GoPay, DANA) agar teman patungan bisa langsung transfer ke rekening Anda.
+                        <p class="text-xs text-zinc-500 max-w-xs mx-auto">
+                            Simpan nomor rekening Bank atau e-wallet (BCA, Mandiri, GoPay, DANA) agar teman patungan bisa langsung transfer ke rekeningmu.
                         </p>
                     </div>
-                    <button type="button" onclick="openAddBankModal()" class="tactile-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg btn-primary shadow-xs cursor-pointer">
+                    <button type="button" onclick="openAddBankModal()" class="min-h-11 min-w-11 justify-center inline-flex items-center tactile-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg btn-primary shadow-xs cursor-pointer">
                         <i class="fa-light fa-plus text-xs"></i>
                         <span>Tambah Rekening Pertama</span>
                     </button>
@@ -297,7 +297,7 @@
                     <div class="space-y-1">
                         <i class="fa-light fa-cloud-arrow-up text-2xl text-emerald-700"></i>
                         <p class="text-xs font-semibold text-zinc-700">Pilih atau Seret Foto QRIS</p>
-                        <p class="text-[11px] text-zinc-400">Format PNG/JPG/WebP, max 10MB</p>
+                        <p class="text-xs text-zinc-500">Format PNG/JPG/WebP, max 10MB</p>
                     </div>
                 </div>
                 <div id="addQrisDetectStatus" class="hidden p-2 rounded-lg text-xs"></div>
@@ -306,10 +306,10 @@
             <!-- Payload QRIS Textarea -->
             <div class="space-y-1">
                 <label for="addQrisPayload" class="block text-xs font-bold text-zinc-700">
-                    Kode Payload QRIS (EMVCo) <span class="text-rose-500">*</span>
+                    Kode Payload QRIS (EMVCo) <span class="text-rose-600">*</span>
                 </label>
                 <textarea id="addQrisPayload" name="payload" required rows="3" placeholder="00020101021126580014ID.CO.QRIS.WWW..." class="w-full text-xs font-mono bg-zinc-50 border border-zinc-300 rounded-xl p-2.5 text-zinc-900 focus:outline-none focus:border-emerald-700 break-all"></textarea>
-                <p class="text-[11px] text-zinc-400">Otomatis terisi jika Anda memilih gambar QR di atas, atau bisa di-paste manual.</p>
+                <p class="text-xs text-zinc-500">Otomatis terisi jika kamu memilih gambar QR di atas, atau bisa di-paste manual.</p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -362,7 +362,7 @@
 
             <div class="space-y-1">
                 <label for="editQrisMerchantName" class="block text-xs font-bold text-zinc-700">
-                    Nama Merchant <span class="text-rose-500">*</span>
+                    Nama Merchant <span class="text-rose-600">*</span>
                 </label>
                 <input type="text" id="editQrisMerchantName" required class="w-full text-xs bg-white border border-zinc-300 rounded-xl px-3 py-2 text-zinc-900 focus:outline-none focus:border-emerald-700">
             </div>
@@ -446,10 +446,10 @@
           <div class="modal-body">
             <!-- Preset Bank / E-Wallet Quick Selection -->
             <div class="space-y-1.5">
-                <label class="block text-[11px] font-bold text-zinc-600 uppercase tracking-wider">Pilih Cepat Bank / E-Wallet</label>
+                <label class="block text-xs font-bold text-zinc-600">Pilih Cepat Bank / E-Wallet</label>
                 <div class="flex flex-wrap gap-1.5">
                     @foreach(['BCA', 'Mandiri', 'BRI', 'BNI', 'BSI', 'CIMB Niaga', 'Bank Jago', 'SeaBank', 'Blu', 'DANA', 'GoPay', 'OVO', 'ShopeePay'] as $preset)
-                        <button type="button" onclick="selectBankPreset('{{ $preset }}')" class="tactile-btn px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-zinc-100 hover:bg-emerald-50 hover:text-emerald-800 text-zinc-700 border border-zinc-200 transition-colors cursor-pointer">
+                        <button type="button" onclick="selectBankPreset('{{ $preset }}')" class="tactile-btn px-2.5 py-1 text-xs font-semibold rounded-lg bg-zinc-100 hover:bg-emerald-50 hover:text-emerald-800 text-zinc-700 border border-zinc-200 transition-colors cursor-pointer">
                             {{ $preset }}
                         </button>
                     @endforeach
@@ -458,21 +458,21 @@
 
             <div class="space-y-1">
                 <label for="addBankName" class="block text-xs font-bold text-zinc-700">
-                    Nama Bank / E-Wallet <span class="text-rose-500">*</span>
+                    Nama Bank / E-Wallet <span class="text-rose-600">*</span>
                 </label>
                 <input type="text" id="addBankName" name="bank_name" required placeholder="Contoh: BCA, Bank Mandiri, GoPay" class="w-full text-xs bg-white border border-zinc-300 rounded-xl px-3 py-2.5 text-zinc-900 focus:outline-none focus:border-emerald-700">
             </div>
 
             <div class="space-y-1">
                 <label for="addAccountNumber" class="block text-xs font-bold text-zinc-700">
-                    Nomor Rekening / No HP E-Wallet <span class="text-rose-500">*</span>
+                    Nomor Rekening / No HP E-Wallet <span class="text-rose-600">*</span>
                 </label>
                 <input type="text" id="addAccountNumber" name="account_number" required placeholder="Contoh: 1234567890 / 081234567890" class="w-full text-xs font-mono font-medium bg-white border border-zinc-300 rounded-xl px-3 py-2.5 text-zinc-900 focus:outline-none focus:border-emerald-700 tabular-nums">
             </div>
 
             <div class="space-y-1">
                 <label for="addAccountHolder" class="block text-xs font-bold text-zinc-700">
-                    Nama Pemilik Rekening (Atas Nama) <span class="text-rose-500">*</span>
+                    Nama Pemilik Rekening (Atas Nama) <span class="text-rose-600">*</span>
                 </label>
                 <input type="text" id="addAccountHolder" name="account_holder" required value="{{ $user->name }}" placeholder="Nama sesuai rekening / akun e-wallet" class="w-full text-xs bg-white border border-zinc-300 rounded-xl px-3 py-2.5 text-zinc-900 focus:outline-none focus:border-emerald-700">
             </div>
@@ -516,21 +516,21 @@
 
             <div class="space-y-1">
                 <label for="editBankName" class="block text-xs font-bold text-zinc-700">
-                    Nama Bank / E-Wallet <span class="text-rose-500">*</span>
+                    Nama Bank / E-Wallet <span class="text-rose-600">*</span>
                 </label>
                 <input type="text" id="editBankName" required class="w-full text-xs bg-white border border-zinc-300 rounded-xl px-3 py-2 text-zinc-900 focus:outline-none focus:border-emerald-700">
             </div>
 
             <div class="space-y-1">
                 <label for="editAccountNumber" class="block text-xs font-bold text-zinc-700">
-                    Nomor Rekening <span class="text-rose-500">*</span>
+                    Nomor Rekening <span class="text-rose-600">*</span>
                 </label>
                 <input type="text" id="editAccountNumber" required class="w-full text-xs font-mono font-medium bg-white border border-zinc-300 rounded-xl px-3 py-2 text-zinc-900 focus:outline-none focus:border-emerald-700 tabular-nums">
             </div>
 
             <div class="space-y-1">
                 <label for="editAccountHolder" class="block text-xs font-bold text-zinc-700">
-                    Atas Nama <span class="text-rose-500">*</span>
+                    Atas Nama <span class="text-rose-600">*</span>
                 </label>
                 <input type="text" id="editAccountHolder" required class="w-full text-xs bg-white border border-zinc-300 rounded-xl px-3 py-2 text-zinc-900 focus:outline-none focus:border-emerald-700">
             </div>
@@ -917,7 +917,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (window.Notiflix) {
             Notiflix.Confirm.show(
                 'Hapus QRIS?',
-                `Apakah Anda yakin ingin menghapus QRIS "${merchantName}"?`,
+                `Yakin ingin menghapus QRIS "${merchantName}"?`,
                 'Ya, Hapus',
                 'Batal',
                 async function () {
@@ -947,13 +947,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
                 }
             );
-        } else {
-            if (confirm(`Hapus QRIS "${merchantName}"?`)) {
-                fetch(`/payment-methods/qris/${id}`, {
-                    method: 'DELETE',
-                    headers: { 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json' }
-                }).then(() => window.location.reload());
-            }
         }
     };
 
@@ -1137,7 +1130,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (window.Notiflix) {
             Notiflix.Confirm.show(
                 'Hapus Rekening?',
-                `Apakah Anda yakin ingin menghapus rekening ${bankLabel}?`,
+                `Yakin ingin menghapus rekening ${bankLabel}?`,
                 'Ya, Hapus',
                 'Batal',
                 async function () {
@@ -1167,13 +1160,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     }
                 }
             );
-        } else {
-            if (confirm(`Hapus rekening ${bankLabel}?`)) {
-                fetch(`/payment-methods/banks/${id}`, {
-                    method: 'DELETE',
-                    headers: { 'X-CSRF-TOKEN': csrfToken, 'Accept': 'application/json' }
-                }).then(() => window.location.reload());
-            }
         }
     };
 

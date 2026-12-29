@@ -53,7 +53,7 @@ class AuthController extends Controller
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return back()->with('error', 'Akun Anda dinonaktifkan sementara. Silakan hubungi admin.');
+            return back()->with('error', 'Akunmu dinonaktifkan sementara. Silakan hubungi admin.');
         }
 
         $user->forceFill([
@@ -113,7 +113,7 @@ class AuthController extends Controller
         Auth::login($user, remember: true);
         $request->session()->regenerate();
 
-        return redirect()->to(route('verification.notice', absolute: true))->with('success', 'Akun Anda berhasil dibuat. Cek email Anda untuk verifikasi.');
+        return redirect()->to(route('verification.notice', absolute: true))->with('success', 'Akunmu berhasil dibuat. Cek emailmu untuk verifikasi.');
     }
 
     /**
@@ -126,7 +126,7 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('home')->with('success', 'Anda telah berhasil keluar.');
+        return redirect()->route('home')->with('success', 'Kamu sudah keluar.');
     }
 
     /**

@@ -5,6 +5,8 @@
 @section('title', $pool->title.' - Kumpul Dana PayMe')
 @section('meta_description', 'Ikut kumpul dana "'.$pool->title.'" dari '.$pool->user->name.'. Bayar lewat QRIS atau transfer bank.')
 
+@section('has_mobile_heading', '1')
+
 @section('content')
 @php
     $fmt = fn ($n) => 'Rp '.number_format((float) $n, 0, ',', '.');
@@ -28,7 +30,7 @@
         'expired' => 'Batas waktu berakhir',
         'closed' => 'Ditutup oleh host',
     ][$state] ?? null;
-    $field = 'touch-target w-full px-3.5 py-2.5 text-sm bg-white border border-zinc-300 focus:border-emerald-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700/10 text-zinc-900 placeholder:text-zinc-400 transition-colors font-medium';
+    $field = 'touch-target w-full px-3.5 py-2.5 text-sm bg-white border border-zinc-300 focus:border-emerald-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-700/10 text-zinc-900 placeholder:text-zinc-500 transition-colors font-medium';
 @endphp
 <div class="max-w-6xl mx-auto space-y-5 pb-16 xl:space-y-0 xl:grid xl:grid-cols-[minmax(0,1fr)_24rem] xl:gap-6 xl:pb-12">
 
@@ -39,9 +41,9 @@
             </div>
             <div class="order-2 flex-1 min-w-0">
                 <p class="text-sm font-bold text-emerald-950 leading-tight">Mode Host</p>
-                <p class="text-xs text-emerald-900/70 leading-snug mt-0.5">Kamu pembuat kumpul dana ini. Konfirmasi pembayaran teman di sini.</p>
+                <p class="text-xs text-emerald-900/80 leading-snug mt-0.5">Kamu pembuat kumpul dana ini. Konfirmasi pembayaran teman di sini.</p>
             </div>
-            <button type="button" id="btnPoolDelete" class="order-3 sm:order-4 w-10 h-10 rounded-xl text-emerald-900/60 hover:text-rose-700 hover:bg-rose-50 flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer" title="Hapus Kumpul Dana" aria-label="Hapus kumpul dana ini">
+            <button type="button" id="btnPoolDelete" class="order-3 sm:order-4 w-11 h-11 rounded-xl text-emerald-900/60 hover:text-rose-700 hover:bg-rose-50 flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer" title="Hapus Kumpul Dana" aria-label="Hapus kumpul dana ini">
                 <i class="fa-light fa-trash-can text-base"></i>
             </button>
             <button type="button" id="btnPoolBannerBatch" class="{{ $pending->count() > 0 ? 'flex' : 'hidden' }} order-4 sm:order-3 w-full sm:w-auto min-h-11 px-4 rounded-xl btn-primary font-bold text-sm transition-all items-center justify-center gap-2 shadow-xs cursor-pointer">
@@ -53,7 +55,7 @@
 
     @if($isHost && ($state === 'target' || ($state === 'closed' && $confirmed->count() > 0)))
         <div class="min-w-0 xl:col-start-1">
-            <x-coffee-nudge key="pool-{{ $pool->id }}" message="Kalau PayMe membantu, yuk traktir kopi Mas Dev ☕" />
+            <x-coffee-nudge key="pool-{{ $pool->id }}" message="Kalau PayMe membantu, yuk traktir kopi Mas Dev" />
         </div>
     @endif
 
@@ -62,8 +64,8 @@
         @if($isOpen)
             <div data-region="status-strip" class="px-5 sm:px-6 py-2.5 bg-emerald-800 text-white flex items-center justify-between gap-2 text-xs font-bold" role="status">
                 <span class="inline-flex items-center gap-2">
-                    <span class="relative flex w-2 h-2"><span class="absolute inline-flex w-full h-full rounded-full bg-white opacity-75 animate-ping"></span><span class="relative inline-flex w-2 h-2 rounded-full bg-white"></span></span>
-                    <span class="uppercase tracking-wider">Sedang Dibuka</span>
+                    <span class="w-2 h-2 rounded-full bg-white"></span>
+                    <span >Sedang Dibuka</span>
                 </span>
                 @if($pool->deadline_at)
                     <span class="font-semibold opacity-90">Berakhir {{ $pool->deadline_at->locale('id')->diffForHumans() }}</span>
@@ -74,8 +76,8 @@
         @else
             <div data-region="status-strip" class="px-5 sm:px-6 py-2.5 bg-zinc-700 text-white flex items-center justify-between gap-2 text-xs font-bold" role="status">
                 <span class="inline-flex items-center gap-2">
-                    <i class="fa-solid fa-lock text-[11px]"></i>
-                    <span class="uppercase tracking-wider">Sudah Ditutup</span>
+                    <i class="fa-solid fa-lock text-xs"></i>
+                    <span >Sudah Ditutup</span>
                 </span>
                 <span class="font-semibold opacity-90">{{ $closedReason }}</span>
             </div>
@@ -83,7 +85,7 @@
         <div class="p-5 sm:p-6 space-y-4 {{ $isOpen ? '' : 'bg-zinc-50/60' }}">
         <div class="flex items-start justify-between gap-3">
             <div class="space-y-1">
-                <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-zinc-500">
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-500">
                     <i class="fa-light fa-user-circle text-emerald-700"></i>
                     Dari <strong class="text-zinc-800">{{ $pool->user->name }}</strong>
                 </span>
@@ -107,7 +109,7 @@
                     <div class="h-full {{ $isOpen ? 'bg-emerald-700' : 'bg-zinc-400' }} rounded-full transition-all" style="width: {{ $progress }}%"></div>
                 </div>
             @endif
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-zinc-500">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-zinc-500">
                 <span><i class="fa-light fa-users mr-1"></i>{{ $confirmed->count() }} teman sudah bayar</span>
                 @if($pool->pending_total > 0)
                     <span class="text-amber-700"><i class="fa-light fa-clock mr-1"></i>{{ $fmt($pool->pending_total) }} menunggu konfirmasi</span>
@@ -128,7 +130,7 @@
                 <i class="fa-light fa-copy text-xs text-emerald-800" id="copyIcon"></i>
                 <span id="copyText">Salin Tautan</span>
             </button>
-            <a href="https://api.whatsapp.com/send?text={{ $waText }}" target="_blank" rel="noopener noreferrer" class="touch-target w-full sm:w-auto px-4 py-2 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-semibold text-xs shadow-2xs inline-flex items-center justify-center gap-2 transition-all">
+            <a href="https://api.whatsapp.com/send?text={{ $waText }}" target="_blank" rel="noopener noreferrer" class="touch-target w-full sm:w-auto px-4 py-2 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-[#0b3d2a] font-semibold text-xs shadow-2xs inline-flex items-center justify-center gap-2 transition-all">
                 <i class="fa-brands fa-whatsapp text-sm"></i>
                 <span>Bagikan WhatsApp</span>
             </a>
@@ -147,14 +149,14 @@
 
             <div id="stepForm" class="space-y-3">
                 <div>
-                    <label for="realName" class="block text-xs font-bold text-zinc-700 mb-1.5">Nama pembayar <span class="text-rose-500">*</span></label>
+                    <label for="realName" class="block text-xs font-bold text-zinc-700 mb-1.5">Nama pembayar <span class="text-rose-600">*</span></label>
                     <input type="text" id="realName" maxlength="100" autocomplete="name" placeholder="Nama aslimu" class="{{ $field }}">
-                    <p class="mt-1 text-[11px] text-zinc-500">Hanya host yang bisa melihat nama ini, supaya transfermu mudah dikenali.</p>
-                    <p id="realNameWarn" class="hidden mt-1.5 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-medium text-amber-900"><i class="fa-light fa-triangle-exclamation text-amber-600 mr-1"></i><span>Pastikan nama aslimu dapat dikenali oleh host agar konfirmasi transaksi lebih mudah. Kalau sudah benar, kirim lagi untuk melanjutkan.</span></p>
+                    <p class="mt-1 text-xs text-zinc-500">Hanya host yang bisa melihat nama ini, supaya transfermu mudah dikenali.</p>
+                    <p id="realNameWarn" class="hidden mt-1.5 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-medium text-amber-900"><i class="fa-light fa-triangle-exclamation text-amber-600 mr-1"></i><span>Pastikan nama aslimu dapat dikenali oleh host agar konfirmasi transaksi lebih mudah. Kalau sudah benar, kirim lagi untuk melanjutkan.</span></p>
                 </div>
 
                 <div id="aliasWrap">
-                    <label for="payerName" class="block text-xs font-bold text-zinc-700 mb-1.5">Alias <span class="text-zinc-400 font-medium">(tampil di publik)</span></label>
+                    <label for="payerName" class="block text-xs font-bold text-zinc-700 mb-1.5">Alias <span class="text-zinc-500 font-medium">(tampil di publik)</span></label>
                     <input type="text" id="payerName" maxlength="100" placeholder="Boleh diganti sesukamu" class="{{ $field }}">
                 </div>
 
@@ -166,16 +168,16 @@
                 @else
                     <div>
                         <label for="payAmount" class="block text-xs font-bold text-zinc-700 mb-1.5">
-                            Nominal <span class="text-zinc-400 font-medium">(min. {{ $fmt($pool->effectiveMinimum()) }})</span>
+                            Nominal <span class="text-zinc-500 font-medium">(min. {{ $fmt($pool->effectiveMinimum()) }})</span>
                         </label>
                         <div class="relative">
-                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-zinc-400 font-semibold pointer-events-none">Rp</span>
+                            <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-zinc-500 font-semibold pointer-events-none">Rp</span>
                             <input type="text" inputmode="numeric" autocomplete="off" data-rupiah id="payAmount" placeholder="{{ number_format($pool->effectiveMinimum(), 0, ',', '.') }}" class="{{ $field }} pl-9">
                         </div>
                     </div>
                 @endif
 
-                <label class="flex items-center gap-2 cursor-pointer select-none">
+                <label class="flex items-center gap-2 min-h-11 cursor-pointer select-none">
                     <input type="checkbox" id="isAnonymous" class="w-4 h-4 rounded-lg border-zinc-300 cursor-pointer accent-emerald-800">
                     <span class="text-xs text-zinc-600">Sembunyikan namaku dari peserta lain (tampil sebagai Anonim)</span>
                 </label>
@@ -191,35 +193,35 @@
             <!-- Step 2: payment instructions -->
             <div id="stepPay" class="hidden space-y-4">
                 <div class="text-center">
-                    <div class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">Total Pembayaran</div>
+                    <div class="text-xs font-bold text-zinc-500">Total Pembayaran</div>
                     <div id="payTotal" class="text-3xl font-extrabold text-emerald-900 tabular-nums"></div>
                 </div>
 
                 <div id="qrisBlock" class="hidden text-center space-y-2">
                     @if($pool->qris_merchant_name)
                         <div class="text-xs leading-tight">
-                            <div class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider">Penerima QRIS</div>
+                            <div class="text-xs font-bold text-zinc-500">Penerima QRIS</div>
                             <div class="text-sm font-bold text-zinc-900 mt-0.5" id="qrisMerchantName">{{ $pool->qris_merchant_name }}</div>
                             @if($pool->qris_merchant_city)
-                                <div class="text-[11px] text-zinc-500">{{ $pool->qris_merchant_city }}</div>
+                                <div class="text-xs text-zinc-500">{{ $pool->qris_merchant_city }}</div>
                             @endif
                         </div>
                     @endif
                     <div id="qrContainer" class="inline-block p-3 bg-white border border-zinc-200 rounded-xl"></div>
-                    <p class="text-[11px] text-zinc-500">Scan dengan aplikasi bank atau e-wallet apa pun. Nominal sudah terisi otomatis.</p>
+                    <p class="text-xs text-zinc-500">Scan dengan aplikasi bank atau e-wallet apa pun. Nominal sudah terisi otomatis.</p>
                 </div>
 
                 @if($pool->banks->count() > 0)
                     <div class="space-y-2">
-                        <span class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider block">Atau transfer manual</span>
+                        <span class="text-xs font-bold text-zinc-500 block">Atau transfer manual</span>
                         @foreach($pool->banks as $bank)
                             <div class="p-3 rounded-xl border border-zinc-200 bg-zinc-50/60 flex items-center justify-between gap-3">
                                 <div class="text-xs leading-tight">
                                     <div class="font-bold text-zinc-900">{{ $bank->bank_name }}</div>
                                     <div class="font-mono font-medium text-zinc-700 mt-0.5 tabular-nums">{{ $bank->account_number }}</div>
-                                    <div class="text-[11px] text-zinc-400 mt-0.5">a.n {{ $bank->account_holder }}</div>
+                                    <div class="text-xs text-zinc-500 mt-0.5">a.n {{ $bank->account_holder }}</div>
                                 </div>
-                                <button type="button" data-copy="{{ $bank->account_number }}" class="btn-copy shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-white border border-zinc-200 hover:border-emerald-600 text-zinc-700 cursor-pointer">Salin</button>
+                                <button type="button" data-copy="{{ $bank->account_number }}" class="btn-copy shrink-0 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white border border-zinc-200 hover:border-emerald-600 text-zinc-700 cursor-pointer">Salin</button>
                             </div>
                         @endforeach
                     </div>
@@ -272,8 +274,8 @@
             @forelse($pending as $c)
                 <div data-row data-name="{{ $c->host_name }}" data-amount-label="{{ $fmt($c->amount) }}" class="flex items-center justify-between gap-3 py-2.5 border-t border-zinc-100 first:border-t-0">
                     <div class="text-xs">
-                        <div class="font-bold text-zinc-900">{{ $c->host_name }}@if($c->real_name && $c->real_name !== $c->payer_name) <span class="font-medium text-zinc-500">&middot; alias {{ $c->payer_name }}</span>@endif @if($c->is_anonymous)<span class="inline-flex items-center gap-1 px-1.5 rounded-md text-[11px] font-semibold bg-zinc-100 text-zinc-500 border border-zinc-200 align-middle" title="Namamu disembunyikan dari peserta lain"><i class="fa-light fa-user-secret text-[11px]"></i>Anonim</span>@endif</div>
-                        <div class="text-zinc-500 tabular-nums">{{ $fmt($c->amount) }} &bull; <span class="font-semibold text-zinc-700">{{ $claimTime($c->created_at) }}</span> <span class="text-zinc-400">({{ $c->created_at->locale('id')->diffForHumans() }})</span></div>
+                        <div class="font-bold text-zinc-900">{{ $c->host_name }}@if($c->real_name && $c->real_name !== $c->payer_name) <span class="font-medium text-zinc-500">&middot; alias {{ $c->payer_name }}</span>@endif @if($c->is_anonymous)<span class="inline-flex items-center gap-1 px-1.5 rounded-md text-xs font-semibold bg-zinc-100 text-zinc-500 border border-zinc-200 align-middle" title="Namamu disembunyikan dari peserta lain"><i class="fa-light fa-user-secret text-xs"></i>Anonim</span>@endif</div>
+                        <div class="text-zinc-500 tabular-nums">{{ $fmt($c->amount) }} &bull; <span class="font-semibold text-zinc-700">{{ $claimTime($c->created_at) }}</span> <span class="text-zinc-500">({{ $c->created_at->locale('id')->diffForHumans() }})</span></div>
                     </div>
                     <div class="flex items-center gap-1.5">
                         <button type="button" data-confirm="{{ $c->id }}" class="touch-target px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold cursor-pointer">Konfirmasi</button>
@@ -295,8 +297,8 @@
         @forelse($confirmed as $c)
             <div @if($isHost) data-row data-name="{{ $c->host_name }}" data-amount-label="{{ $fmt($c->amount) }}" @endif class="flex items-center justify-between gap-2 py-2 border-t border-zinc-100 first:border-t-0 text-xs">
                 <div class="min-w-0">
-                    <span class="font-semibold text-zinc-800">@if($isHost){{ $c->host_name }}@if($c->real_name && $c->real_name !== $c->payer_name) <span class="font-medium text-zinc-500">&middot; alias {{ $c->payer_name }}</span>@endif @else{{ $c->public_name }}@endif @if($isHost && $c->is_anonymous)<span class="inline-flex items-center gap-1 px-1.5 rounded-md text-[11px] font-semibold bg-zinc-100 text-zinc-500 border border-zinc-200 align-middle" title="Namamu disembunyikan dari peserta lain"><i class="fa-light fa-user-secret text-[11px]"></i>Anonim</span>@endif</span>
-                    @if($isHost)<div class="text-[11px] text-zinc-500 tabular-nums">Klaim <span class="font-semibold text-zinc-700">{{ $claimTime($c->created_at) }}</span>@if($c->confirmed_at) &bull; dikonfirmasi {{ $claimTime($c->confirmed_at) }}@endif</div>@endif
+                    <span class="font-semibold text-zinc-800">@if($isHost){{ $c->host_name }}@if($c->real_name && $c->real_name !== $c->payer_name) <span class="font-medium text-zinc-500">&middot; alias {{ $c->payer_name }}</span>@endif @else{{ $c->public_name }}@endif @if($isHost && $c->is_anonymous)<span class="inline-flex items-center gap-1 px-1.5 rounded-md text-xs font-semibold bg-zinc-100 text-zinc-500 border border-zinc-200 align-middle" title="Namamu disembunyikan dari peserta lain"><i class="fa-light fa-user-secret text-xs"></i>Anonim</span>@endif</span>
+                    @if($isHost)<div class="text-xs text-zinc-500 tabular-nums">Klaim <span class="font-semibold text-zinc-700">{{ $claimTime($c->created_at) }}</span>@if($c->confirmed_at) &bull; dikonfirmasi {{ $claimTime($c->confirmed_at) }}@endif</div>@endif
                 </div>
                 <span class="flex items-center gap-2">
                     <span class="font-bold text-emerald-900 tabular-nums">{{ $fmt($c->amount) }}</span>
@@ -332,7 +334,7 @@
         <div class="modal-body">
             <p class="text-xs text-zinc-500 leading-relaxed">Centang teman yang dananya sudah masuk ke mutasi rekeningmu. Yang belum transfer bisa kamu hilangkan centangnya.</p>
             <div class="p-2.5 rounded-xl bg-zinc-50 border border-zinc-200/80 flex items-center justify-between">
-                <label class="flex items-center gap-2.5 text-xs font-bold text-zinc-800 cursor-pointer select-none">
+                <label class="flex items-center gap-2.5 min-h-11 text-xs font-bold text-zinc-800 cursor-pointer select-none">
                     <input type="checkbox" id="poolBatchAll" class="rounded-lg h-4 w-4 border-zinc-300 cursor-pointer accent-emerald-800" checked>
                     <span>Pilih Semua (<span id="poolBatchRatio">0/0</span>)</span>
                 </label>
@@ -343,8 +345,8 @@
                         <label class="flex items-center gap-3 px-3.5 py-3 cursor-pointer hover:bg-zinc-50">
                             <input type="checkbox" class="pool-batch-item rounded-lg h-4 w-4 border-zinc-300 cursor-pointer accent-emerald-800" value="{{ $c->id }}" data-amount="{{ (float) $c->amount }}" checked>
                             <span class="flex-1 min-w-0 text-xs">
-                                <span class="font-bold text-zinc-900 block truncate">{{ $c->host_name }} @if($c->is_anonymous)<span class="inline-flex items-center gap-1 px-1.5 rounded-md text-[11px] font-semibold bg-zinc-100 text-zinc-500 border border-zinc-200 align-middle" title="Namamu disembunyikan dari peserta lain"><i class="fa-light fa-user-secret text-[11px]"></i>Anonim</span>@endif</span>
-                                <span class="text-[11px] text-zinc-500"><span class="font-semibold text-zinc-700">{{ $claimTime($c->created_at) }}</span> ({{ $c->created_at->locale('id')->diffForHumans() }})</span>
+                                <span class="font-bold text-zinc-900 block truncate">{{ $c->host_name }} @if($c->is_anonymous)<span class="inline-flex items-center gap-1 px-1.5 rounded-md text-xs font-semibold bg-zinc-100 text-zinc-500 border border-zinc-200 align-middle" title="Namamu disembunyikan dari peserta lain"><i class="fa-light fa-user-secret text-xs"></i>Anonim</span>@endif</span>
+                                <span class="text-xs text-zinc-500"><span class="font-semibold text-zinc-700">{{ $claimTime($c->created_at) }}</span> ({{ $c->created_at->locale('id')->diffForHumans() }})</span>
                             </span>
                             <span class="text-xs font-bold text-zinc-900 tabular-nums">{{ $fmt($c->amount) }}</span>
                         </label>
@@ -353,7 +355,7 @@
             </div>
             <div class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200/80 flex items-center justify-between text-xs">
                 <div>
-                    <span class="text-zinc-500 block text-[11px]">Total Akan Dikonfirmasi:</span>
+                    <span class="text-zinc-500 block text-xs">Total Akan Dikonfirmasi:</span>
                     <span class="font-bold text-zinc-800" id="poolBatchCount">0 orang terpilih</span>
                 </div>
                 <span class="text-lg font-extrabold text-emerald-900 tabular-nums" id="poolBatchAmount">Rp 0</span>
@@ -638,7 +640,7 @@
         if (t.id === 'btnPoolDelete') {
             const yes = await ask({
                 title: 'Hapus Kumpul Dana?',
-                message: `Apakah Anda yakin ingin menghapus ${@json($pool->title)}? Seluruh riwayat pembayaran akan dihapus permanen.`,
+                message: `Yakin ingin menghapus ${@json($pool->title)}? Seluruh riwayat pembayaran akan dihapus permanen.`,
                 okText: 'Ya, Hapus', cancelText: 'Batal', danger: true,
             });
             if (!yes) return;

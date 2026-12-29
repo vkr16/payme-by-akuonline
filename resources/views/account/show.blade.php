@@ -30,7 +30,7 @@
 
     <!-- Profile -->
     <section class="space-y-2">
-        <h2 class="px-1 text-[11px] font-bold uppercase tracking-wider text-zinc-400">Profil</h2>
+        <h2 class="px-1 text-xs font-bold text-zinc-500">Profil</h2>
         <button type="button" data-sheet-open="editNameSheet" class="shell-row w-full text-left">
             <span class="shell-row-icon bg-emerald-50 text-emerald-800"><i class="fa-light fa-user"></i></span>
             <span class="flex-1 min-w-0">
@@ -45,9 +45,9 @@
                 <span class="flex items-center gap-1.5 text-xs text-zinc-500">
                     <span>Email</span>
                     @if(auth()->user()->hasVerifiedEmail())
-                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700"><i class="fa-light fa-circle-check"></i>Terverifikasi</span>
+                        <span class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700"><i class="fa-light fa-circle-check"></i>Terverifikasi</span>
                     @else
-                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700"><i class="fa-light fa-circle-exclamation"></i>Belum diverifikasi</span>
+                        <span class="inline-flex items-center gap-1 text-xs font-semibold text-amber-700"><i class="fa-light fa-circle-exclamation"></i>Belum diverifikasi</span>
                     @endif
                 </span>
                 <span class="block text-sm font-bold text-zinc-900 truncate">{{ auth()->user()->email }}</span>
@@ -58,7 +58,7 @@
 
     <!-- Security -->
     <section class="space-y-2">
-        <h2 class="px-1 text-[11px] font-bold uppercase tracking-wider text-zinc-400">Keamanan</h2>
+        <h2 class="px-1 text-xs font-bold text-zinc-500">Keamanan</h2>
         <a href="{{ route('account.password.edit') }}" class="shell-row">
             <span class="shell-row-icon bg-emerald-50 text-emerald-800"><i class="fa-light fa-key"></i></span>
             <span class="flex-1 min-w-0">
@@ -71,7 +71,8 @@
 
     <!-- More -->
     <section class="space-y-2">
-        <h2 class="px-1 text-[11px] font-bold uppercase tracking-wider text-zinc-400">Lainnya</h2>
+        <h2 class="px-1 text-xs font-bold text-zinc-500">Lainnya</h2>
+        <a href="{{ route('privacy') }}" class="shell-row text-sm font-bold text-zinc-900">Kebijakan privasi</a>
         @if(auth()->user()->isAdmin())
             <a href="{{ route('admin.dashboard') }}" class="shell-row">
                 <span class="shell-row-icon bg-emerald-50 text-emerald-800"><i class="fa-light fa-shield-halved"></i></span>
@@ -100,7 +101,7 @@
         </button>
     </form>
 
-    <p class="text-center text-[11px] text-zinc-400 pt-2">PayMe by AkuOnline &bull; &copy; {{ date('Y') }}</p>
+    <p class="text-center text-xs text-zinc-500 pt-2">PayMe by AkuOnline &bull; &copy; {{ date('Y') }}</p>
     </div>
     </div>
 </div>
@@ -111,12 +112,12 @@
         @csrf
         @method('PUT')
         <div class="space-y-1.5">
-            <label for="profile_name" class="block text-xs font-bold text-zinc-700">Nama <span class="text-rose-500">*</span></label>
-            <input type="text" id="profile_name" name="name" value="{{ old('name', auth()->user()->name) }}" required maxlength="255" autocomplete="name" class="touch-target w-full px-3.5 py-2.5 text-base lg:text-sm bg-white border border-zinc-300 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/10 rounded-xl focus:outline-none text-zinc-900 placeholder:text-zinc-400 transition-colors">
+            <label for="profile_name" class="block text-xs font-bold text-zinc-700">Nama <span class="text-rose-600">*</span></label>
+            <input type="text" id="profile_name" name="name" value="{{ old('name', auth()->user()->name) }}" required maxlength="255" autocomplete="name" class="touch-target w-full px-3.5 py-2.5 text-base lg:text-sm bg-white border border-zinc-300 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/10 rounded-xl focus:outline-none text-zinc-900 placeholder:text-zinc-500 transition-colors">
             @error('name', 'name')
-                <p class="text-[11px] text-rose-600 font-medium flex items-center gap-1"><i class="fa-light fa-circle-exclamation"></i><span>{{ $message }}</span></p>
+                <p class="text-xs text-rose-600 font-medium flex items-center gap-1"><i class="fa-light fa-circle-exclamation"></i><span>{{ $message }}</span></p>
             @enderror
-            <p class="text-[11px] text-zinc-400">Nama ini tampil di tagihan dan kumpul dana yang kamu buat.</p>
+            <p class="text-xs text-zinc-500">Nama ini tampil di tagihan dan kumpul dana yang kamu buat.</p>
         </div>
         <button type="submit" class="touch-target w-full py-2.5 px-4 rounded-xl btn-primary font-bold text-sm shadow-xs inline-flex items-center justify-center gap-2 transition-all">
             <span>Simpan Nama</span>
@@ -131,19 +132,19 @@
         @csrf
         @method('PUT')
         <div class="space-y-1.5">
-            <label for="profile_email" class="block text-xs font-bold text-zinc-700">Email Baru <span class="text-rose-500">*</span></label>
-            <input type="email" id="profile_email" name="email" value="{{ old('email') }}" required maxlength="255" autocomplete="email" inputmode="email" placeholder="nama@contoh.com" class="touch-target w-full px-3.5 py-2.5 text-base lg:text-sm bg-white border border-zinc-300 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/10 rounded-xl focus:outline-none text-zinc-900 placeholder:text-zinc-400 transition-colors">
+            <label for="profile_email" class="block text-xs font-bold text-zinc-700">Email Baru <span class="text-rose-600">*</span></label>
+            <input type="email" id="profile_email" name="email" value="{{ old('email') }}" required maxlength="255" autocomplete="email" inputmode="email" placeholder="nama@contoh.com" class="touch-target w-full px-3.5 py-2.5 text-base lg:text-sm bg-white border border-zinc-300 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/10 rounded-xl focus:outline-none text-zinc-900 placeholder:text-zinc-500 transition-colors">
             @error('email', 'email')
-                <p class="text-[11px] text-rose-600 font-medium flex items-center gap-1"><i class="fa-light fa-circle-exclamation"></i><span>{{ $message }}</span></p>
+                <p class="text-xs text-rose-600 font-medium flex items-center gap-1"><i class="fa-light fa-circle-exclamation"></i><span>{{ $message }}</span></p>
             @enderror
         </div>
         <div class="space-y-1.5">
-            <label for="profile_email_password" class="block text-xs font-bold text-zinc-700">Kata Sandi Saat Ini <span class="text-rose-500">*</span></label>
-            <input type="password" id="profile_email_password" name="current_password" required autocomplete="current-password" placeholder="••••••••" class="touch-target w-full px-3.5 py-2.5 text-base lg:text-sm bg-white border border-zinc-300 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/10 rounded-xl focus:outline-none text-zinc-900 placeholder:text-zinc-400 transition-colors">
+            <label for="profile_email_password" class="block text-xs font-bold text-zinc-700">Kata Sandi Saat Ini <span class="text-rose-600">*</span></label>
+            <input type="password" id="profile_email_password" name="current_password" required autocomplete="current-password" placeholder="••••••••" class="touch-target w-full px-3.5 py-2.5 text-base lg:text-sm bg-white border border-zinc-300 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/10 rounded-xl focus:outline-none text-zinc-900 placeholder:text-zinc-500 transition-colors">
             @error('current_password', 'email')
-                <p class="text-[11px] text-rose-600 font-medium flex items-center gap-1"><i class="fa-light fa-circle-exclamation"></i><span>{{ $message }}</span></p>
+                <p class="text-xs text-rose-600 font-medium flex items-center gap-1"><i class="fa-light fa-circle-exclamation"></i><span>{{ $message }}</span></p>
             @enderror
-            <p class="text-[11px] text-zinc-400">Demi keamanan, kami minta kata sandi. Pemberitahuan dikirim ke email lama.</p>
+            <p class="text-xs text-zinc-500">Demi keamanan, kami minta kata sandi. Pemberitahuan dikirim ke email lama.</p>
         </div>
         <button type="submit" class="touch-target w-full py-2.5 px-4 rounded-xl btn-primary font-bold text-sm shadow-xs inline-flex items-center justify-center gap-2 transition-all">
             <span>Simpan Email</span>

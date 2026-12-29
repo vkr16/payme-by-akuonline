@@ -74,7 +74,7 @@ class UserManagementController extends Controller
         $newRole = (int) $validated['roles'];
 
         if ($newRole !== (int) $user->roles && $this->isSelf($request, $user)) {
-            return back()->withInput()->with('error', 'Anda tidak dapat mengubah role akun Anda sendiri.');
+            return back()->withInput()->with('error', 'Kamu tidak dapat mengubah role akunmu sendiri.');
         }
 
         $emailChanged = Str::lower($validated['email']) !== Str::lower($user->email);
@@ -104,7 +104,7 @@ class UserManagementController extends Controller
     public function toggleActive(Request $request, User $user): RedirectResponse
     {
         if ($this->isSelf($request, $user)) {
-            return back()->with('error', 'Anda tidak dapat menonaktifkan akun Anda sendiri.');
+            return back()->with('error', 'Kamu tidak dapat menonaktifkan akunmu sendiri.');
         }
 
         $user->forceFill(['is_active' => ! $user->is_active]);

@@ -22,10 +22,10 @@ class EnsureAccountActive
             $request->session()->regenerateToken();
 
             if ($request->expectsJson()) {
-                return response()->json(['success' => false, 'message' => 'Akun Anda dinonaktifkan.'], 403);
+                return response()->json(['success' => false, 'message' => 'Akunmu dinonaktifkan.'], 403);
             }
 
-            return redirect()->route('login')->with('error', 'Akun Anda dinonaktifkan sementara. Silakan hubungi admin.');
+            return redirect()->route('login')->with('error', 'Akunmu dinonaktifkan sementara. Silakan hubungi admin.');
         }
 
         return $next($request);

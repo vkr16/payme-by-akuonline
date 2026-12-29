@@ -39,13 +39,13 @@
 
             <x-form.section step="1" title="Informasi Patungan">
                 <x-slot:action>
-                    <span class="inline-flex items-center gap-1.5 max-w-[10rem] px-2.5 py-1 rounded-full text-[11px] font-medium bg-zinc-100 text-zinc-700 border border-zinc-200/60">
+                    <span class="inline-flex items-center gap-1.5 max-w-[10rem] px-2.5 py-1 rounded-full text-xs font-medium bg-zinc-100 text-zinc-700 border border-zinc-200/60">
                         <i class="fa-light fa-user-circle text-emerald-700"></i>
                         <span class="truncate">Host: <strong class="text-zinc-900">{{ $user->name }}</strong></span>
                     </span>
                 </x-slot:action>
                 <div>
-                    <label for="title" class="form-label">Nama Acara / Pesanan <span class="text-rose-500">*</span></label>
+                    <label for="title" class="form-label">Nama Acara / Pesanan <span class="text-rose-600">*</span></label>
                     <div class="relative">
                         <span class="form-prefix"><i class="fa-light fa-utensils"></i></span>
                         <input type="text" id="title" name="title" value="{{ old('title') }}" required placeholder="Contoh: Makan Siang Bebek Sinjay, Kopi Sore Tim" class="form-input has-prefix @error('title') has-error @enderror">
@@ -66,7 +66,7 @@
                     </span>
 
                     <!-- Price format selector & guide button -->
-                    <div class="flex items-center gap-2 text-[11px] text-zinc-600 flex-wrap">
+                    <div class="flex items-center gap-2 text-xs text-zinc-600 flex-wrap">
                         <div class="flex items-center gap-1">
                             <label for="receiptPriceType" class="text-zinc-500 font-medium">Format Struk:</label>
                             <select id="receiptPriceType" name="receipt_price_type" class="bg-white border border-zinc-300 rounded-lg px-2.5 py-1 text-xs text-zinc-800 focus:outline-none focus:border-emerald-700 font-medium shadow-2xs cursor-pointer">
@@ -74,7 +74,7 @@
                                 <option value="total_price">Harga Total</option>
                             </select>
                         </div>
-                        <button type="button" id="btnToggleFormatInfo" class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-800 hover:text-emerald-900 bg-white hover:bg-emerald-50 border border-emerald-300/80 px-2 py-1 rounded-lg shadow-2xs cursor-pointer transition-colors" title="Lihat panduan memilih format">
+                        <button type="button" id="btnToggleFormatInfo" class="min-h-11 inline-flex items-center gap-1 text-xs font-semibold text-emerald-800 hover:text-emerald-900 bg-white hover:bg-emerald-50 border border-emerald-300/80 px-2 py-1 rounded-lg shadow-2xs cursor-pointer transition-colors" title="Lihat panduan memilih format">
                             <i class="fa-light fa-circle-question text-emerald-700"></i>
                             <span>Panduan Format</span>
                         </button>
@@ -82,7 +82,7 @@
                 </div>
 
                 <!-- Dynamic One-Liner Format Hint -->
-                <div id="activeFormatHint" class="text-[11px] text-emerald-900 bg-emerald-100/60 border border-emerald-200/70 px-3 py-1.5 rounded-lg flex items-center gap-2">
+                <div id="activeFormatHint" class="text-xs text-emerald-900 bg-emerald-100/60 border border-emerald-200/70 px-3 py-1.5 rounded-lg flex items-center gap-2">
                     <i class="fa-light fa-circle-info text-emerald-700 shrink-0 text-xs"></i>
                     <span id="activeFormatHintText"><strong>Format Harga Satuan:</strong> Pilih jika nominal di struk adalah harga 1 item (misal <code>2x Nasi Goreng @ 25.000</code>, tertulis 25.000). AI langsung mencatat Rp 25.000.</span>
                 </div>
@@ -96,10 +96,10 @@
                             </div>
                             <div>
                                 <h4 class="font-bold text-zinc-900 text-xs">Kapan Harus Memilih Format?</h4>
-                                <p class="text-[11px] text-zinc-400">Panduan agar pembagian harga patungan per orang akurat</p>
+                                <p class="text-xs text-zinc-500">Panduan agar pembagian harga patungan per orang akurat</p>
                             </div>
                         </div>
-                        <button type="button" id="btnCloseFormatDetail" class="text-zinc-400 hover:text-zinc-600 p-1 text-xs cursor-pointer" title="Tutup panduan">
+                        <button type="button" id="btnCloseFormatDetail" class="text-zinc-500 hover:text-zinc-600 p-1 text-xs cursor-pointer" title="Tutup panduan">
                             <i class="fa-light fa-xmark text-sm"></i>
                         </button>
                     </div>
@@ -113,23 +113,23 @@
                                         <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
                                         1. Harga Satuan (Default)
                                     </span>
-                                    <span class="text-[11px] font-bold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded-lg uppercase">Umum</span>
+                                    <span class="text-xs font-bold text-emerald-800 bg-emerald-100 px-1.5 py-0.5 rounded-lg uppercase">Umum</span>
                                 </div>
-                                <p class="text-[11px] text-zinc-600 leading-relaxed">
+                                <p class="text-xs text-zinc-600 leading-relaxed">
                                     <strong class="text-emerald-950">Kapan harus memilih:</strong><br>
                                     Pilih opsi ini jika kolom nominal harga di struk menampilkan <strong>harga per 1 unit / item</strong> barang, bukan jumlah total dari pesanan tersebut.
                                 </p>
                             </div>
 
                             <div class="space-y-1 pt-1">
-                                <div class="bg-white p-2 rounded-lg border border-zinc-200 text-[11px] space-y-1 font-mono text-zinc-700">
-                                    <div class="text-[11px] font-sans text-zinc-400 font-semibold uppercase">Contoh Baris di Struk:</div>
+                                <div class="bg-white p-2 rounded-lg border border-zinc-200 text-xs space-y-1 font-mono text-zinc-700">
+                                    <div class="text-xs font-sans text-zinc-500 font-semibold uppercase">Contoh Baris di Struk:</div>
                                     <div class="flex justify-between font-bold text-zinc-900">
                                         <span>2x Nasi Goreng @ 25.000</span>
                                         <span>25.000</span>
                                     </div>
                                 </div>
-                                <div class="text-[11px] text-emerald-800 flex items-center gap-1 pt-0.5 font-medium">
+                                <div class="text-xs text-emerald-800 flex items-center gap-1 pt-0.5 font-medium">
                                     <i class="fa-light fa-check text-emerald-600"></i>
                                     <span>AI mencatat harga satuan: <strong>Rp 25.000 / item</strong></span>
                                 </div>
@@ -144,23 +144,23 @@
                                         <span class="w-2 h-2 rounded-full bg-blue-600"></span>
                                         2. Harga Total
                                     </span>
-                                    <span class="text-[11px] font-bold text-blue-800 bg-blue-100 px-1.5 py-0.5 rounded-lg uppercase">Subtotal Baris</span>
+                                    <span class="text-xs font-bold text-blue-800 bg-blue-100 px-1.5 py-0.5 rounded-lg uppercase">Subtotal Baris</span>
                                 </div>
-                                <p class="text-[11px] text-zinc-600 leading-relaxed">
+                                <p class="text-xs text-zinc-600 leading-relaxed">
                                     <strong class="text-blue-950">Kapan harus memilih:</strong><br>
                                     Pilih opsi ini jika kolom nominal harga di struk menampilkan <strong>total harga dari kuantitas tersebut</strong> (misal 2 item langsung tertulis totalnya).
                                 </p>
                             </div>
 
                             <div class="space-y-1 pt-1">
-                                <div class="bg-white p-2 rounded-lg border border-zinc-200 text-[11px] space-y-1 font-mono text-zinc-700">
-                                    <div class="text-[11px] font-sans text-zinc-400 font-semibold uppercase">Contoh Baris di Struk:</div>
+                                <div class="bg-white p-2 rounded-lg border border-zinc-200 text-xs space-y-1 font-mono text-zinc-700">
+                                    <div class="text-xs font-sans text-zinc-500 font-semibold uppercase">Contoh Baris di Struk:</div>
                                     <div class="flex justify-between font-bold text-zinc-900">
                                         <span>2x Nasi Goreng</span>
                                         <span>50.000</span>
                                     </div>
                                 </div>
-                                <div class="text-[11px] text-blue-800 flex items-center gap-1 pt-0.5 font-medium">
+                                <div class="text-xs text-blue-800 flex items-center gap-1 pt-0.5 font-medium">
                                     <i class="fa-light fa-calculator text-blue-600"></i>
                                     <span>AI membagi: Rp 50.000 ÷ 2 = <strong>Rp 25.000 / item</strong></span>
                                 </div>
@@ -168,7 +168,7 @@
                         </div>
                     </div>
 
-                    <div class="p-2 rounded-lg bg-zinc-50 border border-zinc-200/80 text-[11px] text-zinc-500 flex items-start gap-1.5">
+                    <div class="p-2 rounded-lg bg-zinc-50 border border-zinc-200/80 text-xs text-zinc-500 flex items-start gap-1.5">
                         <i class="fa-light fa-lightbulb text-amber-500 text-xs mt-0.5 shrink-0"></i>
                         <span><strong>Tips Cepat:</strong> Cek baris item yang kuantitasnya lebih dari 1 (misal 2x atau 3x). Jika angka di ujung kolom adalah harga satuan per barang/item, pilih <em>Harga Satuan</em>. Jika angka di ujung kolom adalah total belanja untuk item tersebut, pilih <em>Harga Total</em>.</span>
                     </div>
@@ -178,7 +178,7 @@
                     <label for="receiptFileInput" class="w-full flex flex-col items-center justify-center p-4 border-2 border-dashed border-emerald-300 hover:border-emerald-500 rounded-xl bg-white hover:bg-emerald-50/30 cursor-pointer transition-colors text-center group">
                         <i class="fa-light fa-cloud-arrow-up text-2xl text-emerald-700 mb-1 transition-transform group-hover:-translate-y-0.5"></i>
                         <span class="text-xs font-bold text-zinc-800">Pilih / Foto Struk Belanja</span>
-                        <span class="text-[11px] text-zinc-400 mt-0.5">JPG, PNG, atau Screenshot GoFood/Grab/Shopee</span>
+                        <span class="text-xs text-zinc-500 mt-0.5">JPG, PNG, atau Screenshot GoFood/Grab/Shopee</span>
                         <input type="file" id="receiptFileInput" name="receipt_images[]" multiple accept="image/*" class="hidden">
                     </label>
                 </div>
@@ -196,9 +196,9 @@
                 <!-- Items List Container -->
                 <div class="space-y-2.5">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold text-zinc-700 uppercase tracking-wider">Item Tagihan</span>
+                        <span class="text-xs font-bold text-zinc-700">Item Tagihan</span>
                         <button type="button" id="btnAddItem" class="touch-target inline-flex items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200/60 transition-colors">
-                            <i class="fa-light fa-plus text-[11px]"></i>
+                            <i class="fa-light fa-plus text-xs"></i>
                             <span>Tambah Item</span>
                         </button>
                     </div>
@@ -213,7 +213,7 @@
 
                 <!-- Biaya Tambahan & Diskon -->
                 <div class="pt-4 border-t border-zinc-100 space-y-3">
-                    <span class="text-xs font-bold text-zinc-700 uppercase tracking-wider block">Biaya Tambahan & Diskon</span>
+                    <span class="text-xs font-bold text-zinc-700 block">Biaya Tambahan & Diskon</span>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
@@ -255,7 +255,7 @@
                 <span>Ringkasan</span>
             </h2>
             <div class="space-y-1">
-                <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Acara</p>
+                <p class="text-xs font-bold text-zinc-500">Acara</p>
                 <p data-sum="title" class="text-sm font-bold text-zinc-900 break-words">-</p>
                 <p class="text-xs text-zinc-500"><span data-sum="count">(0 item)</span> &bull; <span data-sum="payment">-</span></p>
             </div>
@@ -272,10 +272,10 @@
 <div class="create-bar">
     <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
         <div class="min-w-0">
-            <span class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider block">Target Patungan</span>
+            <span class="text-xs font-bold text-zinc-500 block">Target Patungan</span>
             <div class="flex items-baseline gap-1.5">
                 <span data-sum="grand" class="text-lg sm:text-xl font-extrabold text-emerald-900 tabular-nums">Rp 0</span>
-                <span data-sum="count" class="text-[11px] text-zinc-500 font-medium">(0 item)</span>
+                <span data-sum="count" class="text-xs text-zinc-500 font-medium">(0 item)</span>
             </div>
         </div>
         <button type="button" data-submit-bill class="touch-target shrink-0 px-5 sm:px-6 py-2.5 rounded-xl btn-primary font-bold text-sm shadow-xs inline-flex items-center gap-2 transition-all">
@@ -319,7 +319,7 @@
                     </div>
                     <div class="space-y-1">
                         <h4 class="text-xs font-bold text-amber-950">Peringatan: Periksa Hasil Pindai AI</h4>
-                        <p class="text-[11px] text-amber-900/90 leading-relaxed">
+                        <p class="text-xs text-amber-900/90 leading-relaxed">
                             Jika kamu menggunakan fitur Scan Struk, perlu diingat bahwa <strong>AI sangat mungkin melakukan kesalahan</strong> dalam mengenali nominal harga, kuantitas, atau teks nama pesanan.
                         </p>
                     </div>
@@ -361,7 +361,7 @@
                 <div class="pt-2 border-t border-zinc-200 flex items-center justify-between gap-2">
                     <div class="min-w-0">
                         <span class="font-bold text-zinc-900 block leading-tight break-words">Total Tagihan:</span>
-                        <span id="confirmModalPaymentInfo" class="text-[11px] text-zinc-400 font-normal break-words block">QRIS • Bank</span>
+                        <span id="confirmModalPaymentInfo" class="text-xs text-zinc-500 font-normal break-words block">QRIS • Bank</span>
                     </div>
                     <span id="confirmModalGrandTotal" class="text-base font-extrabold text-emerald-800 tabular-nums flex-shrink-0 whitespace-nowrap text-right">Rp 0</span>
                 </div>
@@ -494,16 +494,16 @@ document.addEventListener('DOMContentLoaded', function () {
                 </div>
 
                 <div class="inline-flex items-center rounded-xl border border-zinc-200 bg-zinc-50 p-0.5">
-                    <button type="button" class="stepper-btn btn-qty-minus w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center text-zinc-600 hover:text-zinc-900 hover:bg-white rounded-lg text-xs font-bold transition-colors" aria-label="Kurangi jumlah">
-                        <i class="fa-light fa-minus text-[11px]"></i>
+                    <button type="button" class="stepper-btn btn-qty-minus w-11 h-11 flex items-center justify-center text-zinc-600 hover:text-zinc-900 hover:bg-white rounded-lg text-xs font-bold transition-colors" aria-label="Kurangi jumlah">
+                        <i class="fa-light fa-minus text-xs"></i>
                     </button>
                     <input type="number" name="items[${id}][qty]" min="1" aria-label="Jumlah" class="item-qty w-9 text-center bg-transparent text-sm font-bold text-zinc-900 tabular-nums focus:outline-none" readonly>
-                    <button type="button" class="stepper-btn btn-qty-plus w-10 h-10 sm:w-9 sm:h-9 flex items-center justify-center text-zinc-600 hover:text-zinc-900 hover:bg-white rounded-lg text-xs font-bold transition-colors" aria-label="Tambah jumlah">
-                        <i class="fa-light fa-plus text-[11px]"></i>
+                    <button type="button" class="stepper-btn btn-qty-plus w-11 h-11 flex items-center justify-center text-zinc-600 hover:text-zinc-900 hover:bg-white rounded-lg text-xs font-bold transition-colors" aria-label="Tambah jumlah">
+                        <i class="fa-light fa-plus text-xs"></i>
                     </button>
                 </div>
 
-                <button type="button" class="btn-delete-item touch-target shrink-0 flex items-center justify-center text-zinc-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors" title="Hapus Item" aria-label="Hapus item">
+                <button type="button" class="btn-delete-item touch-target shrink-0 flex items-center justify-center text-zinc-500 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors" title="Hapus Item" aria-label="Hapus item">
                     <i class="fa-light fa-trash-can text-xs"></i>
                 </button>
             </div>

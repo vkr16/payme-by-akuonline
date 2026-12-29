@@ -1,4 +1,5 @@
 import './shell';
+import './modals';
 
 // PayMe PWA Service Worker Registration
 if ('serviceWorker' in navigator) {

@@ -14,7 +14,7 @@
             <div class="flex items-center justify-between h-16">
                 <!-- Brand Logo & Name -->
                 <div class="flex items-center gap-3">
-                    <a href="{{ url('/') }}" class="flex items-center gap-2.5 group shrink-0 whitespace-nowrap">
+                    <a href="{{ url('/') }}" class="flex items-center gap-2.5 min-h-11 group shrink-0 whitespace-nowrap">
                         <div class="w-9 h-9 rounded-xl bg-emerald-800 text-white flex items-center justify-center">
                             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M17 12v4a1 1 0 0 1-1 1h-4"/>
@@ -29,12 +29,12 @@
                         </div>
                         <div class="flex flex-col leading-none">
                             <span class="font-bold text-zinc-900 text-base tracking-tight">PayMe</span>
-                            <span class="text-[11px] text-zinc-400 font-medium mt-0.5">by AkuOnline</span>
+                            <span class="text-xs text-zinc-500 font-medium mt-0.5">by AkuOnline</span>
                         </div>
                     </a>
 
                     @unless (app()->isProduction())
-                        <span class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-300/80 shadow-2xs select-none" title="Environment: {{ app()->environment() }}">
+                        <span class="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-300/80 shadow-2xs select-none" title="Environment: {{ app()->environment() }}">
                             <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
                             <span>{{ app()->environment() }}</span>
                         </span>
@@ -108,10 +108,11 @@
             <div class="flex items-center gap-2">
                 <span class="font-bold text-zinc-800">PayMe</span>
                 <span>&bull;</span>
-                <span>Split Bill Lebih Adil, Bayar Pakai QRIS Lebih Praktis</span>
+                <span>Patungan Lebih Adil, Bayar Pakai QRIS Lebih Praktis</span>
             </div>
-            <div class="flex items-center gap-3 text-zinc-400">
-                <a href="#traktir-kopi" data-open-buy-coffee class="inline-flex items-center gap-1.5 text-zinc-600 hover:text-amber-700 transition-colors font-medium cursor-pointer">
+            <div class="flex items-center gap-3 text-zinc-500">
+                <a href="{{ route('privacy') }}" class="inline-flex items-center min-h-11 text-zinc-600 hover:text-emerald-800 font-medium">Privasi</a>
+                <a href="#traktir-kopi" data-open-buy-coffee class="inline-flex items-center gap-1.5 min-h-11 text-zinc-600 hover:text-amber-700 transition-colors font-medium cursor-pointer">
                     <i class="fa-light fa-mug-hot text-amber-600 text-xs"></i>
                     <span>Traktir Kopi Mas Dev</span>
                 </a>

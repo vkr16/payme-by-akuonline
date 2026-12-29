@@ -44,11 +44,11 @@
                 </span>
                 <span class="shell-label flex flex-col leading-none min-w-0">
                     <span class="font-bold text-zinc-900 text-base tracking-tight">PayMe</span>
-                    <span class="text-[11px] text-zinc-400 font-medium mt-0.5">by AkuOnline</span>
+                    <span class="text-xs text-zinc-500 font-medium mt-0.5">by AkuOnline</span>
                 </span>
             </a>
             @unless (app()->isProduction())
-                <span class="shell-label ml-auto inline-flex items-center px-1.5 py-0.5 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-300/80" title="Environment: {{ app()->environment() }}">{{ app()->environment() }}</span>
+                <span class="shell-label ml-auto inline-flex items-center px-1.5 py-0.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-300/80" title="Environment: {{ app()->environment() }}">{{ app()->environment() }}</span>
             @endunless
         </div>
 
@@ -61,7 +61,7 @@
 
         <nav class="flex-1 overflow-y-auto overflow-x-hidden px-3 py-1 space-y-5" aria-label="Navigasi utama">
             <div class="space-y-1">
-                <p class="shell-label px-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-zinc-400">Menu</p>
+                <p class="shell-label px-3 pb-1 text-xs font-bold text-zinc-500">Menu</p>
                 @foreach ($nav as $item)
                     @continue($item['key'] === 'account')
                     <a href="{{ $item['href'] }}" title="{{ $item['label'] }}" @if($item['active']) aria-current="page" @endif
@@ -72,7 +72,7 @@
                 @endforeach
             </div>
             <div class="space-y-1">
-                <p class="shell-label px-3 pb-1 text-[11px] font-bold uppercase tracking-wider text-zinc-400">Akun</p>
+                <p class="shell-label px-3 pb-1 text-xs font-bold text-zinc-500">Akun</p>
                 <a href="{{ route('account.show') }}" title="Akun" class="shell-nav-link {{ request()->routeIs('account.*') ? 'is-active' : '' }}">
                     <i class="fa-{{ request()->routeIs('account.*') ? 'solid' : 'light' }} fa-user w-5 text-center"></i>
                     <span class="shell-label">Akun</span>
@@ -95,7 +95,7 @@
                 <span class="w-9 h-9 shrink-0 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200/60 flex items-center justify-center font-bold text-sm">{{ strtoupper(substr($user->name, 0, 1)) }}</span>
                 <span class="shell-label min-w-0 flex-1">
                     <span class="block text-sm font-bold text-zinc-900 truncate">{{ $user->name }}</span>
-                    <span class="block text-[11px] text-zinc-500 truncate">{{ $user->email }}</span>
+                    <span class="block text-xs text-zinc-500 truncate">{{ $user->email }}</span>
                 </span>
             </a>
             <div class="flex items-center gap-1">
@@ -106,7 +106,7 @@
                         <span class="shell-label">Keluar</span>
                     </button>
                 </form>
-                <button type="button" data-sidebar-toggle title="Ciutkan / lebarkan menu" aria-label="Ciutkan atau lebarkan menu" class="shell-collapse w-10 h-10 shrink-0 rounded-xl inline-flex items-center justify-center text-zinc-400 hover:text-zinc-800 hover:bg-zinc-100 transition-colors">
+                <button type="button" data-sidebar-toggle title="Ciutkan / lebarkan menu" aria-label="Ciutkan atau lebarkan menu" class="shell-collapse w-10 h-10 shrink-0 rounded-xl inline-flex items-center justify-center text-zinc-500 hover:text-zinc-800 hover:bg-zinc-100 transition-colors">
                     <i class="fa-light fa-angles-left transition-transform"></i>
                 </button>
             </div>
@@ -127,9 +127,10 @@
                     </span>
                 </a>
             @endif
-            <h1 class="flex-1 min-w-0 truncate text-base font-extrabold tracking-tight text-zinc-900">@yield('page_title', 'PayMe')</h1>
+            @php $barTag = View::hasSection('has_mobile_heading') ? 'p' : 'h1'; @endphp
+            <{{ $barTag }} class="flex-1 min-w-0 truncate text-base font-extrabold tracking-tight text-zinc-900">@yield('page_title', 'PayMe')</{{ $barTag }}>
             @unless (app()->isProduction())
-                <span class="inline-flex items-center px-1.5 py-0.5 rounded-lg text-[11px] font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-300/80">{{ app()->environment() }}</span>
+                <span class="inline-flex items-center px-1.5 py-0.5 rounded-lg text-xs font-bold uppercase tracking-wider bg-amber-50 text-amber-700 border border-amber-300/80">{{ app()->environment() }}</span>
             @endunless
             @yield('page_actions')
         </div>

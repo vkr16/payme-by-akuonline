@@ -64,7 +64,7 @@
     <div id="bankSectionContainer" class="space-y-4 {{ $bankEnabled ? '' : 'hidden' }}">
         @if($savedBanks->count() > 0)
             <div class="space-y-2">
-                <span class="block text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Rekening tersimpan di akun</span>
+                <span class="block text-xs font-bold text-zinc-500">Rekening tersimpan di akun</span>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     @foreach($savedBanks as $bank)
                         @php
@@ -78,11 +78,11 @@
                                 <span class="flex items-center gap-1.5 flex-wrap">
                                     <span class="text-sm font-bold text-zinc-900">{{ $bank->bank_name }}</span>
                                     @if($bank->is_default)
-                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-light fa-star text-[11px]"></i>Utama</span>
+                                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200"><i class="fa-light fa-star text-xs"></i>Utama</span>
                                     @endif
                                 </span>
                                 <span class="block text-zinc-700 tabular-nums font-mono font-medium mt-1">{{ $bank->account_number }}</span>
-                                <span class="block text-[11px] text-zinc-500 mt-0.5 truncate">a.n {{ $bank->account_holder }}</span>
+                                <span class="block text-xs text-zinc-500 mt-0.5 truncate">a.n {{ $bank->account_holder }}</span>
                             </span>
                         </label>
                     @endforeach
@@ -92,9 +92,9 @@
 
         <div class="space-y-2">
             <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">Tambah rekening baru</span>
+                <span class="text-xs font-bold text-zinc-500">Tambah rekening baru</span>
                 <button type="button" id="btnAddBankRow" class="touch-target inline-flex items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100/80 border border-emerald-200/60 transition-colors">
-                    <i class="fa-light fa-plus text-[11px]"></i>
+                    <i class="fa-light fa-plus text-xs"></i>
                     <span>Tambah baris</span>
                 </button>
             </div>

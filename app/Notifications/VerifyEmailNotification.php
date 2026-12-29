@@ -17,10 +17,10 @@ class VerifyEmailNotification extends VerifyEmail
         return (new MailMessage)
             ->subject('Verifikasi Email Akun PayMe')
             ->greeting('Halo, '.$notifiable->name.'!')
-            ->line('Satu langkah lagi: verifikasi alamat email Anda agar akun PayMe dapat dipakai sepenuhnya.')
+            ->line('Satu langkah lagi: verifikasi alamat emailmu agar akun PayMe dapat dipakai sepenuhnya.')
             ->action('Verifikasi Email', $this->verificationUrl($notifiable))
-            ->line("Tautan ini berlaku selama {$minutes} menit. Anda bisa meminta tautan baru dari halaman Akun.")
-            ->line('Jika Anda tidak merasa mendaftar di PayMe, abaikan email ini.')
+            ->line("Tautan ini berlaku selama {$minutes} menit. Kamu bisa meminta tautan baru dari halaman Akun.")
+            ->line('Jika kamu tidak merasa mendaftar di PayMe, abaikan email ini.')
             ->salutation('Salam, Tim PayMe');
     }
 }

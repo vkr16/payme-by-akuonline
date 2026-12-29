@@ -26,7 +26,7 @@
                 </button>
             </form>
 
-            <p class="text-xs text-zinc-400">Tidak ketemu? Cek folder spam, atau salah alamat? <a href="{{ route('account.show') }}" class="font-semibold text-emerald-800 hover:underline">Ubah email</a>.</p>
+            <p class="text-xs text-zinc-500">Tidak ketemu? Cek folder spam, atau salah alamat? <a href="{{ route('account.show') }}" class="font-semibold text-emerald-800 hover:underline">Ubah email</a>.</p>
 
             <form action="{{ route('logout') }}" method="POST" data-manual-loading>
                 @csrf

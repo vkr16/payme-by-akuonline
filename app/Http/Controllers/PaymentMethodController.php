@@ -190,7 +190,7 @@ class PaymentMethodController extends Controller
         $payload = trim($validated['payload']);
 
         if (! $qrisService->isValidQris($payload)) {
-            $errorMsg = 'Format QRIS tidak sesuai standar EMVCo Indonesia (000201...). Pastikan Anda mengunggah QRIS statis yang valid.';
+            $errorMsg = 'Format QRIS tidak sesuai standar EMVCo Indonesia (000201...). Pastikan kamu mengunggah QRIS statis yang valid.';
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json(['success' => false, 'message' => $errorMsg], 422);
             }

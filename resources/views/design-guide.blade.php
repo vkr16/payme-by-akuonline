@@ -182,7 +182,7 @@
             <div class="space-y-4">
                 <!-- Nominal Input -->
                 <div class="space-y-1.5">
-                    <label class="block text-xs font-semibold text-zinc-700">Nominal Transfer (Rp) <span class="text-rose-500">*</span></label>
+                    <label class="block text-xs font-semibold text-zinc-700">Nominal Transfer (Rp) <span class="text-rose-600">*</span></label>
                     <div class="relative flex items-center">
                         <span class="absolute left-3 font-bold text-zinc-400 text-sm pointer-events-none">Rp</span>
                         <input type="text" id="demoAmountInput" value="50.000" class="touch-target w-full pl-10 pr-3 py-2 text-base font-bold text-zinc-900 bg-white border border-zinc-300 rounded-lg focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600 tabular-nums">
@@ -469,7 +469,7 @@
             <div class="p-4 sm:p-5 space-y-4 bg-white">
                 <!-- Payer Name -->
                 <div class="space-y-1.5">
-                    <label class="block text-xs font-semibold text-zinc-700">Nama Anda <span class="text-rose-500">*</span></label>
+                    <label class="block text-xs font-semibold text-zinc-700">Nama Anda <span class="text-rose-600">*</span></label>
                     <input type="text" id="modalPayerName" value="Budi Santoso" class="touch-target w-full px-3 py-2 text-sm text-zinc-900 bg-white border border-zinc-300 rounded-lg focus:outline-none focus:border-emerald-600 focus:ring-1 focus:ring-emerald-600" placeholder="Masukkan nama Anda">
                 </div>
 

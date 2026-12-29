@@ -27,9 +27,9 @@ class EmailChangedNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $message = (new MailMessage)
-            ->subject('Email Akun PayMe Anda Telah Diubah')
+            ->subject('Email Akun PayMe Kamu Telah Diubah')
             ->greeting('Halo, '.$this->name.'!')
-            ->line('Alamat email akun PayMe Anda diubah menjadi '.$this->newEmail.' pada '.$this->changedAt.'.')
+            ->line('Alamat email akun PayMe kamu diubah menjadi '.$this->newEmail.' pada '.$this->changedAt.'.')
             ->line('Mulai sekarang, gunakan email baru tersebut untuk masuk.');
 
         if ($this->ip) {
@@ -37,7 +37,7 @@ class EmailChangedNotification extends Notification
         }
 
         return $message
-            ->line('Jika ini bukan Anda, segera hubungi kami agar akun Anda dapat diamankan.')
+            ->line('Jika ini bukan kamu, segera hubungi kami agar akunmu dapat diamankan.')
             ->salutation('Salam, Tim PayMe');
     }
 }

@@ -24,6 +24,8 @@
 </style>
 @endsection
 
+@section('has_mobile_heading', '1')
+
 @section('content')
 <div class="max-w-6xl mx-auto space-y-6 pb-28 xl:pb-12">
 
@@ -38,9 +40,9 @@
             </div>
             <div class="order-2 flex-1 min-w-0">
                 <p class="text-sm font-bold text-emerald-950 leading-tight">Mode Host</p>
-                <p class="text-xs text-emerald-900/70 leading-snug mt-0.5">Kamu pembuat tagihan ini. Konfirmasi pembayaran teman di sini.</p>
+                <p class="text-xs text-emerald-900/80 leading-snug mt-0.5">Kamu pembuat tagihan ini. Konfirmasi pembayaran teman di sini.</p>
             </div>
-            <button type="button" onclick="deleteCurrentBill({{ $bill->id }}, '{{ addslashes($bill->title) }}')" class="order-3 sm:order-4 w-10 h-10 rounded-xl text-emerald-900/60 hover:text-rose-700 hover:bg-rose-50 flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer" title="Hapus Tagihan Ini" aria-label="Hapus tagihan ini">
+            <button type="button" onclick="deleteCurrentBill({{ $bill->id }}, '{{ addslashes($bill->title) }}')" class="order-3 sm:order-4 w-11 h-11 rounded-xl text-emerald-900/60 hover:text-rose-700 hover:bg-rose-50 flex items-center justify-center flex-shrink-0 transition-colors cursor-pointer" title="Hapus Tagihan Ini" aria-label="Hapus tagihan ini">
                 <i class="fa-light fa-trash-can text-base"></i>
             </button>
             <button type="button" id="btnHostBannerBatchConfirm" class="{{ $pendingCount > 0 ? 'flex' : 'hidden' }} order-4 sm:order-3 w-full sm:w-auto min-h-11 px-4 rounded-xl btn-primary font-bold text-sm transition-all items-center justify-center gap-2 shadow-xs cursor-pointer" style="{{ $pendingCount > 0 ? '' : 'display: none !important;' }}" title="Konfirmasi sekaligus klaim yang menunggu">
@@ -51,11 +53,11 @@
     @endif
 
     @if($isHost && $bill->isFullySettled())
-        <x-coffee-nudge key="bill-{{ $bill->id }}" message="Kalau PayMe membantu, yuk traktir kopi Mas Dev ☕" />
+        <x-coffee-nudge key="bill-{{ $bill->id }}" message="Kalau PayMe membantu, yuk traktir kopi Mas Dev" />
     @endif
 
     <!-- Post-Transaction Success Alert Card (Compact) -->
-    <div id="postTransactionAlert" class="hidden mb-6 p-3.5 sm:p-4 rounded-2xl bg-emerald-50/90 border border-emerald-200/90 shadow-2xs transition-all animate-in fade-in">
+    <div id="postTransactionAlert" class="hidden mb-6 p-3.5 sm:p-4 rounded-2xl bg-emerald-50/90 border border-emerald-200/90 shadow-2xs transition-all">
         <div class="flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap">
             <div class="flex items-center gap-3 min-w-0">
                 <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center flex-shrink-0">
@@ -63,13 +65,13 @@
                 </div>
                 <div class="min-w-0 space-y-0.5">
                     <div class="flex items-center gap-2 flex-wrap">
-                        <span class="text-xs font-bold text-zinc-900" id="postTxSuccessTitle">Klaim Pembayaran Dicatat! 🎉</span>
-                        <span class="inline-flex items-center text-[11px] font-semibold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-full border border-emerald-200/60">
+                        <span class="text-xs font-bold text-zinc-900" id="postTxSuccessTitle">Klaim Pembayaran Dicatat!</span>
+                        <span class="inline-flex items-center text-xs font-semibold text-emerald-800 bg-emerald-100/80 px-2 py-0.5 rounded-full border border-emerald-200/60">
                             Menunggu Konfirmasi
                         </span>
                     </div>
                     <p class="text-xs text-zinc-600 break-words leading-relaxed" id="postTxSuccessDesc">
-                        Klaim pembayaranmu telah dicatat. Kalau PayMe membantu, yuk traktir kopi Mas Dev ☕
+                        Klaim pembayaranmu telah dicatat. Kalau PayMe membantu, yuk traktir kopi Mas Dev
                     </p>
                 </div>
             </div>
@@ -78,7 +80,7 @@
                     <i class="fa-light fa-mug-hot text-slate-50"></i>
                     <span>Traktir Kopi</span>
                 </button>
-                <button type="button" id="btnDismissPostTxAlert" class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-zinc-700 hover:bg-zinc-200/50 transition-colors cursor-pointer" title="Tutup">
+                <button type="button" id="btnDismissPostTxAlert" class="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-500 hover:text-zinc-700 hover:bg-zinc-200/50 transition-colors cursor-pointer" title="Tutup">
                     <i class="fa-light fa-xmark text-sm"></i>
                 </button>
             </div>
@@ -87,7 +89,7 @@
 
     <!-- Bill Header Card -->
     <div class="card-solid p-4 sm:p-6 space-y-5">
-        <div class="flex items-start justify-between gap-3">
+        <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
             <div class="min-w-0 space-y-2.5">
             <div class="flex items-center gap-2 flex-wrap">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/70">
@@ -95,13 +97,13 @@
                     <span>Ditalangi oleh: <strong>{{ $bill->user->name }}</strong></span>
                 </span>
                 <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">
-                    <i class="fa-light fa-calendar text-[11px]"></i>
+                    <i class="fa-light fa-calendar text-xs"></i>
                     <span>{{ $bill->created_at->translatedFormat('d M Y') }}</span>
                 </span>
 
                 @if($bill->hasReceiptImages())
                     <button type="button" id="btnOpenReceiptModal" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 hover:bg-emerald-100/80 text-emerald-800 border border-emerald-200/80 transition-colors cursor-pointer shadow-2xs" title="Lihat foto nota asli dari host">
-                        <i class="fa-light fa-receipt text-[11px] text-emerald-700"></i>
+                        <i class="fa-light fa-receipt text-xs text-emerald-700"></i>
                         <span>Lihat Nota Asli</span>
                     </button>
                 @endif
@@ -126,17 +128,17 @@
 
             <!-- Share actions: compact, icon-only on mobile -->
             <div class="flex items-center gap-2 shrink-0">
-                <button type="button" id="btnCopyLink" title="Salin tautan patungan" aria-label="Salin tautan patungan" class="touch-target w-11 h-11 sm:w-auto sm:h-auto sm:px-4 sm:py-2 rounded-xl bg-white hover:bg-zinc-50 text-zinc-800 border border-zinc-300 font-semibold text-xs inline-flex items-center justify-center gap-2 transition-colors cursor-pointer">
+                <button type="button" id="btnCopyLink" title="Salin tautan patungan" aria-label="Salin tautan patungan" class="touch-target flex-1 sm:flex-none h-11 px-3 sm:px-4 sm:py-2 rounded-xl bg-white hover:bg-zinc-50 text-zinc-800 border border-zinc-300 font-semibold text-xs inline-flex items-center justify-center gap-2 transition-colors cursor-pointer">
                     <i class="fa-light fa-copy text-sm sm:text-xs text-emerald-800" id="copyIcon"></i>
-                    <span id="copyText" class="hidden sm:inline">Salin Tautan</span>
+                    <span id="copyText">Salin Tautan</span>
                 </button>
             @php
                 $shareUrl = url('/b/' . $bill->slug);
                 $waText = urlencode("Halo teman-teman! Ini link patungan \"{$bill->title}\" (Total: Rp " . number_format($bill->grand_total, 0, ',', '.') . ").\nSilakan pilih item yang kamu ambil dan bayar via QRIS/Transfer di link ini ya:\n{$shareUrl}");
             @endphp
-                <a href="https://api.whatsapp.com/send?text={{ $waText }}" target="_blank" rel="noopener noreferrer" title="Bagikan lewat WhatsApp" aria-label="Bagikan lewat WhatsApp" class="touch-target w-11 h-11 sm:w-auto sm:h-auto sm:px-4 sm:py-2 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-semibold text-xs inline-flex items-center justify-center gap-2 transition-colors">
+                <a href="https://api.whatsapp.com/send?text={{ $waText }}" target="_blank" rel="noopener noreferrer" title="Bagikan lewat WhatsApp" aria-label="Bagikan lewat WhatsApp" class="touch-target flex-1 sm:flex-none h-11 px-3 sm:px-4 sm:py-2 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-[#0b3d2a] font-semibold text-xs inline-flex items-center justify-center gap-2 transition-colors">
                     <i class="fa-brands fa-whatsapp text-base sm:text-sm"></i>
-                    <span class="hidden sm:inline">Bagikan</span>
+                    <span>Bagikan</span>
                 </a>
             </div>
         </div>
@@ -144,13 +146,13 @@
         <!-- Target total & progress -->
         <div class="grid gap-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-end sm:gap-10 p-4 rounded-xl bg-zinc-50 border border-zinc-200">
             <div>
-                <span class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">Total Tagihan Patungan</span>
+                <span class="text-xs font-bold text-zinc-500 block">Total Tagihan Patungan</span>
                 <div class="text-2xl sm:text-3xl font-extrabold text-emerald-900 tabular-nums">
                     Rp {{ number_format($bill->grand_total, 0, ',', '.') }}
                 </div>
             </div>
             <div class="space-y-1.5">
-                <div class="flex justify-between text-[11px] font-semibold text-zinc-600">
+                <div class="flex justify-between text-xs font-semibold text-zinc-600">
                     <span>Terkonfirmasi:</span>
                     <span id="billConfirmedProgressText" class="text-emerald-800 tabular-nums font-bold">
                         Rp {{ number_format($bill->total_confirmed_paid, 0, ',', '.') }} ({{ $bill->progress_percentage }}%)
@@ -159,10 +161,10 @@
                 <div class="w-full bg-zinc-200 rounded-full h-2 overflow-hidden">
                     <div id="billProgressBar" class="bg-emerald-600 h-2 rounded-full transition-all duration-500" style="width: {{ $bill->progress_percentage }}%"></div>
                 </div>
-                <div class="flex flex-wrap justify-between items-center gap-x-3 gap-y-0.5 text-[11px] text-zinc-400">
+                <div class="flex flex-wrap justify-between items-center gap-x-3 gap-y-0.5 text-xs text-zinc-500">
                     <span id="billRemainingAmountText" class="whitespace-nowrap">Sisa: Rp {{ number_format($bill->remaining_confirmed_amount, 0, ',', '.') }}</span>
                     <span id="billTotalTipsText" class="{{ $bill->total_confirmed_tips > 0 ? '' : 'hidden ' }}text-emerald-700 font-semibold inline-flex items-center gap-1">
-                        <i class="fa-light fa-gift text-[11px]"></i> Pembulatan & Tip: {{ $bill->formatted_total_confirmed_tips }}
+                        <i class="fa-light fa-gift text-xs"></i> Pembulatan & Tip: {{ $bill->formatted_total_confirmed_tips }}
                     </span>
                     <span>{{ $bill->items->sum('qty') }} item total</span>
                 </div>
@@ -192,12 +194,13 @@
                 <i class="fa-light fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"></i>
                 <input type="text"
                        id="menuSearchInput"
+                       aria-label="Cari nama item atau pesanan"
                        placeholder="Cari nama item/pesanan..."
-                       class="w-full pl-8 pr-8 py-2 rounded-xl bg-zinc-50 border border-zinc-200 focus:bg-white focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 text-xs text-zinc-800 placeholder-zinc-400 transition-all outline-none"
+                       class="w-full min-h-11 pl-8 pr-8 py-2 rounded-xl bg-zinc-50 border border-zinc-200 focus:bg-white focus:border-emerald-700 focus:ring-1 focus:ring-emerald-700 text-xs text-zinc-800 placeholder-zinc-400 transition-all outline-none"
                        autocomplete="off">
                 <button type="button"
                         id="btnClearMenuSearch"
-                        class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 w-5 h-5 flex items-center justify-center rounded-full hover:bg-zinc-100 transition-colors cursor-pointer"
+                        class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-600 w-5 h-5 flex items-center justify-center rounded-full hover:bg-zinc-100 transition-colors cursor-pointer"
                         title="Hapus pencarian">
                     <i class="fa-light fa-xmark text-xs"></i>
                 </button>
@@ -223,20 +226,20 @@
                             {{ $item->name }}
                         </div>
                         <div class="flex items-center gap-1.5 mt-1 flex-wrap">
-                            <span class="text-[11px] text-zinc-500 tabular-nums font-medium">@ Rp {{ number_format($item->price, 0, ',', '.') }}</span>
-                            <span class="text-zinc-300 text-[11px]">&bull;</span>
+                            <span class="text-xs text-zinc-500 tabular-nums font-medium">@ Rp {{ number_format($item->price, 0, ',', '.') }}</span>
+                            <span class="text-zinc-300 text-xs">&bull;</span>
                             @if($isSoldOut)
-                                <span class="item-stock-badge text-[11px] px-1.5 py-0.5 rounded-lg bg-zinc-100 text-zinc-500 font-semibold border border-zinc-200/60">
+                                <span class="item-stock-badge text-xs px-1.5 py-0.5 rounded-lg bg-zinc-100 text-zinc-500 font-semibold border border-zinc-200/60">
                                     Habis terbayar
                                 </span>
                             @else
-                                <span class="item-stock-badge text-[11px] px-1.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200/50">
+                                <span class="item-stock-badge text-xs px-1.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200/50">
                                     sisa {{ $item->remaining_qty }}/{{ $item->qty }} item
                                 </span>
                             @endif
-                            <span class="text-zinc-300 text-[11px]">&bull;</span>
-                            <span class="text-emerald-700 hover:text-emerald-900 text-[11px] font-semibold inline-flex items-center gap-1 hover:underline">
-                                <i class="fa-light fa-users text-[11px]"></i>
+                            <span class="text-zinc-300 text-xs">&bull;</span>
+                            <span class="text-emerald-700 hover:text-emerald-900 text-xs font-semibold inline-flex items-center gap-1 hover:underline">
+                                <i class="fa-light fa-users text-xs"></i>
                                 <span>Lihat pembayar</span>
                             </span>
                         </div>
@@ -245,16 +248,16 @@
                     <!-- Right: Tactile Stepper & Subtotal (Stacked on mobile, inline on desktop) -->
                     <div class="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
                         <div class="item-stepper-box flex items-center bg-zinc-50 border border-zinc-200 rounded-xl {{ $isSoldOut ? 'hidden' : '' }}">
-                            <button type="button" class="stepper-btn btn-part-minus w-11 h-11 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-zinc-600 hover:text-zinc-900 hover:bg-white disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer" disabled>
+                            <button type="button" aria-label="Kurangi {{ $item->name }}" class="stepper-btn btn-part-minus w-11 h-11 rounded-xl flex items-center justify-center text-zinc-600 hover:text-zinc-900 hover:bg-white disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer" disabled>
                                 <i class="fa-light fa-minus text-sm sm:text-xs"></i>
                             </button>
-                            <input type="number" class="part-qty-input w-8 text-center bg-transparent text-sm sm:text-xs font-bold text-zinc-900 tabular-nums focus:outline-none" value="0" min="0" max="{{ $item->remaining_qty }}" autocomplete="off" readonly>
-                            <button type="button" class="stepper-btn btn-part-plus w-11 h-11 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-zinc-600 hover:text-zinc-900 hover:bg-white disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer" {{ $isSoldOut ? 'disabled' : '' }}>
+                            <input type="number" aria-label="Jumlah {{ $item->name }}" class="part-qty-input w-8 text-center bg-transparent text-sm sm:text-xs font-bold text-zinc-900 tabular-nums focus:outline-none" value="0" min="0" max="{{ $item->remaining_qty }}" autocomplete="off" readonly>
+                            <button type="button" aria-label="Tambah {{ $item->name }}" class="stepper-btn btn-part-plus w-11 h-11 rounded-xl flex items-center justify-center text-zinc-600 hover:text-zinc-900 hover:bg-white disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer" {{ $isSoldOut ? 'disabled' : '' }}>
                                 <i class="fa-light fa-plus text-sm sm:text-xs"></i>
                             </button>
                         </div>
-                        <span class="item-subtotal text-[11px] sm:text-xs font-bold text-zinc-400 tabular-nums text-right sm:w-20 {{ $isSoldOut ? 'hidden' : '' }}">Rp 0</span>
-                        <span class="item-sold-out-text text-xs font-semibold text-zinc-400 tabular-nums px-2 {{ $isSoldOut ? '' : 'hidden' }}">Selesai</span>
+                        <span class="item-subtotal text-xs sm:text-xs font-bold text-zinc-500 tabular-nums text-right sm:w-20 {{ $isSoldOut ? 'hidden' : '' }}">Rp 0</span>
+                        <span class="item-sold-out-text text-xs font-semibold text-zinc-500 tabular-nums px-2 {{ $isSoldOut ? '' : 'hidden' }}">Selesai</span>
                     </div>
                 </div>
             @endforeach
@@ -264,7 +267,7 @@
         <div id="menuSearchEmptyState" class="hidden p-6 rounded-2xl bg-zinc-50 border border-dashed border-zinc-200 text-center text-xs text-zinc-500 space-y-1">
             <i class="fa-light fa-magnifying-glass text-zinc-400 text-xl block mb-1"></i>
             <p class="font-medium text-zinc-700">Item tidak ditemukan</p>
-            <p class="text-zinc-400">Tidak ada item yang cocok dengan kata kunci pencarian Anda.</p>
+            <p class="text-zinc-500">Tidak ada item yang cocok dengan kata kunci pencarianmu.</p>
         </div>
     </div>
 
@@ -279,7 +282,7 @@
 
         <!-- Proportional Calculation Summary for Current Participant -->
         <div class="space-y-2.5 text-xs">
-            <span class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">Rincian Bagianmu</span>
+            <span class="text-xs font-bold text-zinc-500 block">Rincian Bagianmu</span>
 
             <div class="flex justify-between items-center gap-2 text-zinc-600">
                 <span class="break-words">Subtotal Item Terpilih:</span>
@@ -288,7 +291,7 @@
 
             <div class="flex justify-between items-center gap-2 text-zinc-500">
                 <span class="flex items-center gap-1 min-w-0">
-                    <i class="fa-light fa-chart-pie text-[11px] text-emerald-700 flex-shrink-0"></i> <span class="break-words">Porsi Belanja dari Total Tagihan:</span>
+                    <i class="fa-light fa-chart-pie text-xs text-emerald-700 flex-shrink-0"></i> <span class="break-words">Porsi Belanja dari Total Tagihan:</span>
                 </span>
                 <span id="partPercentage" class="font-bold text-emerald-800 tabular-nums flex-shrink-0 whitespace-nowrap text-right">0%</span>
             </div>
@@ -305,11 +308,11 @@
 
             <!-- Tip / Bulatkan ke atas Toggle -->
             <div class="pt-2 border-t border-zinc-200/80 flex items-center justify-between gap-2">
-                <label class="flex items-center gap-2 cursor-pointer select-none min-w-0">
+                <label class="flex items-center gap-2 min-h-11 cursor-pointer select-none min-w-0">
                     <input type="checkbox" id="partRoundUp" class="w-4 h-4 rounded-lg border-zinc-300 text-emerald-800 focus:ring-emerald-700 cursor-pointer accent-emerald-800 flex-shrink-0" autocomplete="off">
                     <span class="text-xs text-zinc-700 font-medium break-words">Bulatkan sebagai tip</span>
                 </label>
-                <span id="partRoundUpBadge" class="hidden text-[11px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-lg flex-shrink-0 whitespace-nowrap">+Rp 0</span>
+                <span id="partRoundUpBadge" class="hidden text-xs font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-lg flex-shrink-0 whitespace-nowrap">+Rp 0</span>
             </div>
 
             <div class="pt-2.5 border-t border-zinc-200 flex justify-between items-center gap-2 text-sm font-bold text-zinc-900">
@@ -356,7 +359,7 @@
                     </button>
                 @endif
                 @if($bill->claims->count() > 0)
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/70">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/70">
                         <i class="fa-light fa-hand-pointer text-emerald-700"></i>
                         <span>Klik kartu untuk rincian</span>
                     </span>
@@ -387,8 +390,8 @@
                                     Rp {{ number_format($claim->amount, 0, ',', '.') }}
                                 </div>
                                 @if(($claim->tip_amount ?? 0) > 0)
-                                    <div class="text-[11px] text-emerald-700 font-semibold flex items-center justify-end gap-1">
-                                        <i class="fa-light fa-gift text-[11px]"></i>
+                                    <div class="text-xs text-emerald-700 font-semibold flex items-center justify-end gap-1">
+                                        <i class="fa-light fa-gift text-xs"></i>
                                         <span>+Pembulatan/Tip {{ $claim->formatted_tip_amount }}</span>
                                     </div>
                                 @endif
@@ -398,16 +401,16 @@
                     </div>
 
                     <!-- Middle Row: Clean Summary (Raw items hidden, click to open modal) -->
-                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-zinc-100 text-[11px] text-zinc-500">
+                    <div class="flex items-center justify-between gap-2 pt-2 border-t border-zinc-100 text-xs text-zinc-500">
                         <div class="flex items-center gap-1.5 min-w-0">
-                            <i class="fa-light fa-receipt text-zinc-400 text-[11px] flex-shrink-0"></i>
+                            <i class="fa-light fa-receipt text-zinc-400 text-xs flex-shrink-0"></i>
                             <span class="truncate">{{ $claim->claimItems->count() }} jenis ({{ $claim->claimItems->sum('qty') }} item)</span>
                             <span class="text-zinc-300 flex-shrink-0">&bull;</span>
                             <span class="flex-shrink-0">{{ $claim->created_at->diffForHumans() }}</span>
                         </div>
                         <span class="text-emerald-700 font-semibold hover:underline flex items-center gap-1 flex-shrink-0">
                             <span>Rincian</span>
-                            <i class="fa-light fa-arrow-up-right-from-square text-[11px]"></i>
+                            <i class="fa-light fa-arrow-up-right-from-square text-xs"></i>
                         </span>
                     </div>
 
@@ -416,12 +419,12 @@
                         <div class="flex items-center gap-1.5 flex-wrap min-w-0">
                             <!-- Status Badge -->
                             @if($claim->status === 'confirmed')
-                                <span class="claim-status-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
+                                <span class="claim-status-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">
                                     <i class="fa-light fa-circle-check text-emerald-600"></i>
                                     <span>Lunas Terkonfirmasi</span>
                                 </span>
                             @else
-                                <span class="claim-status-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/70 animate-pulse">
+                                <span class="claim-status-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200/70 animate-pulse">
                                     <i class="fa-light fa-hourglass-clock text-amber-600"></i>
                                     <span>Menunggu Konfirmasi Host</span>
                                 </span>
@@ -432,16 +435,16 @@
                                 $pm = strtolower($claim->payment_method ?? 'qris');
                             @endphp
                             @if(str_contains($pm, 'qris'))
-                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[11px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">
-                                    <i class="fa-light fa-qrcode text-[11px]"></i> QRIS
+                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-xs font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">
+                                    <i class="fa-light fa-qrcode text-xs"></i> QRIS
                                 </span>
                             @elseif(str_contains($pm, 'cash') || str_contains($pm, 'tunai'))
-                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/50">
-                                    <i class="fa-light fa-money-bill-wave text-[11px]"></i> Tunai
+                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/50">
+                                    <i class="fa-light fa-money-bill-wave text-xs"></i> Tunai
                                 </span>
                             @else
-                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[11px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">
-                                    <i class="fa-light fa-building-columns text-[11px]"></i> {{ $claim->payment_method }}
+                                <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-xs font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">
+                                    <i class="fa-light fa-building-columns text-xs"></i> {{ $claim->payment_method }}
                                 </span>
                             @endif
                         </div>
@@ -461,7 +464,7 @@
                                 @endif
 
                                 <button type="button"
-                                        class="btn-reject-claim touch-target p-1.5 px-2.5 rounded-lg text-zinc-400 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer text-xs font-semibold inline-flex items-center gap-1"
+                                        class="btn-reject-claim touch-target p-1.5 px-2.5 rounded-lg text-zinc-500 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer text-xs font-semibold inline-flex items-center gap-1"
                                         data-claim-id="{{ $claim->id }}"
                                         data-name="{{ $claim->host_name }}"
                                         title="Tolak / Hapus Klaim">
@@ -478,7 +481,7 @@
         <div id="emptyClaimsHistoryState" class="p-6 rounded-xl bg-zinc-50 border border-zinc-200/80 text-center text-xs text-zinc-500 space-y-1 {{ $bill->claims->count() > 0 ? 'hidden' : '' }}">
             <i class="fa-light fa-clock text-zinc-400 text-xl block mb-1"></i>
             <p class="font-medium text-zinc-700">Belum ada teman yang klaim pembayaran</p>
-            <p class="text-zinc-400">Bagikan tautan patungan ini agar teman-temanmu bisa memilih menu dan membayar.</p>
+            <p class="text-zinc-500">Bagikan tautan patungan ini agar teman-temanmu bisa memilih menu dan membayar.</p>
         </div>
     </div>
     </div>
@@ -487,7 +490,7 @@
     <div id="mobileCheckoutBar" class="xl:hidden fixed inset-x-0 bottom-0 z-40 translate-y-full transition-transform duration-300 bg-white border-t border-zinc-200 shadow-xl px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]" aria-hidden="true">
         <div class="max-w-2xl mx-auto flex items-center gap-3">
             <div class="min-w-0 flex-1">
-                <div id="barItemCount" class="text-[11px] font-semibold text-zinc-500">0 item dipilih</div>
+                <div id="barItemCount" class="text-xs font-semibold text-zinc-500">0 item dipilih</div>
                 <div id="barTotal" class="text-lg font-extrabold text-emerald-900 tabular-nums leading-tight">Rp 0</div>
             </div>
             <button type="button" id="btnBarPay" class="touch-target h-12 px-6 rounded-xl btn-primary font-bold text-sm inline-flex items-center justify-center gap-2 cursor-pointer">
@@ -524,23 +527,23 @@
                     <!-- Card Header -->
                     <div class="flex items-center justify-between border-b border-zinc-100 pb-2.5">
                         <div class="flex items-center gap-1.5">
-                            <div class="w-5 h-5 rounded-lg bg-emerald-800 text-white flex items-center justify-center text-[11px] font-bold">
+                            <div class="w-5 h-5 rounded-lg bg-emerald-800 text-white flex items-center justify-center text-xs font-bold">
                                 <i class="fa-light fa-qrcode"></i>
                             </div>
                             <span class="font-extrabold text-xs text-zinc-900 tracking-tight">QRIS DINAMIS</span>
                         </div>
-                        <span class="text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
+                        <span class="text-xs font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60">
                             Nominal Pas
                         </span>
                     </div>
 
                     <!-- Merchant / Destination Info -->
                     <div class="space-y-0.5">
-                        <div class="text-[11px] text-zinc-400 font-semibold uppercase tracking-wider">Tujuan Pembayaran</div>
+                        <div class="text-xs text-zinc-500 font-semibold">Tujuan Pembayaran</div>
                         <div class="text-sm font-extrabold text-zinc-900 leading-tight">
                             {{ $bill->qris_merchant_name ?: $bill->user->name }}
                         </div>
-                        <div class="text-[11px] text-zinc-500">
+                        <div class="text-xs text-zinc-500">
                             {{ $bill->qris_merchant_city ?: 'Indonesia' }} &bull; Host: {{ $bill->user->name }}
                         </div>
                     </div>
@@ -552,9 +555,9 @@
 
                     <!-- Amount / Nominal Locked -->
                     <div class="pt-1 border-t border-zinc-100 space-y-0.5">
-                        <span class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">Total Tagihan Kamu</span>
+                        <span class="text-xs font-bold text-zinc-500 block">Total Tagihan Kamu</span>
                         <div class="text-2xl font-extrabold text-emerald-900 tabular-nums" id="modalQrisNominal">Rp 0</div>
-                        <p class="text-[11px] text-zinc-400">
+                        <p class="text-xs text-zinc-500">
                             Scan via BCA, Mandiri, BRI, GoPay, OVO, ShopeePay, DANA dll.
                         </p>
                     </div>
@@ -578,7 +581,7 @@
                         <i class="fa-light fa-building-columns text-emerald-700 text-xs"></i>
                         <span class="text-xs font-bold text-zinc-900">Transfer Bank / E-Wallet</span>
                     </div>
-                    <span class="text-[11px] font-bold text-emerald-800 tabular-nums" id="modalBankNominal">Rp 0</span>
+                    <span class="text-xs font-bold text-emerald-800 tabular-nums" id="modalBankNominal">Rp 0</span>
                 </div>
 
                 <div class="space-y-2 max-h-52 overflow-y-auto no-scrollbar pr-0.5">
@@ -588,8 +591,8 @@
                             <div class="font-bold text-zinc-900 flex items-center gap-1.5 flex-wrap">
                                 <span class="truncate">{{ $bank->bank_name }}</span>
                                 @if($bank->is_primary)
-                                    <span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-lg text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
-                                        <i class="fa-light fa-star text-[11px]"></i>
+                                    <span class="inline-flex items-center gap-1 px-1.5 py-0.2 rounded-lg text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                        <i class="fa-light fa-star text-xs"></i>
                                         <span>Utama</span>
                                     </span>
                                 @endif
@@ -597,7 +600,7 @@
                             <div class="text-zinc-800 tabular-nums font-mono font-bold mt-1 tracking-wide text-xs sm:text-sm">
                                 {{ $bank->account_number }}
                             </div>
-                            <div class="text-[11px] text-zinc-500 mt-0.5 truncate">
+                            <div class="text-xs text-zinc-500 mt-0.5 truncate">
                                 a.n {{ $bank->account_holder }}
                             </div>
                         </div>
@@ -618,8 +621,8 @@
                         <i class="fa-light fa-receipt text-emerald-700 text-sm"></i>
                         <span>Lihat Rincian Item & Biaya</span>
                     </span>
-                    <span class="flex items-center gap-1.5 text-zinc-400 font-medium text-[11px]">
-                        <span id="payModalItemCountBadge" class="px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px]">0 item</span>
+                    <span class="flex items-center gap-1.5 text-zinc-500 font-medium text-xs">
+                        <span id="payModalItemCountBadge" class="px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs">0 item</span>
                         <i class="fa-light fa-chevron-down text-xs transition-transform duration-200" id="payModalDetailsChevron"></i>
                     </span>
                 </button>
@@ -627,7 +630,7 @@
                 <div id="payModalDetailsContent" class="hidden p-3.5 pt-0 space-y-3 border-t border-zinc-200/60 mt-1">
                     <!-- Daftar Item yang Dipilih -->
                     <div class="space-y-1.5 pt-2">
-                        <span class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">Item yang Kamu Ambil</span>
+                        <span class="text-xs font-bold text-zinc-500 block">Item yang Kamu Ambil</span>
                         <div class="divide-y divide-zinc-200/60 max-h-36 overflow-y-auto no-scrollbar rounded-xl bg-white border border-zinc-200" id="payModalItemsList">
                             <!-- Populated dynamically via JS -->
                         </div>
@@ -700,17 +703,17 @@
             <!-- Payer Name -->
             <div class="space-y-1">
                 <label for="claimRealName" class="block text-xs font-bold text-zinc-700">
-                    Nama Pembayar <span class="text-rose-500">*</span>
+                    Nama Pembayar <span class="text-rose-600">*</span>
                 </label>
                 <input type="text" id="claimRealName" required maxlength="100" autocomplete="name" placeholder="Contoh: Budi Prasetyo" class="touch-target w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-zinc-300 rounded-xl focus:outline-none focus:border-emerald-700 text-zinc-900 font-medium">
-                <p class="text-[11px] text-zinc-500">Hanya host yang bisa melihat nama ini, supaya transfermu mudah dikenali.</p>
-                <p id="claimRealNameWarn" class="hidden mt-1.5 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-medium text-amber-900"><i class="fa-light fa-triangle-exclamation text-amber-600 mr-1"></i><span>Pastikan nama aslimu dapat dikenali oleh host agar konfirmasi transaksi lebih mudah. Kalau sudah benar, kirim lagi untuk melanjutkan.</span></p>
+                <p class="text-xs text-zinc-500">Hanya host yang bisa melihat nama ini, supaya transfermu mudah dikenali.</p>
+                <p id="claimRealNameWarn" class="hidden mt-1.5 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-medium text-amber-900"><i class="fa-light fa-triangle-exclamation text-amber-600 mr-1"></i><span>Pastikan nama aslimu dapat dikenali oleh host agar konfirmasi transaksi lebih mudah. Kalau sudah benar, kirim lagi untuk melanjutkan.</span></p>
             </div>
 
             <!-- Alias (public) -->
             <div class="space-y-1">
                 <label for="claimPayerName" class="block text-xs font-bold text-zinc-700">
-                    Alias <span class="text-zinc-400 font-medium">(tampil di publik)</span>
+                    Alias <span class="text-zinc-500 font-medium">(tampil di publik)</span>
                 </label>
                 <input type="text" id="claimPayerName" maxlength="100" placeholder="Boleh diganti sesukamu" class="touch-target w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-zinc-300 rounded-xl focus:outline-none focus:border-emerald-700 text-zinc-900 font-medium">
             </div>
@@ -739,17 +742,17 @@
                     <label for="claimCustomAmount" class="block text-xs font-bold text-zinc-700">
                         Nominal Dibayarkan
                     </label>
-                    <span id="claimMethodLockNotice" class="text-[11px] text-zinc-400 font-medium flex items-center gap-1">
+                    <span id="claimMethodLockNotice" class="text-xs text-zinc-500 font-medium flex items-center gap-1">
                         @if($bill->qris_payload)
-                            <i class="fa-light fa-lock text-[11px]"></i> Terkunci (QRIS)
+                            <i class="fa-light fa-lock text-xs"></i> Terkunci (QRIS)
                         @else
-                            <i class="fa-light fa-pen-to-square text-[11px] text-emerald-600"></i> Bebas edit / tambah Tip
+                            <i class="fa-light fa-pen-to-square text-xs text-emerald-600"></i> Bebas edit / tambah Tip
                         @endif
                     </span>
                 </div>
 
                 <div class="relative">
-                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-zinc-400">Rp</span>
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-zinc-500">Rp</span>
                     <input type="text" id="claimCustomAmount" {{ $bill->qris_payload ? 'readonly' : '' }}
                         class="touch-target w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm {{ $bill->qris_payload ? 'bg-zinc-100 text-zinc-600 cursor-not-allowed' : 'bg-white text-zinc-900' }} border border-zinc-300 rounded-xl focus:outline-none font-bold tabular-nums transition-colors"
                         placeholder="0">
@@ -757,7 +760,7 @@
 
                 <!-- Quick Tip Chips (Visible only for non-QRIS) -->
                 <div id="quickTipChipsContainer" class="{{ $bill->qris_payload ? 'hidden' : 'flex' }} pt-1 items-center gap-1.5 flex-wrap">
-                    <span class="text-[11px] font-semibold text-zinc-400 mr-1">Opsi Cepat:</span>
+                    <span class="text-xs font-semibold text-zinc-500 mr-1">Opsi Cepat:</span>
                     <button type="button" class="btn-quick-chip px-3 py-1.5 rounded-lg bg-zinc-100 hover:bg-emerald-50 hover:text-emerald-800 text-xs font-semibold text-zinc-600 border border-zinc-200 cursor-pointer transition-colors" data-chip="exact">
                         Pas
                     </button>
@@ -779,7 +782,7 @@
                             <i class="fa-light fa-receipt text-emerald-700"></i>
                             <span>Rincian Item & Biaya</span>
                         </span>
-                        <span class="flex items-center gap-1 text-[11px] text-zinc-400">
+                        <span class="flex items-center gap-1 text-xs text-zinc-500">
                             <span class="font-bold tabular-nums text-zinc-800" id="claimAmountPreview">Rp 0</span>
                             <i class="fa-light fa-chevron-down text-xs transition-transform duration-200" id="claimModalDetailsChevron"></i>
                         </span>
@@ -788,7 +791,7 @@
                     <div id="claimModalDetailsContent" class="hidden p-3 pt-0 space-y-2.5 border-t border-zinc-200 mt-1">
                         <!-- Claim Items List -->
                         <div class="space-y-1 pt-1.5">
-                            <span class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">Item Kamu</span>
+                            <span class="text-xs font-bold text-zinc-500 block">Item Kamu</span>
                             <div class="divide-y divide-zinc-200/60 max-h-32 overflow-y-auto no-scrollbar rounded-lg bg-white border border-zinc-200" id="claimModalItemsList">
                                 <!-- Populated dynamically via JS -->
                             </div>
@@ -867,7 +870,7 @@
                     </div>
                     <div class="min-w-0">
                         <h4 class="font-bold text-zinc-900 text-sm truncate" id="detailPayerName">-</h4>
-                        <span class="text-[11px] text-zinc-500 block truncate" id="detailTimestamp">-</span>
+                        <span class="text-xs text-zinc-500 block truncate" id="detailTimestamp">-</span>
                     </div>
                 </div>
                 <div class="text-right space-y-1 flex-shrink-0">
@@ -881,7 +884,7 @@
                 <div class="text-right">
                     <span class="text-xl sm:text-2xl font-extrabold text-emerald-900 tabular-nums" id="detailAmountPaid">Rp 0</span>
                     <div class="hidden" id="detailSurplusBadge">
-                        <span class="text-[11px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full inline-block mt-0.5" id="detailSurplusText">
+                        <span class="text-xs font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full inline-block mt-0.5" id="detailSurplusText">
                             +Rp 0 Tip / Pembulatan
                         </span>
                     </div>
@@ -901,7 +904,7 @@
             <div class="w-full bg-zinc-200 rounded-full h-2 overflow-hidden">
                 <div class="bg-emerald-600 h-2 rounded-full transition-all duration-300" id="detailProportionBar" style="width: 0%"></div>
             </div>
-            <p class="text-[11px] text-zinc-500 leading-snug" id="detailProportionDesc">
+            <p class="text-xs text-zinc-500 leading-snug" id="detailProportionDesc">
                 Kontribusi terhadap total tagihan pesanan menu.
             </p>
         </div>
@@ -989,10 +992,10 @@
         <div class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200/80 flex items-center justify-between gap-3 text-xs">
             <div class="min-w-0">
                 <div class="font-bold text-zinc-900 text-sm truncate" id="itemModalItemName">-</div>
-                <div class="text-zinc-500 text-[11px] mt-0.5" id="itemModalItemPrice">@ Rp 0</div>
+                <div class="text-zinc-500 text-xs mt-0.5" id="itemModalItemPrice">@ Rp 0</div>
             </div>
             <div class="text-right flex-shrink-0">
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/70" id="itemModalStockBadge">
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200/70" id="itemModalStockBadge">
                     0/0 Item
                 </span>
             </div>
@@ -1001,8 +1004,8 @@
         <!-- Contributors List Container -->
         <div class="space-y-2">
             <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold text-zinc-400 uppercase tracking-wider block">Teman yang Membayar:</span>
-                <span class="text-[11px] text-zinc-500 font-medium" id="itemModalTotalClaimedSummary">Total: 0 item</span>
+                <span class="text-xs font-bold text-zinc-500 block">Teman yang Membayar:</span>
+                <span class="text-xs text-zinc-500 font-medium" id="itemModalTotalClaimedSummary">Total: 0 item</span>
             </div>
 
             <div id="itemContributorsList" class="space-y-2 max-h-60 overflow-y-auto no-scrollbar">
@@ -1013,7 +1016,7 @@
             <div id="itemContributorsEmptyState" class="hidden p-6 rounded-2xl bg-zinc-50 border border-dashed border-zinc-200 text-center text-xs text-zinc-500 space-y-1">
                 <i class="fa-light fa-clock text-zinc-300 text-2xl block mb-1"></i>
                 <p class="font-medium text-zinc-700">Belum ada yang mengklaim item ini</p>
-                <p class="text-zinc-400">Pilih item kamu menggunakan tombol + di daftar item di atas.</p>
+                <p class="text-zinc-500">Pilih item kamu menggunakan tombol + di daftar item di atas.</p>
             </div>
         </div>
 
@@ -1054,11 +1057,11 @@
 
         <!-- Select All Bar -->
         <div class="p-2.5 rounded-xl bg-zinc-50 border border-zinc-200/80 flex items-center justify-between">
-            <label class="flex items-center gap-2.5 text-xs font-bold text-zinc-800 cursor-pointer select-none">
+            <label class="flex items-center gap-2.5 min-h-11 text-xs font-bold text-zinc-800 cursor-pointer select-none">
                 <input type="checkbox" id="batchSelectAll" class="rounded-lg text-emerald-700 focus:ring-emerald-600 h-4 w-4 border-zinc-300 cursor-pointer" checked>
                 <span>Pilih Semua (<span id="batchSelectedRatioText">0/0</span>)</span>
             </label>
-            <span class="text-[11px] text-zinc-500">Klik item untuk pilih</span>
+            <span class="text-xs text-zinc-500">Klik item untuk pilih</span>
         </div>
 
         <!-- Pending Claims Checklist Container -->
@@ -1075,7 +1078,7 @@
         <!-- Summary Box -->
         <div class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200/80 flex items-center justify-between text-xs">
             <div>
-                <span class="text-zinc-500 block text-[11px]">Total Akan Dikonfirmasi:</span>
+                <span class="text-zinc-500 block text-xs">Total Akan Dikonfirmasi:</span>
                 <span class="font-bold text-zinc-800" id="batchSummaryCount">0 orang terpilih</span>
             </div>
             <div class="text-right">
@@ -1369,11 +1372,11 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (subtotalEl) {
                     if (qty > 0) {
                         subtotalEl.textContent = formatRupiah(subtotal);
-                        subtotalEl.classList.remove('text-zinc-400');
+                        subtotalEl.classList.remove('text-zinc-500');
                         subtotalEl.classList.add('text-zinc-900', 'font-bold');
                     } else {
                         subtotalEl.textContent = 'Rp 0';
-                        subtotalEl.classList.add('text-zinc-400');
+                        subtotalEl.classList.add('text-zinc-500');
                         subtotalEl.classList.remove('text-zinc-900', 'font-bold');
                     }
                 }
@@ -1589,8 +1592,6 @@ document.addEventListener('DOMContentLoaded', function () {
             if (Object.keys(selected).length === 0) {
                 if (window.Notiflix) {
                     Notiflix.Notify.warning('Silakan pilih minimal satu menu pesanan kamu terlebih dahulu!');
-                } else {
-                    alert('Silakan pilih minimal satu menu pesanan kamu terlebih dahulu!');
                 }
                 return;
             }
@@ -1851,10 +1852,10 @@ document.addEventListener('DOMContentLoaded', function () {
     function showPostTransactionDonationAlert(payerName, amount) {
         if (!postTransactionAlert) return;
         if (postTxSuccessTitle && payerName) {
-            postTxSuccessTitle.textContent = `Terima kasih, ${payerName}! 🎉`;
+            postTxSuccessTitle.textContent = `Terima kasih, ${payerName}!`;
         }
         if (postTxSuccessDesc && amount) {
-            postTxSuccessDesc.innerHTML = `Klaim pembayaranmu sebesar <strong>${formatRupiah(amount)}</strong> telah dicatat. <br>Kalau PayMe membantu, yuk traktir kopi Mas Dev ☕`;
+            postTxSuccessDesc.innerHTML = `Klaim pembayaranmu sebesar <strong>${formatRupiah(amount)}</strong> telah dicatat. <br>Kalau PayMe membantu, yuk traktir kopi Mas Dev`;
         }
         postTransactionAlert.classList.remove('hidden');
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1943,7 +1944,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 claimCustomAmount.value = new Intl.NumberFormat('id-ID').format(exact);
             }
             if (claimMethodLockNotice) {
-                claimMethodLockNotice.innerHTML = '<i class="fa-light fa-lock text-[11px]"></i> Terkunci (QRIS)';
+                claimMethodLockNotice.innerHTML = '<i class="fa-light fa-lock text-xs"></i> Terkunci (QRIS)';
             }
             if (quickTipChipsContainer) {
                 quickTipChipsContainer.classList.add('hidden');
@@ -1964,7 +1965,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 updateTipBreakdownUI(targetVal, exact);
             }
             if (claimMethodLockNotice) {
-                claimMethodLockNotice.innerHTML = '<i class="fa-light fa-pen-to-square text-[11px] text-emerald-600"></i> Bebas edit / tambah Tip';
+                claimMethodLockNotice.innerHTML = '<i class="fa-light fa-pen-to-square text-xs text-emerald-600"></i> Bebas edit / tambah Tip';
             }
             if (quickTipChipsContainer) {
                 quickTipChipsContainer.classList.remove('hidden');
@@ -1979,8 +1980,6 @@ document.addEventListener('DOMContentLoaded', function () {
         if (Object.keys(selected).length === 0) {
             if (window.Notiflix) {
                 Notiflix.Notify.warning('Silakan pilih minimal satu menu pesanan kamu terlebih dahulu!');
-            } else {
-                alert('Silakan pilih minimal satu menu pesanan kamu terlebih dahulu!');
             }
             return;
         }
@@ -2216,8 +2215,8 @@ document.addEventListener('DOMContentLoaded', function () {
             contributors.forEach(c => {
                 const isConfirmed = c.status === 'confirmed';
                 const statusBadge = isConfirmed
-                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200"><i class="fa-light fa-check text-[11px]"></i> Lunas</span>`
-                    : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200"><i class="fa-light fa-clock text-[11px]"></i> Menunggu</span>`;
+                    ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200"><i class="fa-light fa-check text-xs"></i> Lunas</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200"><i class="fa-light fa-clock text-xs"></i> Menunggu</span>`;
 
                 const itemRow = document.createElement('div');
                 itemRow.className = 'p-3 rounded-xl bg-zinc-50 border border-zinc-200/80 flex items-center justify-between gap-3 text-xs';
@@ -2228,11 +2227,11 @@ document.addEventListener('DOMContentLoaded', function () {
                         </div>
                         <div class="min-w-0">
                             <div class="font-bold text-zinc-900 truncate">${escapeHtml(c.payer_name)}</div>
-                            <div class="text-[11px] text-zinc-500">${escapeHtml(c.created_at_relative || 'Baru saja')}</div>
+                            <div class="text-xs text-zinc-500">${escapeHtml(c.created_at_relative || 'Baru saja')}</div>
                         </div>
                     </div>
                     <div class="text-right flex-shrink-0 space-y-0.5">
-                        <div class="font-bold text-zinc-900 tabular-nums">${c.qty} item <span class="text-zinc-400 font-normal">(${formatRupiah(c.subtotal)})</span></div>
+                        <div class="font-bold text-zinc-900 tabular-nums">${c.qty} item <span class="text-zinc-500 font-normal">(${formatRupiah(c.subtotal)})</span></div>
                         <div>${statusBadge}</div>
                     </div>
                 `;
@@ -2269,7 +2268,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (isSoldOut) {
                 card.className = 'item-selection-card p-3 sm:p-3.5 rounded-xl border transition-all flex items-center justify-between gap-3 bg-zinc-50/60 border-zinc-200/60 opacity-60 cursor-pointer';
                 if (badgeEl) {
-                    badgeEl.className = 'item-stock-badge text-[11px] px-1.5 py-0.5 rounded-lg bg-zinc-100 text-zinc-500 font-semibold border border-zinc-200/60';
+                    badgeEl.className = 'item-stock-badge text-xs px-1.5 py-0.5 rounded-lg bg-zinc-100 text-zinc-500 font-semibold border border-zinc-200/60';
                     badgeEl.innerHTML = 'Habis terbayar';
                 }
                 if (stepperBox) stepperBox.classList.add('hidden');
@@ -2287,7 +2286,7 @@ document.addEventListener('DOMContentLoaded', function () {
             } else {
                 card.className = 'item-selection-card p-3 sm:p-3.5 rounded-xl border transition-all flex items-center justify-between gap-3 bg-white border-zinc-200/80 hover:border-emerald-600/70 shadow-2xs cursor-pointer';
                 if (badgeEl) {
-                    badgeEl.className = 'item-stock-badge text-[11px] px-1.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200/50';
+                    badgeEl.className = 'item-stock-badge text-xs px-1.5 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200/50';
                     badgeEl.innerHTML = `sisa ${remaining}/${total} item`;
                 }
                 if (stepperBox) stepperBox.classList.remove('hidden');
@@ -2326,11 +2325,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const initial = claim.payer_name ? claim.payer_name.trim().charAt(0).toUpperCase() : '?';
         const pm = (claim.payment_method || 'qris').toLowerCase();
-        let methodBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[11px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">${(claim.payment_method || 'QRIS').toUpperCase()}</span>`;
+        let methodBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-xs font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">${(claim.payment_method || 'QRIS').toUpperCase()}</span>`;
         if (pm.includes('qris')) {
-            methodBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[11px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200"><i class="fa-light fa-qrcode text-[11px]"></i> QRIS</span>`;
+            methodBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-xs font-medium bg-zinc-100 text-zinc-600 border border-zinc-200"><i class="fa-light fa-qrcode text-xs"></i> QRIS</span>`;
         } else if (pm.includes('cash') || pm.includes('tunai')) {
-            methodBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/50"><i class="fa-light fa-money-bill-wave text-[11px]"></i> Tunai</span>`;
+            methodBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/50"><i class="fa-light fa-money-bill-wave text-xs"></i> Tunai</span>`;
         }
 
         const isHost = {{ $isHost ? 'true' : 'false' }};
@@ -2347,7 +2346,7 @@ document.addEventListener('DOMContentLoaded', function () {
                         <span>Konfirmasi Dana Masuk</span>
                     </button>
                     <button type="button"
-                            class="btn-reject-claim touch-target p-1.5 px-2.5 rounded-lg text-zinc-400 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer text-xs font-semibold inline-flex items-center gap-1"
+                            class="btn-reject-claim touch-target p-1.5 px-2.5 rounded-lg text-zinc-500 hover:text-rose-600 hover:bg-rose-50 border border-transparent hover:border-rose-200 transition-colors cursor-pointer text-xs font-semibold inline-flex items-center gap-1"
                             data-claim-id="${claim.id}"
                             data-name="${claim.payer_name}"
                             title="Tolak / Hapus Klaim">
@@ -2359,7 +2358,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
 
         const card = document.createElement('div');
-        card.className = 'claim-history-card p-3.5 sm:p-4 rounded-xl bg-white border border-emerald-500/50 ring-2 ring-emerald-500/20 hover:border-emerald-600/70 hover:shadow-2xs transition-all cursor-pointer space-y-2 animate-in fade-in slide-in-from-top-2 duration-300';
+        card.className = 'claim-history-card p-3.5 sm:p-4 rounded-xl bg-white border border-emerald-500/50 ring-2 ring-emerald-500/20 hover:border-emerald-600/70 hover:shadow-2xs transition-all cursor-pointer space-y-2 duration-300';
         card.dataset.claimId = claim.id;
         card.setAttribute('role', 'button');
         card.setAttribute('tabindex', '0');
@@ -2379,8 +2378,8 @@ document.addEventListener('DOMContentLoaded', function () {
                             ${formatRupiah(claim.amount)}
                         </div>
                         ${(claim.tip_amount && claim.tip_amount > 0) ? `
-                            <div class="text-[11px] text-emerald-700 font-semibold flex items-center justify-end gap-1">
-                                <i class="fa-light fa-gift text-[11px]"></i>
+                            <div class="text-xs text-emerald-700 font-semibold flex items-center justify-end gap-1">
+                                <i class="fa-light fa-gift text-xs"></i>
                                 <span>+Pembulatan/Tip ${formatRupiah(claim.tip_amount)}</span>
                             </div>
                         ` : ''}
@@ -2388,21 +2387,21 @@ document.addEventListener('DOMContentLoaded', function () {
                     <i class="fa-light fa-chevron-right text-zinc-400 text-xs"></i>
                 </div>
             </div>
-            <div class="flex items-center justify-between gap-2 pt-2 border-t border-zinc-100 text-[11px] text-zinc-500">
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-zinc-100 text-xs text-zinc-500">
                 <div class="flex items-center gap-1.5 min-w-0">
-                    <i class="fa-light fa-receipt text-zinc-400 text-[11px] flex-shrink-0"></i>
+                    <i class="fa-light fa-receipt text-zinc-400 text-xs flex-shrink-0"></i>
                     <span class="truncate">${claim.items_count || 1} jenis (${claim.items_total_qty || 1} item)</span>
                     <span class="text-zinc-300 flex-shrink-0">&bull;</span>
                     <span class="flex-shrink-0">Baru saja</span>
                 </div>
                 <span class="text-emerald-700 font-semibold hover:underline flex items-center gap-1 flex-shrink-0">
                     <span>Rincian</span>
-                    <i class="fa-light fa-arrow-up-right-from-square text-[11px]"></i>
+                    <i class="fa-light fa-arrow-up-right-from-square text-xs"></i>
                 </span>
             </div>
             <div class="pt-2 border-t border-zinc-100 flex items-center justify-between gap-2 flex-wrap">
                 <div class="flex items-center gap-1.5 flex-wrap min-w-0">
-                    <span class="claim-status-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/70 animate-pulse">
+                    <span class="claim-status-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200/70 animate-pulse">
                         <i class="fa-light fa-hourglass-clock text-amber-600"></i>
                         <span>Menunggu Konfirmasi Host</span>
                     </span>
@@ -2448,8 +2447,6 @@ document.addEventListener('DOMContentLoaded', function () {
         if (realName.length < 2) {
             if (window.Notiflix) {
                 Notiflix.Notify.warning('Silakan isi nama pembayar terlebih dahulu.');
-            } else {
-                alert('Silakan isi nama pembayar.');
             }
             claimRealName.focus();
             return;
@@ -2464,8 +2461,6 @@ document.addEventListener('DOMContentLoaded', function () {
             const errorMsg = `Alias "${name}" sudah terdaftar dalam klaim tagihan ini. Gunakan alias lain atau tambahkan pembeda (contoh: ${name} 2).`;
             if (window.Notiflix) {
                 Notiflix.Notify.warning(errorMsg);
-            } else {
-                alert(errorMsg);
             }
             claimModalAlert.className = 'p-3 rounded-xl text-xs font-semibold bg-rose-50 text-rose-900 border border-rose-200 block';
             claimModalAlert.innerHTML = `<i class="fa-light fa-circle-exclamation text-rose-600 mr-1"></i> ${escapeHtml(errorMsg)}`;
@@ -2476,8 +2471,6 @@ document.addEventListener('DOMContentLoaded', function () {
         if (Object.keys(selected).length === 0) {
             if (window.Notiflix) {
                 Notiflix.Notify.warning('Silakan pilih minimal satu menu pesanan kamu!');
-            } else {
-                alert('Silakan pilih minimal satu menu pesanan kamu!');
             }
             return;
         }
@@ -2689,7 +2682,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (totalTipsEl) {
             const tips = summary.total_confirmed_tips !== undefined ? summary.total_confirmed_tips : 0;
             if (tips > 0) {
-                totalTipsEl.innerHTML = `<i class="fa-light fa-gift text-[11px]"></i> Pembulatan & Tip: ${formatRupiah(tips)}`;
+                totalTipsEl.innerHTML = `<i class="fa-light fa-gift text-xs"></i> Pembulatan & Tip: ${formatRupiah(tips)}`;
                 totalTipsEl.classList.remove('hidden');
             } else {
                 totalTipsEl.classList.add('hidden');
@@ -2720,7 +2713,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (card) {
             const badgeContainer = card.querySelector('.claim-status-badge');
             if (badgeContainer) {
-                badgeContainer.className = 'claim-status-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60';
+                badgeContainer.className = 'claim-status-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60';
                 badgeContainer.innerHTML = '<i class="fa-light fa-circle-check text-emerald-600"></i><span>Lunas Terkonfirmasi</span>';
             }
             const confirmBtn = card.querySelector('.btn-confirm-claim');
@@ -2816,8 +2809,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 'Batal',
                 executeConfirm
             );
-        } else if (confirm(`Konfirmasi dana masuk dari ${payerName} (${amountStr})?`)) {
-            executeConfirm();
         }
     }
 
@@ -2897,11 +2888,11 @@ document.addEventListener('DOMContentLoaded', function () {
         pendingClaims.forEach(claim => {
             const initial = claim.payer_name ? claim.payer_name.trim().charAt(0).toUpperCase() : '?';
             const pm = (claim.payment_method || 'qris').toLowerCase();
-            let methodBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[11px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">${claim.payment_method.toUpperCase()}</span>`;
+            let methodBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-xs font-medium bg-zinc-100 text-zinc-600 border border-zinc-200">${claim.payment_method.toUpperCase()}</span>`;
             if (pm.includes('qris')) {
-                methodBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[11px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200"><i class="fa-light fa-qrcode text-[11px]"></i> QRIS</span>`;
+                methodBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-xs font-medium bg-zinc-100 text-zinc-600 border border-zinc-200"><i class="fa-light fa-qrcode text-xs"></i> QRIS</span>`;
             } else if (pm.includes('cash') || pm.includes('tunai')) {
-                methodBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/50"><i class="fa-light fa-money-bill-wave text-[11px]"></i> Tunai</span>`;
+                methodBadge = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/50"><i class="fa-light fa-money-bill-wave text-xs"></i> Tunai</span>`;
             }
 
             const row = document.createElement('label');
@@ -3053,8 +3044,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     'Batal',
                     submitBatchAction
                 );
-            } else if (confirm(confirmMsg)) {
-                submitBatchAction();
             }
         });
     }
@@ -3128,13 +3117,11 @@ document.addEventListener('DOMContentLoaded', function () {
         if (window.Notiflix) {
             Notiflix.Confirm.show(
                 'Tolak / Hapus Klaim',
-                `Apakah Anda yakin ingin membatalkan klaim dari ${payerName}? Item akan kembali tersedia.`,
+                `Yakin ingin membatalkan klaim dari ${payerName}? Item akan kembali tersedia.`,
                 'Ya, Tolak',
                 'Batal',
                 executeReject
             );
-        } else if (confirm(`Apakah Anda yakin ingin membatalkan klaim dari ${payerName}?`)) {
-            executeReject();
         }
     }
 
@@ -3176,16 +3163,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 } else {
                     if (window.Notiflix) {
                         Notiflix.Notify.failure(data.message || 'Gagal menghapus tagihan.');
-                    } else {
-                        alert(data.message || 'Gagal menghapus tagihan.');
                     }
                 }
             } catch (err) {
                 if (window.Notiflix) {
                     Notiflix.Loading.remove();
                     Notiflix.Notify.failure('Terjadi kesalahan jaringan.');
-                } else {
-                    alert('Terjadi kesalahan jaringan.');
                 }
             }
         };
@@ -3193,7 +3176,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (window.Notiflix) {
             Notiflix.Confirm.show(
                 'Hapus Tagihan Patungan?',
-                `Apakah Anda yakin ingin menghapus tagihan "${title}"? Seluruh data menu dan riwayat klaim pembayaran pada tagihan ini akan dihapus permanen.`,
+                `Yakin ingin menghapus tagihan "${title}"? Seluruh data menu dan riwayat klaim pembayaran pada tagihan ini akan dihapus permanen.`,
                 'Ya, Hapus Tagihan',
                 'Batal',
                 executeDelete,
@@ -3204,10 +3187,6 @@ document.addEventListener('DOMContentLoaded', function () {
                     messageMaxLength: 800
                 }
             );
-        } else {
-            if (confirm(`Apakah Anda yakin ingin menghapus tagihan "${title}"? Seluruh data menu dan riwayat klaim pembayaran pada tagihan ini akan dihapus permanen.`)) {
-                executeDelete();
-            }
         }
     };
 
@@ -3242,20 +3221,20 @@ document.addEventListener('DOMContentLoaded', function () {
         // Status Badge
         const statusContainer = document.getElementById('detailStatusBadge');
         if (data.status === 'confirmed') {
-            statusContainer.innerHTML = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60"><i class="fa-light fa-circle-check text-emerald-600"></i><span>Lunas</span></span>';
+            statusContainer.innerHTML = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60"><i class="fa-light fa-circle-check text-emerald-600"></i><span>Lunas</span></span>';
         } else {
-            statusContainer.innerHTML = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200/70"><i class="fa-light fa-hourglass-clock text-amber-600"></i><span>Menunggu Konfirmasi</span></span>';
+            statusContainer.innerHTML = '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200/70"><i class="fa-light fa-hourglass-clock text-amber-600"></i><span>Menunggu Konfirmasi</span></span>';
         }
 
         // Method Badge
         const methodContainer = document.getElementById('detailMethodBadge');
         const pm = (data.payment_method || 'qris').toLowerCase();
         if (pm.includes('qris')) {
-            methodContainer.innerHTML = '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[11px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200"><i class="fa-light fa-qrcode text-[11px]"></i> QRIS Dinamis</span>';
+            methodContainer.innerHTML = '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-xs font-medium bg-zinc-100 text-zinc-600 border border-zinc-200"><i class="fa-light fa-qrcode text-xs"></i> QRIS Dinamis</span>';
         } else if (pm.includes('cash') || pm.includes('tunai')) {
-            methodContainer.innerHTML = '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/50"><i class="fa-light fa-money-bill-wave text-[11px]"></i> Tunai</span>';
+            methodContainer.innerHTML = '<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200/50"><i class="fa-light fa-money-bill-wave text-xs"></i> Tunai</span>';
         } else {
-            methodContainer.innerHTML = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-[11px] font-medium bg-zinc-100 text-zinc-600 border border-zinc-200"><i class="fa-light fa-building-columns text-[11px]"></i> Transfer ${data.payment_method}</span>`;
+            methodContainer.innerHTML = `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg text-xs font-medium bg-zinc-100 text-zinc-600 border border-zinc-200"><i class="fa-light fa-building-columns text-xs"></i> Transfer ${data.payment_method}</span>`;
         }
 
         // Amount & Surplus

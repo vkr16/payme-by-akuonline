@@ -96,7 +96,7 @@
         row.innerHTML = `
             <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-zinc-700">Rekening baru #${id + 1}</span>
-                <button type="button" class="btn-remove-bank touch-target w-9 h-9 -mr-1 inline-flex items-center justify-center rounded-lg text-zinc-400 hover:text-rose-600 hover:bg-rose-50 transition-colors" aria-label="Hapus rekening baru">
+                <button type="button" class="btn-remove-bank touch-target w-9 h-9 -mr-1 inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-rose-600 hover:bg-rose-50 transition-colors" aria-label="Hapus rekening baru">
                     <i class="fa-light fa-trash-can text-xs"></i>
                 </button>
             </div>

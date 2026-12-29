@@ -22,10 +22,10 @@ class ResetPasswordNotification extends ResetPassword
         return (new MailMessage)
             ->subject('Atur Ulang Kata Sandi PayMe')
             ->greeting('Halo, '.$notifiable->name.'!')
-            ->line('Kami menerima permintaan untuk mengatur ulang kata sandi akun PayMe Anda.')
+            ->line('Kami menerima permintaan untuk mengatur ulang kata sandi akun PayMe kamu.')
             ->action('Atur Ulang Kata Sandi', $this->resetUrl($notifiable))
             ->line("Tautan ini hanya berlaku selama {$minutes} menit dan hanya bisa dipakai satu kali.")
-            ->line('Jika Anda tidak merasa memintanya, abaikan email ini. Kata sandi Anda tidak akan berubah.')
+            ->line('Jika kamu tidak merasa memintanya, abaikan email ini. Kata sandimu tidak akan berubah.')
             ->salutation('Salam, Tim PayMe');
     }
 }

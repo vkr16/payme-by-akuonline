@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Masuk - PayMe')
-@section('meta_description', 'Masuk ke akun penagih PayMe untuk mengelola rekening, QRIS, dan riwayat tagihan patungan Anda.')
+@section('meta_description', 'Masuk ke akun penagih PayMe untuk mengelola rekening, QRIS, dan riwayat tagihan patunganmu.')
 
 @section('content')
 <div class="min-h-[calc(100vh-16rem)] flex items-center justify-center py-6 sm:py-10">
@@ -28,16 +28,16 @@
                 <!-- Input: Email -->
                 <div class="space-y-1.5">
                     <label for="email" class="block text-xs font-bold text-zinc-700">
-                        Alamat Email <span class="text-rose-500">*</span>
+                        Alamat Email <span class="text-rose-600">*</span>
                     </label>
                     <div class="relative flex items-center">
-                        <span class="absolute left-3.5 text-zinc-400 pointer-events-none text-xs">
+                        <span class="absolute left-3.5 text-zinc-500 pointer-events-none text-xs">
                             <i class="fa-light fa-envelope"></i>
                         </span>
-                        <input type="email" id="email" name="email" value="{{ old('email') }}" required autocomplete="email" inputmode="email" placeholder="nama@email.com" class="touch-target w-full pl-9 pr-3.5 py-2.5 text-xs sm:text-sm bg-white border @error('email') border-rose-400 focus:border-rose-500 focus:ring-rose-500/20 @else border-zinc-300 focus:border-emerald-700 focus:ring-emerald-700/10 @enderror rounded-xl focus:outline-none focus:ring-2 text-zinc-900 placeholder:text-zinc-400 transition-colors">
+                        <input type="email" id="email" name="email" value="{{ old('email') }}" required autocomplete="email" inputmode="email" placeholder="nama@email.com" class="touch-target w-full pl-9 pr-3.5 py-2.5 text-xs sm:text-sm bg-white border @error('email') border-rose-400 focus:border-rose-500 focus:ring-rose-500/20 @else border-zinc-300 focus:border-emerald-700 focus:ring-emerald-700/10 @enderror rounded-xl focus:outline-none focus:ring-2 text-zinc-900 placeholder:text-zinc-500 transition-colors">
                     </div>
                     @error('email')
-                        <p class="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
+                        <p class="text-xs text-rose-600 font-medium flex items-center gap-1 mt-1">
                             <i class="fa-light fa-circle-exclamation"></i>
                             <span>{{ $message }}</span>
                         </p>
@@ -48,21 +48,21 @@
                 <div class="space-y-1.5">
                     <div class="flex items-center justify-between">
                         <label for="password" class="block text-xs font-bold text-zinc-700">
-                            Kata Sandi <span class="text-rose-500">*</span>
+                            Kata Sandi <span class="text-rose-600">*</span>
                         </label>
-                        <a href="{{ route('password.request') }}" class="text-[11px] font-semibold text-emerald-800 hover:text-emerald-950 transition-colors">Lupa kata sandi?</a>
+                        <a href="{{ route('password.request') }}" class="text-xs font-semibold text-emerald-800 hover:text-emerald-950 transition-colors">Lupa kata sandi?</a>
                     </div>
                     <div class="relative flex items-center">
-                        <span class="absolute left-3.5 text-zinc-400 pointer-events-none text-xs">
+                        <span class="absolute left-3.5 text-zinc-500 pointer-events-none text-xs">
                             <i class="fa-light fa-lock-keyhole"></i>
                         </span>
-                        <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="••••••••" class="touch-target w-full pl-9 pr-10 py-2.5 text-xs sm:text-sm bg-white border @error('password') border-rose-400 focus:border-rose-500 focus:ring-rose-500/20 @else border-zinc-300 focus:border-emerald-700 focus:ring-emerald-700/10 @enderror rounded-xl focus:outline-none focus:ring-2 text-zinc-900 placeholder:text-zinc-400 transition-colors">
-                        <button type="button" id="togglePasswordBtn" class="touch-target absolute right-2.5 w-7 h-7 flex items-center justify-center text-zinc-400 hover:text-zinc-700 transition-colors" title="Lihat/Sembunyikan Kata Sandi">
+                        <input type="password" id="password" name="password" required autocomplete="current-password" placeholder="••••••••" class="touch-target w-full pl-9 pr-10 py-2.5 text-xs sm:text-sm bg-white border @error('password') border-rose-400 focus:border-rose-500 focus:ring-rose-500/20 @else border-zinc-300 focus:border-emerald-700 focus:ring-emerald-700/10 @enderror rounded-xl focus:outline-none focus:ring-2 text-zinc-900 placeholder:text-zinc-500 transition-colors">
+                        <button type="button" id="togglePasswordBtn" class="touch-target absolute right-2.5 w-7 h-7 flex items-center justify-center text-zinc-500 hover:text-zinc-700 transition-colors" title="Lihat/Sembunyikan Kata Sandi">
                             <i class="fa-light fa-eye text-xs" id="togglePasswordIcon"></i>
                         </button>
                     </div>
                     @error('password')
-                        <p class="text-[11px] text-rose-600 font-medium flex items-center gap-1 mt-1">
+                        <p class="text-xs text-rose-600 font-medium flex items-center gap-1 mt-1">
                             <i class="fa-light fa-circle-exclamation"></i>
                             <span>{{ $message }}</span>
                         </p>
@@ -95,7 +95,7 @@
         </div>
 
         <!-- Micro Info Under Card -->
-        <p class="text-center text-[11px] text-zinc-400 mt-4 leading-relaxed">
+        <p class="text-center text-xs text-zinc-500 mt-4 leading-relaxed">
             Teman yang ikut patungan tidak perlu login atau buat akun.
         </p>
 

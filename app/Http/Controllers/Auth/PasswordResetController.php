@@ -18,7 +18,7 @@ use Illuminate\View\View;
 
 class PasswordResetController extends Controller
 {
-    private const NEUTRAL_MESSAGE = 'Jika alamat email tersebut terdaftar, kami telah mengirimkan tautan untuk mengatur ulang kata sandi. Periksa kotak masuk (dan folder spam) Anda.';
+    private const NEUTRAL_MESSAGE = 'Jika alamat email tersebut terdaftar, kami telah mengirimkan tautan untuk mengatur ulang kata sandi. Periksa kotak masuk (dan folder spam) kamu.';
 
     /**
      * Show the "forgot password" form.
@@ -119,6 +119,6 @@ class PasswordResetController extends Controller
             ]);
         }
 
-        return redirect()->route('login')->with('success', 'Kata sandi berhasil diatur ulang. Silakan masuk dengan kata sandi baru Anda.');
+        return redirect()->route('login')->with('success', 'Kata sandi berhasil diatur ulang. Silakan masuk dengan kata sandi barumu.');
     }
 }

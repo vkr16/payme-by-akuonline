@@ -71,7 +71,7 @@ class InstantQrController extends Controller
         if (! $qris) {
             return response()->json([
                 'success' => false,
-                'message' => 'QRIS tidak ditemukan atau bukan milik akun Anda.',
+                'message' => 'QRIS tidak ditemukan atau bukan milik akunmu.',
             ], 404);
         }
 

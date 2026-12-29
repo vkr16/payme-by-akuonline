@@ -21,9 +21,12 @@ Route::get('/', function () {
     return view('landing');
 })->name('home');
 
-Route::get('/design-guide', function () {
-    return view('design-guide');
-})->name('design.guide');
+Route::view('/privasi', 'privacy')->name('privacy');
+
+// Internal style reference with sample data, never exposed in production.
+if (! app()->isProduction()) {
+    Route::view('/design-guide', 'design-guide')->name('design.guide');
+}
 
 Route::post('/name-check', NameCheckController::class)->name('name.check')->middleware('throttle:30,1');
 

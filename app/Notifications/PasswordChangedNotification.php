@@ -25,16 +25,16 @@ class PasswordChangedNotification extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         $message = (new MailMessage)
-            ->subject('Kata Sandi PayMe Anda Telah Diubah')
+            ->subject('Kata Sandi PayMe Kamu Telah Diubah')
             ->greeting('Halo, '.$notifiable->name.'!')
-            ->line('Kata sandi akun PayMe Anda baru saja diubah pada '.$this->changedAt.'.');
+            ->line('Kata sandi akun PayMe kamu baru saja diubah pada '.$this->changedAt.'.');
 
         if ($this->ip) {
             $message->line('Alamat IP: '.$this->ip);
         }
 
         return $message
-            ->line('Jika ini bukan Anda, segera atur ulang kata sandi Anda.')
+            ->line('Jika ini bukan kamu, segera atur ulang kata sandimu.')
             ->action('Atur Ulang Kata Sandi', route('password.request'))
             ->salutation('Salam, Tim PayMe');
     }

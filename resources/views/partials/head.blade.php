@@ -1,11 +1,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'PayMe - Split Bill & Dynamic QRIS')</title>
+    <title>@yield('title', 'PayMe - Patungan & QRIS Dinamis')</title>
 
     <!-- Standard SEO & OpenGraph Meta Tags -->
     <meta name="description" content="@yield('meta_description', 'Bagi tagihan patungan dan buat invoice instan dengan konversi QRIS statis ke dinamis ber-nominal presisi.')">
-    <meta property="og:title" content="@yield('title', 'PayMe - Split Bill & Dynamic QRIS')">
+    <meta property="og:title" content="@yield('title', 'PayMe - Patungan & QRIS Dinamis')">
     <meta property="og:description" content="@yield('meta_description', 'Bagi tagihan patungan dan buat invoice instan dengan konversi QRIS statis ke dinamis ber-nominal presisi.')">
     <meta property="og:image" content="{{ asset('images/scan-qr-code.svg') }}">
     <meta property="og:type" content="website">

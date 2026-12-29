@@ -29,7 +29,7 @@
 
             <x-form.section step="1" title="Informasi Kumpul Dana">
                 <div>
-                    <label for="title" class="form-label">Judul <span class="text-rose-500">*</span></label>
+                    <label for="title" class="form-label">Judul <span class="text-rose-600">*</span></label>
                     <input type="text" id="title" name="title" value="{{ old('title') }}" required maxlength="255" placeholder="Contoh: Kado Ulang Tahun Rina, Sewa Villa Bromo" class="form-input @error('title') has-error @enderror">
                     @error('title')
                         <p class="form-error"><i class="fa-light fa-circle-exclamation"></i><span>{{ $message }}</span></p>
@@ -74,7 +74,7 @@
                 </div>
 
                 <div id="fixedFields" class="{{ $mode === 'fixed' ? '' : 'hidden' }}">
-                    <label for="fixed_amount" class="form-label">Nominal per Orang <span class="text-rose-500">*</span></label>
+                    <label for="fixed_amount" class="form-label">Nominal per Orang <span class="text-rose-600">*</span></label>
                     <div class="relative">
                         <span class="form-prefix">Rp</span>
                         <input type="text" inputmode="numeric" autocomplete="off" data-rupiah id="fixed_amount" name="fixed_amount" value="{{ old('fixed_amount') }}" placeholder="300.000" class="form-input has-prefix tabular-nums @error('fixed_amount') has-error @enderror">
@@ -123,7 +123,7 @@
             </h2>
             <dl class="space-y-3 text-xs">
                 <div>
-                    <dt class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Judul</dt>
+                    <dt class="text-xs font-bold text-zinc-500">Judul</dt>
                     <dd data-sum="title" class="mt-0.5 text-sm font-bold text-zinc-900 break-words">-</dd>
                 </div>
                 <div class="flex items-start justify-between gap-3">

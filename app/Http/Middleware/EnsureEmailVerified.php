@@ -18,7 +18,7 @@ class EnsureEmailVerified
 
         if ($user && $user->mustVerifyEmailNow() && ! $request->routeIs('verification.*', 'logout', 'account.*')) {
             return $request->expectsJson()
-                ? response()->json(['success' => false, 'message' => 'Verifikasi email Anda terlebih dahulu.'], 403)
+                ? response()->json(['success' => false, 'message' => 'Verifikasi emailmu terlebih dahulu.'], 403)
                 : redirect()->route('verification.notice');
         }
 

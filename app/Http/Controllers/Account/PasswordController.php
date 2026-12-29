@@ -70,6 +70,6 @@ class PasswordController extends Controller
 
         $user->notify(new PasswordChangedNotification($request->ip()));
 
-        return redirect()->route('account.password.edit')->with('success', 'Kata sandi berhasil diubah. Perangkat lain telah dikeluarkan dari akun Anda.');
+        return redirect()->route('account.password.edit')->with('success', 'Kata sandi berhasil diubah. Perangkat lain telah dikeluarkan dari akunmu.');
     }
 }

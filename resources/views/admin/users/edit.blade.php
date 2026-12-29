@@ -7,7 +7,7 @@
 
 @php
     $isSelf = auth()->id() === $target->id;
-    $input = 'touch-target w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 text-zinc-900 placeholder:text-zinc-400 transition-colors';
+    $input = 'touch-target w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border rounded-xl focus:outline-none focus:ring-2 text-zinc-900 placeholder:text-zinc-500 transition-colors';
     $ok = 'border-zinc-300 focus:border-emerald-700 focus:ring-emerald-700/10';
     $bad = 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20';
     $btn = 'touch-target inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs sm:text-sm cursor-pointer transition-colors';
@@ -24,12 +24,12 @@
             <div class="flex items-center gap-1.5 flex-wrap">
                 <h1 class="text-lg font-extrabold text-zinc-900 tracking-tight truncate">{{ $target->name }}</h1>
                 @if ($target->is_active)
-                    <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">Aktif</span>
+                    <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">Aktif</span>
                 @else
-                    <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-800 border border-rose-200">Nonaktif</span>
+                    <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200">Nonaktif</span>
                 @endif
                 @if ($isSelf)
-                    <span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">Anda</span>
+                    <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">Kamu</span>
                 @endif
             </div>
             <p class="text-xs text-zinc-500 truncate">{{ $target->email }}</p>
@@ -39,12 +39,12 @@
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         @foreach ([['Tagihan', $target->bills_count], ['Kumpul Dana', $target->pools_count], ['Rekening', $target->banks_count], ['QRIS', $target->qris_count]] as [$l, $v])
             <div class="card-solid rounded-2xl p-3.5">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">{{ $l }}</div>
+                <div class="text-xs font-bold text-zinc-500">{{ $l }}</div>
                 <div class="text-xl font-extrabold tabular-nums text-zinc-900 mt-0.5">{{ $v }}</div>
             </div>
         @endforeach
     </div>
-    <p class="text-[11px] text-zinc-400 -mt-2">
+    <p class="text-xs text-zinc-500 -mt-2">
         Terdaftar {{ $target->created_at->translatedFormat('d M Y, H:i') }} · Login terakhir {{ $target->last_login_at?->translatedFormat('d M Y, H:i') ?? 'belum pernah' }}
     </p>
 
@@ -57,20 +57,20 @@
         <div class="space-y-1.5">
             <label for="name" class="block text-xs font-bold text-zinc-700">Nama</label>
             <input type="text" id="name" name="name" value="{{ old('name', $target->name) }}" required maxlength="255" class="{{ $input }} @error('name') {{ $bad }} @else {{ $ok }} @enderror">
-            @error('name') <p class="text-[11px] text-rose-600 font-medium">{{ $message }}</p> @enderror
+            @error('name') <p class="text-xs text-rose-600 font-medium">{{ $message }}</p> @enderror
         </div>
 
         <div class="space-y-1.5">
             <label for="email" class="block text-xs font-bold text-zinc-700">Email</label>
             <input type="email" id="email" name="email" value="{{ old('email', $target->email) }}" required maxlength="255" class="{{ $input }} @error('email') {{ $bad }} @else {{ $ok }} @enderror">
-            @error('email') <p class="text-[11px] text-rose-600 font-medium">{{ $message }}</p> @enderror
-            <p class="text-[11px] text-zinc-400">Mengubah email akan mereset status verifikasi dan mengirim email verifikasi ke alamat baru.</p>
+            @error('email') <p class="text-xs text-rose-600 font-medium">{{ $message }}</p> @enderror
+            <p class="text-xs text-zinc-500">Mengubah email akan mereset status verifikasi dan mengirim email verifikasi ke alamat baru.</p>
         </div>
 
         <div class="space-y-1.5">
             <label for="phone_number" class="block text-xs font-bold text-zinc-700">Nomor HP</label>
             <input type="text" id="phone_number" name="phone_number" value="{{ old('phone_number', $target->phone_number) }}" maxlength="30" class="{{ $input }} @error('phone_number') {{ $bad }} @else {{ $ok }} @enderror">
-            @error('phone_number') <p class="text-[11px] text-rose-600 font-medium">{{ $message }}</p> @enderror
+            @error('phone_number') <p class="text-xs text-rose-600 font-medium">{{ $message }}</p> @enderror
         </div>
 
         <div class="space-y-1.5">
@@ -81,7 +81,7 @@
             </select>
             @if ($isSelf)
                 <input type="hidden" name="roles" value="{{ $target->roles }}">
-                <p class="text-[11px] text-zinc-400">Anda tidak dapat mengubah role akun sendiri.</p>
+                <p class="text-xs text-zinc-500">Kamu tidak dapat mengubah role akun sendiri.</p>
             @endif
         </div>
 
@@ -132,7 +132,7 @@
                 <div class="space-y-1.5">
                     <label for="new_password" class="block text-xs font-bold text-zinc-700">Kata Sandi Baru</label>
                     <input type="password" id="new_password" name="password" required minlength="8" autocomplete="new-password" class="{{ $input }} @error('password') {{ $bad }} @else {{ $ok }} @enderror">
-                    @error('password') <p class="text-[11px] text-rose-600 font-medium">{{ $message }}</p> @enderror
+                    @error('password') <p class="text-xs text-rose-600 font-medium">{{ $message }}</p> @enderror
                 </div>
                 <div class="space-y-1.5">
                     <label for="new_password_confirmation" class="block text-xs font-bold text-zinc-700">Konfirmasi</label>
@@ -147,7 +147,7 @@
     <div class="card-solid rounded-2xl p-5 sm:p-6 space-y-3 border-rose-200/70">
         <h2 class="text-sm font-extrabold text-zinc-900">Status Akun</h2>
         @if ($isSelf)
-            <p class="text-xs text-zinc-500">Anda tidak dapat menonaktifkan akun Anda sendiri.</p>
+            <p class="text-xs text-zinc-500">Kamu tidak dapat menonaktifkan akunmu sendiri.</p>
         @else
             <p class="text-xs text-zinc-500">
                 @if ($target->is_active)

@@ -4,6 +4,8 @@
 @section('page_title', 'Admin')
 @section('meta_description', 'Panel pemantauan metrik dan data transaksi global platform PayMe.')
 
+@section('has_mobile_heading', '1')
+
 @section('content')
 <div class="space-y-8 pb-16">
 
@@ -18,8 +20,8 @@
             <div>
                 <div class="flex items-center gap-2 flex-wrap">
                     <h1 class="text-xl sm:text-2xl font-extrabold text-zinc-900 tracking-tight">Admin Control Center</h1>
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
-                        <i class="fa-solid fa-crown text-[11px]"></i>
+                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                        <i class="fa-solid fa-crown text-xs"></i>
                         <span>Super Administrator</span>
                     </span>
                 </div>
@@ -46,8 +48,8 @@
         <!-- Card 1: GTV (Gross Transaction Volume) -->
         <div class="card-solid p-5 rounded-2xl flex flex-col justify-between">
             <div>
-                <div class="flex items-center justify-between text-zinc-400 mb-2">
-                    <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Gross Transaksi (GTV)</span>
+                <div class="flex items-center justify-between text-zinc-500 mb-2">
+                    <span class="text-xs font-semibold text-zinc-500">Gross Transaksi (GTV)</span>
                     <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center">
                         <i class="fa-light fa-vault text-base"></i>
                     </div>
@@ -56,7 +58,7 @@
                     Rp {{ number_format($totalTransactionAmount, 0, ',', '.') }}
                 </div>
             </div>
-            <div class="text-[11px] text-zinc-500 mt-2 flex items-center justify-between">
+            <div class="text-xs text-zinc-500 mt-2 flex items-center justify-between">
                 <span>Rata-rata / tagihan:</span>
                 <span class="font-bold text-zinc-700 tabular-nums">Rp {{ number_format($averageBillAmount, 0, ',', '.') }}</span>
             </div>
@@ -65,8 +67,8 @@
         <!-- Card 2: Total Dana Terlunasi -->
         <div class="card-solid p-5 rounded-2xl flex flex-col justify-between">
             <div>
-                <div class="flex items-center justify-between text-zinc-400 mb-2">
-                    <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Total Terlunasi</span>
+                <div class="flex items-center justify-between text-zinc-500 mb-2">
+                    <span class="text-xs font-semibold text-zinc-500">Total Terlunasi</span>
                     <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center">
                         <i class="fa-light fa-badge-check text-base"></i>
                     </div>
@@ -75,7 +77,7 @@
                     Rp {{ number_format($totalConfirmedAmount, 0, ',', '.') }}
                 </div>
             </div>
-            <div class="text-[11px] text-zinc-500 mt-2 flex items-center justify-between">
+            <div class="text-xs text-zinc-500 mt-2 flex items-center justify-between">
                 <span>Tingkat Pelunasan:</span>
                 <span class="font-bold text-emerald-700 tabular-nums">{{ $settlementRate }}%</span>
             </div>
@@ -84,15 +86,15 @@
         <!-- Card 3: Total Pengguna -->
         <div class="card-solid p-5 rounded-2xl flex flex-col justify-between">
             <div>
-                <div class="flex items-center justify-between text-zinc-400 mb-2">
-                    <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Total Pengguna</span>
+                <div class="flex items-center justify-between text-zinc-500 mb-2">
+                    <span class="text-xs font-semibold text-zinc-500">Total Pengguna</span>
                     <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-700 flex items-center justify-center">
                         <i class="fa-light fa-users text-base"></i>
                     </div>
                 </div>
                 <div class="text-2xl font-extrabold text-zinc-900 tabular-nums">{{ $totalUsers }}</div>
             </div>
-            <div class="text-[11px] text-zinc-500 mt-2 flex items-center justify-between">
+            <div class="text-xs text-zinc-500 mt-2 flex items-center justify-between">
                 <span>{{ $activeUsersCount }} Aktif &bull; {{ $inactiveUsersCount }} Nonaktif</span>
                 <span class="font-bold text-indigo-600">+{{ $newUsersCount30d }} baru</span>
             </div>
@@ -101,17 +103,17 @@
         <!-- Card 4: Total Tagihan (Bills) -->
         <div class="card-solid p-5 rounded-2xl flex flex-col justify-between">
             <div>
-                <div class="flex items-center justify-between text-zinc-400 mb-2">
-                    <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Total Tagihan</span>
+                <div class="flex items-center justify-between text-zinc-500 mb-2">
+                    <span class="text-xs font-semibold text-zinc-500">Total Tagihan</span>
                     <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-700 flex items-center justify-center">
                         <i class="fa-light fa-receipt text-base"></i>
                     </div>
                 </div>
                 <div class="text-2xl font-extrabold text-zinc-900 tabular-nums">{{ $totalBills }}</div>
             </div>
-            <div class="text-[11px] text-zinc-500 mt-2 flex items-center justify-between">
+            <div class="text-xs text-zinc-500 mt-2 flex items-center justify-between">
                 <span class="text-emerald-700 font-medium">{{ $settledBillsCount }} Lunas</span>
-                <span class="text-zinc-400">&bull;</span>
+                <span class="text-zinc-500">&bull;</span>
                 <span class="text-sky-700 font-medium">{{ $activeBillsCount }} Berjalan</span>
             </div>
         </div>
@@ -122,11 +124,11 @@
         <!-- Card 5: Tips Sukarela Diperoleh -->
         <div class="card-solid p-5 rounded-2xl flex items-center justify-between">
             <div>
-                <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider block">Total Tip Pengguna</span>
+                <span class="text-xs font-semibold text-zinc-500 block">Total Tip Pengguna</span>
                 <div class="text-xl font-bold text-zinc-900 mt-1 tabular-nums">
                     Rp {{ number_format($totalTips, 0, ',', '.') }}
                 </div>
-                <span class="text-[11px] text-zinc-400 mt-1 block">Apresiasi partisipan untuk host</span>
+                <span class="text-xs text-zinc-500 mt-1 block">Apresiasi partisipan untuk host</span>
             </div>
             <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
                 <i class="fa-light fa-gift text-lg"></i>
@@ -136,9 +138,9 @@
         <!-- Card 6: Total Klaim Pembayaran -->
         <div class="card-solid p-5 rounded-2xl flex items-center justify-between">
             <div>
-                <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider block">Total Klaim Terdata</span>
+                <span class="text-xs font-semibold text-zinc-500 block">Total Klaim Terdata</span>
                 <div class="text-xl font-bold text-zinc-900 mt-1 tabular-nums">{{ $totalClaims }} Transaksi</div>
-                <div class="text-[11px] text-zinc-400 mt-1 flex items-center gap-1.5">
+                <div class="text-xs text-zinc-500 mt-1 flex items-center gap-1.5">
                     <span class="text-emerald-700 font-semibold">{{ $confirmedClaimsCount }} Sukses</span>
                     <span>&bull;</span>
                     <span class="text-amber-700 font-semibold">{{ $pendingClaimsCount }} Pending</span>
@@ -154,9 +156,9 @@
         <!-- Card 7: Adopsi Rekening & QRIS -->
         <div class="card-solid p-5 rounded-2xl flex items-center justify-between">
             <div>
-                <span class="text-xs font-semibold text-zinc-500 uppercase tracking-wider block">Metode Pembayaran</span>
+                <span class="text-xs font-semibold text-zinc-500 block">Metode Pembayaran</span>
                 <div class="text-xl font-bold text-zinc-900 mt-1 tabular-nums">{{ $totalQrisCount + $totalBankCount }} Rekening</div>
-                <span class="text-[11px] text-zinc-400 mt-1 block">
+                <span class="text-xs text-zinc-500 mt-1 block">
                     {{ $totalQrisCount }} Merchant QRIS &bull; {{ $totalBankCount }} Akun Bank
                 </span>
             </div>
@@ -179,13 +181,14 @@
                 </div>
                 <div>
                     <h2 class="font-bold text-zinc-900 text-sm sm:text-base">10 Klaim Pembayaran Terbaru</h2>
-                    <p class="text-xs text-zinc-400">Transaksi partisipan yang masuk untuk verifikasi host</p>
+                    <p class="text-xs text-zinc-500">Transaksi partisipan yang masuk untuk verifikasi host</p>
                 </div>
             </div>
-            <span class="text-xs text-zinc-400 font-medium hidden sm:inline">Aktivitas Real-Time</span>
+            <span class="text-xs text-zinc-500 font-medium hidden sm:inline">Aktivitas Real-Time</span>
         </div>
 
-        <div class="overflow-x-auto">
+        <p class="sm:hidden px-5 pt-3 text-xs text-zinc-500">Geser tabel ke samping untuk melihat kolom lain.</p>
+    <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
                 <thead class="bg-zinc-50 text-zinc-500 uppercase tracking-wider font-semibold border-b border-zinc-100">
                     <tr>
@@ -203,7 +206,7 @@
                             <td class="py-3.5 px-4 font-bold text-zinc-900">
                                 {{ $claim->host_name }}
                                 @if($claim->real_name && $claim->real_name !== $claim->payer_name)
-                                    <span class="block text-[11px] font-medium text-zinc-500">alias {{ $claim->payer_name }}</span>
+                                    <span class="block text-xs font-medium text-zinc-500">alias {{ $claim->payer_name }}</span>
                                 @endif
                             </td>
                             <td class="py-3.5 px-4">
@@ -212,7 +215,7 @@
                                         {{ $claim->bill->title }}
                                     </a>
                                 @else
-                                    <span class="text-zinc-400">-</span>
+                                    <span class="text-zinc-500">-</span>
                                 @endif
                             </td>
                             <td class="py-3.5 px-4 text-zinc-700">
@@ -221,23 +224,23 @@
                             <td class="py-3.5 px-4 tabular-nums">
                                 <span class="font-bold text-zinc-900">Rp {{ number_format($claim->amount, 0, ',', '.') }}</span>
                                 @if((float)$claim->tip_amount > 0)
-                                    <span class="block text-[11px] text-emerald-700 font-medium">+ Tip: Rp {{ number_format($claim->tip_amount, 0, ',', '.') }}</span>
+                                    <span class="block text-xs text-emerald-700 font-medium">+ Tip: Rp {{ number_format($claim->tip_amount, 0, ',', '.') }}</span>
                                 @endif
                             </td>
                             <td class="py-3.5 px-4">
                                 @if($claim->status === 'confirmed')
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                                        <i class="fa-light fa-check text-[11px]"></i>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                        <i class="fa-light fa-check text-xs"></i>
                                         <span>Confirmed</span>
                                     </span>
                                 @elseif($claim->status === 'pending')
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                                        <i class="fa-light fa-hourglass-start text-[11px]"></i>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                                        <i class="fa-light fa-hourglass-start text-xs"></i>
                                         <span>Pending</span>
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-800 border border-rose-200">
-                                        <i class="fa-light fa-xmark text-[11px]"></i>
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-50 text-rose-800 border border-rose-200">
+                                        <i class="fa-light fa-xmark text-xs"></i>
                                         <span>Rejected</span>
                                     </span>
                                 @endif
@@ -248,7 +251,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="py-8 text-center text-zinc-400">
+                            <td colspan="6" class="py-8 text-center text-zinc-500">
                                 <i class="fa-light fa-folder-open text-3xl mb-2 block"></i>
                                 Belum ada klaim pembayaran yang masuk.
                             </td>
