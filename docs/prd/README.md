@@ -11,6 +11,7 @@ Dokumen induk untuk membangun ulang PayMe. Isinya disusun dari **pembacaan kode*
 | [03-akun-admin-platform.md](03-akun-admin-platform.md) | Registrasi, login, akun, dashboard, admin, design token, layout, PWA, environment, non-fungsional |
 | [04-daftar-layar.md](04-daftar-layar.md) | Nomor dan nama file tiap layar mockup |
 | [05-data-dan-migrasi.md](05-data-dan-migrasi.md) | Pakai database lama dari project baru: aturan migrasi, pemeriksaan sebelum rilis |
+| [06-rencana-implementasi.md](06-rencana-implementasi.md) | Stack, fase implementasi, dan pertanyaan yang masih perlu dijawab |
 
 PRD 01-03 sudah disinkronkan dengan keputusan di bawah (2027-01-02).
 
