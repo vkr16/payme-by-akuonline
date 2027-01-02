@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Bayar patungan</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>body{margin:0;background:#F3F6F4}a{color:#064E3B}a:hover{color:#0B1F1A}button{cursor:pointer}</style>
+</helmet>
+<div style="width:390px;height:844px;position:relative;overflow:hidden;box-sizing:border-box;background-color:#F3F6F4;background-image:radial-gradient(rgba(6,78,59,.09) 1px,transparent 1.5px),radial-gradient(circle at 100% 38%,rgba(200,241,105,.35),transparent 240px),radial-gradient(circle at 0% 82%,rgba(90,190,185,.22),transparent 260px);background-size:18px 18px,100% 100%,100% 100%;color:#0B1F1A;font-family:'Plus Jakarta Sans',sans-serif;font-variant-numeric:tabular-nums">
+<div style="background:linear-gradient(145deg,#075E47 0%,#064E3B 55%,#0A4A52 100%);color:#FBFDFC;padding:18px 16px 24px;border-radius:0 0 30px 30px">
+<div style="display:flex;align-items:center;gap:12px"><button type="button" aria-label="Kembali" style="width:44px;height:44px;border:0;border-radius:999px;background:rgba(236,250,244,.14);color:#FBFDFC;display:inline-flex;align-items:center;justify-content:center;flex:none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M15 5l-7 7 7 7"/></svg></button><div style="flex:1"><h1 style="margin:0;font-size:17px;font-weight:800">Makan siang kantor</h1><div style="font-size:12px;color:#BFE3D3">Ditalangi Raka</div></div><button type="button" aria-label="Bagikan" style="width:44px;height:44px;border:0;border-radius:999px;background:rgba(236,250,244,.14);color:#FBFDFC;display:inline-flex;align-items:center;justify-content:center;flex:none"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 15V3M7 8l5-5 5 5M5 13v8h14v-8"/></svg></button></div>
+<div style="margin-top:18px"><div role="img" aria-label="Terbayar 62 persen" style="height:8px;border-radius:9px;background:rgba(236,250,244,.18);overflow:hidden"><div style="width:62%;height:100%;background:#C8F169;border-radius:9px"></div></div><div style="display:flex;justify-content:space-between;font-size:12px;margin-top:8px;color:#BFE3D3"><span>Terbayar Rp 255.000</span><span>Total Rp 412.000</span></div></div></div>
+<div style="padding:16px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;align-items:baseline;margin:0 2px"><h2 style="margin:0;font-size:15px;font-weight:800">Pilih yang kamu pesan</h2><span style="font-size:12px;font-weight:700;color:#064E3B">Lihat nota</span></div>
+<div style="background:#FBFDFC;border-radius:22px;padding:16px;"><div style="display:flex;align-items:center;gap:10px;min-height:60px"><div style="flex:1"><div style="font-weight:700;font-size:14px">Nasi Ayam Bakar</div><div style="font-size:12px;color:#52635D">@ Rp 32.000</div></div>
+<button type="button" aria-label="Kurangi Nasi Ayam Bakar" onClick="{{ aMin }}" style="width:44px;height:44px;border-radius:999px;border:1px solid #E3EAE6;background:#FBFDFC;font:700 20px sans-serif;color:#0B1F1A">&minus;</button>
+<span style="width:20px;text-align:center;font-weight:800">{{ a }}</span>
+<button type="button" aria-label="Tambah Nasi Ayam Bakar" onClick="{{ aPlus }}" style="width:44px;height:44px;border-radius:999px;border:0;background:#064E3B;color:#FBFDFC;font:700 20px sans-serif">+</button></div><div style="display:flex;align-items:center;gap:10px;min-height:60px"><div style="flex:1"><div style="font-weight:700;font-size:14px">Es Kopi Susu</div><div style="font-size:12px;color:#52635D">@ Rp 22.000</div></div>
+<button type="button" aria-label="Kurangi Es Kopi Susu" onClick="{{ bMin }}" style="width:44px;height:44px;border-radius:999px;border:1px solid #E3EAE6;background:#FBFDFC;font:700 20px sans-serif;color:#0B1F1A">&minus;</button>
+<span style="width:20px;text-align:center;font-weight:800">{{ b }}</span>
+<button type="button" aria-label="Tambah Es Kopi Susu" onClick="{{ bPlus }}" style="width:44px;height:44px;border-radius:999px;border:0;background:#064E3B;color:#FBFDFC;font:700 20px sans-serif">+</button></div><div style="display:flex;align-items:center;gap:10px;min-height:60px"><div style="flex:1"><div style="font-weight:700;font-size:14px">Tahu Tempe (porsi)</div><div style="font-size:12px;color:#52635D">@ Rp 12.000</div></div>
+<button type="button" aria-label="Kurangi Tahu Tempe (porsi)" onClick="{{ cMin }}" style="width:44px;height:44px;border-radius:999px;border:1px solid #E3EAE6;background:#FBFDFC;font:700 20px sans-serif;color:#0B1F1A">&minus;</button>
+<span style="width:20px;text-align:center;font-weight:800">{{ c }}</span>
+<button type="button" aria-label="Tambah Tahu Tempe (porsi)" onClick="{{ cPlus }}" style="width:44px;height:44px;border-radius:999px;border:0;background:#064E3B;color:#FBFDFC;font:700 20px sans-serif">+</button></div></div>
+<div style="background:#FBFDFC;border-radius:22px;padding:16px;"><div style="display:flex;justify-content:space-between;font-size:13px;color:#52635D"><span>Subtotal menu</span><span>Rp {{ sub }}</span></div><div style="display:flex;justify-content:space-between;font-size:13px;color:#52635D;margin-top:8px"><span>Ongkir, layanan &amp; diskon</span><span>Rp {{ fee }}</span></div></div></div>
+<div style="position:absolute;left:10px;right:10px;bottom:10px;background:#FBFDFC;border-radius:30px;padding:18px 20px 22px;box-shadow:0 8px 30px rgba(6,78,59,.12)">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><span style="font-size:13px;color:#52635D">Bagianmu</span><span style="font-size:26px;font-weight:800">Rp {{ total }}</span></div>
+<button type="button" style="width:100%;height:54px;padding:0 22px;border:0;border-radius:999px;background:#064E3B;color:#FBFDFC;font:700 15px 'Plus Jakarta Sans',sans-serif;display:inline-flex;align-items:center;justify-content:center;gap:8px;"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/></svg>Bayar pakai QRIS</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { a: 1, b: 1, c: 0 };
+renderVals() {
+const q = this.state;
+const fmt = (n) => n.toLocaleString('id-ID');
+const sub = q.a * 32000 + q.b * 22000 + q.c * 12000;
+const fee = Math.round(sub * 0.08);
+const out = { sub: fmt(sub), fee: fmt(fee), total: fmt(sub + fee) };
+['a', 'b', 'c'].forEach((k) => {
+out[k] = q[k];
+out[k + 'Min'] = () => this.setState({ [k]: Math.max(0, q[k] - 1) });
+out[k + 'Plus'] = () => this.setState({ [k]: Math.min(4, q[k] + 1) });
+});
+return out;
+}
+}
+</script>
+</body>
+</html>
